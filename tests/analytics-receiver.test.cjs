@@ -24,6 +24,10 @@ test('receiver rejects foreign origins and unknown events; logs only allowed ano
     assert.notEqual(logs[0].properties.category, 'fake');
     assert.equal(JSON.stringify(logs).includes('secret'), false);
     assert.equal(invoke({ event: 'category_expand', properties: { orderVersion: '2026-11-16-v2', category: 'gateways', expanded: true } }), 204);
-    assert.equal(invoke({ event: 'filter_toggle', properties: { orderVersion: '2026-11-16-v2', key: 'install', active: true } }), 204);
+    assert.equal(invoke({ event: 'filter_toggle', properties: { orderVersion: '2026-11-23-v3', key: 'install', active: true } }), 204);
+    for (const providerId of ['turborouter', 'omniai']) {
+      assert.equal(invoke({ event: 'provider_click', properties: { orderVersion: '2026-12-09-v4', providerId, action: 'details', placement: 'new' } }), 204);
+    }
+    assert.equal(invoke({ ...payload, properties: { ...payload.properties, orderVersion: 'unknown' } }), 400);
   } finally { console.info = original; }
 });

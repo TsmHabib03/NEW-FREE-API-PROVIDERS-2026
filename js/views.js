@@ -314,7 +314,7 @@
     const force=filtering(), now=Date.now(), fresh=A.newItems(now).filter(matches), spot=A.spotlight(now);
     const pins=A.pins.filter(matches), total=A.providers.filter(matches).length;
     let html=pins.length?'<section class="directory-section pinned-section" aria-labelledby="pinned-title"><div class="section-heading"><div><h2 id="pinned-title">Pinned <span class="section-count">'+pins.length+'</span></h2><p>Selected by the directory owner.</p></div><i data-lucide="pin"></i></div><ol class="api-grid pinned-grid">'+pins.map(p=>cardMarkup(p,'pinned')).join('')+'</ol></section>':'';
-    if(fresh.length) html+='<section class="directory-section new-section" aria-labelledby="new-title"><div class="section-heading"><div><h2 id="new-title">New this week</h2><p>Recently added · shown for 14 days · check each provider’s conditions</p></div><div class="strip-controls"><button class="icon-button" type="button" data-new-scroll="-1" aria-label="Scroll new providers left"><i data-lucide="arrow-left"></i></button><button class="icon-button" type="button" data-new-scroll="1" aria-label="Scroll new providers right"><i data-lucide="arrow-right"></i></button></div></div><div class="new-strip" data-new-strip tabindex="0" role="region" aria-label="New providers; use left and right arrow keys to scroll"><ol class="api-grid">'+fresh.map(p=>cardMarkup(p,'new')).join('')+'</ol></div></section>';
+    if(fresh.length) html+='<section class="directory-section new-section" aria-labelledby="new-title"><div class="section-heading"><div><h2 id="new-title">New this week</h2><p>Check each provider’s signup and quota terms.</p></div><div class="strip-controls"><button class="icon-button" type="button" data-new-scroll="-1" aria-label="Scroll new providers left"><i data-lucide="arrow-left"></i></button><button class="icon-button" type="button" data-new-scroll="1" aria-label="Scroll new providers right"><i data-lucide="arrow-right"></i></button></div></div><div class="new-strip" data-new-strip tabindex="0" role="region" aria-label="New providers; use left and right arrow keys to scroll"><ol class="api-grid">'+fresh.map(p=>cardMarkup(p,'new')).join('')+'</ol></div></section>';
     const present=A.sections.filter(s=>s.items.some(matches));
     const categoryNav=present.length?'<nav class="category-nav" data-category-nav aria-label="Provider categories">'+present.map(s=>'<a class="category-link" href="#category-'+s.key+'" data-category-link="'+s.key+'">'+esc(s.title)+' <span>'+s.items.filter(matches).length+'</span></a>').join('')+'</nav>':'';
     if(!present.some(s=>s.key==='installed')) html+=categoryNav;
@@ -449,7 +449,7 @@
   function scheduleRefresh() {
     if(!window.setTimeout) return;
     window.clearTimeout(timer);
-    const now=Date.now(), boundaries=[A.weekStart(now)+7*864e5,...A.providers.map(p=>A.addedTime(p)+14*864e5),...A.providers.map(p=>Date.parse(p.verification?.verifiedAt)+30*864e5)].filter(t=>t>now);
+    const now=Date.now(), boundaries=[A.weekStart(now)+7*864e5,...A.providers.map(p=>Date.parse(p.verification?.verifiedAt)+30*864e5)].filter(t=>t>now);
     timer=window.setTimeout(()=>{renderGrid();scheduleRefresh();},Math.min(2147483647,Math.max(1000,Math.min(...boundaries)-now+50)));
   }
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){renderGrid();scheduleRefresh();}});

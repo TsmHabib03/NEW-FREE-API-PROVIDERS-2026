@@ -8,6 +8,7 @@ const providers = new Map(context.window.PROVIDERS.map(p => [p.id, p.directorySe
 const categories = new Set(['recurring','signup','conditional','installed','roleplay','paid','bundles','gateways','marketplace','resources','review','disabled']);
 const actions = new Set(['details','docs','signup','install','resource']);
 const placements = new Set(['pinned','new','category','spotlight','modal']);
+const orderVersions = new Set(['2026-11-16-v2', '2026-11-23-v3', '2026-12-09-v4']);
 module.exports = function events(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   if (req.method !== 'POST') return res.status(405).end();
@@ -15,7 +16,7 @@ module.exports = function events(req, res) {
   try { origin = new URL(req.headers.origin); } catch { return res.status(403).end(); }
   if (origin.host !== req.headers.host) return res.status(403).end();
   const { event, properties: p } = req.body || {};
-  if (!p || typeof p !== 'object' || p.orderVersion !== '2026-11-16-v2') return res.status(400).end();
+  if (!p || typeof p !== 'object' || !orderVersions.has(p.orderVersion)) return res.status(400).end();
   const safe = { orderVersion: p.orderVersion };
   if (event === 'provider_click' && providers.has(p.providerId) && actions.has(p.action) && placements.has(p.placement)) {
     Object.assign(safe, { providerId: p.providerId, category: providers.get(p.providerId), action: p.action, placement: p.placement });

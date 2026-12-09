@@ -4,7 +4,7 @@
    check requires dated live-site/signup/terms evidence. It never proves inference.
    verification requires dated successful account access + request, expires in 30 days.
    rank orders only non-pinned records within their category; softwareNote has no rank weight.
-   Original addedAt controls the exclusive 14-day NEW window, never reset by return/edit/check. */
+   Keep the original addedAt when a provider returns or its record is edited or checked. */
 window.PROVIDERS = [
   {
     "id": "yzmao",
@@ -3093,22 +3093,21 @@ window.PROVIDERS = [
     "inviteOnly": false,
     "models": [],
     "modelsNote": "No public model plaza; catalog unconfirmed.",
-    "blurb": "Email signup closed. LinuxDO configured; new-account access and free allowance unconfirmed.",
-    "offer": "Public settings disable email registration and payments. LinuxDO OAuth is configured; new-account creation and any free allowance remain unconfirmed.",
+    "blurb": "Email registration and LinuxDO sign-in are enabled in public settings. Free allowance unconfirmed.",
+    "offer": "The model catalog and any free allowance are undocumented.",
     "guide": null,
     "featured": false,
     "directorySection": "More API gateways: terms need evidence",
     "badges": [
       "Referral",
-      "Email signup closed",
       "Free allowance unconfirmed"
     ],
     "serviceType": "Hosted API gateway",
     "installNeeded": false,
     "actionLabel": "Get started",
     "evidence": {
-      "checkedAt": "2026-11-17T12:31:53.460Z",
-      "summary": "Public settings: registration_enabled false, linuxdo_oauth_enabled true, payment_enabled false, model_plaza_enabled false. No published free allowance; configured OAuth does not prove account creation.",
+      "checkedAt": "2026-12-09T07:02:35.281Z",
+      "summary": "Public settings enable registration and LinuxDO OAuth. Payments and the public model plaza are disabled.",
       "sources": [
         "https://xingchiapi.com/",
         "https://xingchiapi.com/register?aff=UYPXP6PBYD4X",
@@ -3120,25 +3119,146 @@ window.PROVIDERS = [
     "check": {
       "level": "research",
       "siteLive": true,
-      "signupExists": false,
+      "signupExists": true,
       "termsDocumented": false,
-      "checkedAt": "2026-11-17T12:31:53.460Z",
+      "checkedAt": "2026-12-09T07:02:35.281Z",
       "sources": [
         "https://xingchiapi.com/",
         "https://xingchiapi.com/register?aff=UYPXP6PBYD4X",
         "https://xingchiapi.com/api/v1/settings/public"
       ]
     },
-    "statusNote": "Email signup closed; LinuxDO configured, new-account access unconfirmed.",
-    "updatedAt": "2026-11-17",
+    "statusNote": "New-account access remains unconfirmed.",
+    "updatedAt": "2026-12-09",
     "newListing": {
       "siteLive": true,
-      "accountPath": "LinuxDO OAuth configured; new-account access unconfirmed",
-      "checkedAt": "2026-11-17T12:31:53.460Z",
+      "accountPath": "Public email registration and LinuxDO OAuth configured.",
+      "checkedAt": "2026-12-09T07:02:35.281Z",
       "sources": [
         "https://xingchiapi.com/",
         "https://xingchiapi.com/register?aff=UYPXP6PBYD4X",
         "https://xingchiapi.com/api/v1/settings/public"
+      ]
+    }
+  },
+  {
+    "id": "turborouter",
+    "name": "TurboRouter",
+    "url": "https://turborouter.us.ci/sign-up?aff=WI6wEUldnOO3BwgkNO5akY4l",
+    "logo": "assets/turborouter-logo.svg",
+    "status": "live",
+    "flags": [
+      "newapi"
+    ],
+    "addedAt": "2026-12-09",
+    "rank": 12,
+    "kind": "newapi-gateway",
+    "protocol": [
+      "openai"
+    ],
+    "authType": "api-key",
+    "freeShape": "unknown",
+    "noCard": false,
+    "signupCredit": false,
+    "inviteOnly": false,
+    "models": [
+      "gpt-4o",
+      "minimax-m2.5",
+      "nano-banana-pro",
+      "qwen3.8-max-0902",
+      "glm-4.7",
+      "claude-sonnet-4.6"
+    ],
+    "modelsNote": "Featured model IDs in the provider overview. Check Model Plaza for enabled models and current rates.",
+    "blurb": "One OpenAI-compatible API for multiple models, with a shared dashboard and advertised community free quota.",
+    "offer": "The dashboard manages API keys, usage, and free and paid quotas. Sign in to Model Plaza to check model availability and rates before sending requests.",
+    "officialUrl": "https://turborouter.us.ci/",
+    "gatewayFeatures": [
+      "OpenAI-compatible API base URL: https://turborouter.us.ci/v1",
+      "Chat completions: POST /v1/chat/completions"
+    ],
+    "guide": null,
+    "featured": false,
+    "directorySection": "More API gateways: terms need evidence",
+    "badges": [
+      "Referral"
+    ],
+    "serviceType": "Hosted API gateway",
+    "installNeeded": false,
+    "actionLabel": "Get started",
+    "evidence": {
+      "checkedAt": "2026-12-09T07:03:27.857Z",
+      "summary": "The public signup page is reachable. Public settings enable password registration, GitHub sign-in, and daily check-in. The pricing endpoint requires sign-in.",
+      "sources": [
+        "https://turborouter.us.ci/",
+        "https://turborouter.us.ci/sign-up?aff=WI6wEUldnOO3BwgkNO5akY4l",
+        "https://turborouter.us.ci/api/status",
+        "https://turborouter.us.ci/api/pricing"
+      ],
+      "inference": "Not tested for inference"
+    },
+    "newListing": {
+      "siteLive": true,
+      "accountPath": "Public signup with password registration and GitHub sign-in configured.",
+      "checkedAt": "2026-12-09T07:03:27.857Z",
+      "sources": [
+        "https://turborouter.us.ci/sign-up?aff=WI6wEUldnOO3BwgkNO5akY4l",
+        "https://turborouter.us.ci/api/status"
+      ]
+    }
+  },
+  {
+    "id": "omniai",
+    "name": "OmniAi",
+    "url": "https://sub.omniai.cc/register?aff=cf09c5d384f2",
+    "logo": "assets/omniai-logo.png",
+    "status": "live",
+    "flags": [],
+    "addedAt": "2026-12-09",
+    "rank": 13,
+    "kind": "gateway",
+    "protocol": [
+      "anthropic"
+    ],
+    "freeShape": "unknown",
+    "noCard": false,
+    "signupCredit": false,
+    "models": [],
+    "modelsNote": "Exact model IDs are undocumented.",
+    "blurb": "One AI gateway for Claude, GPT, Gemini, and Antigravity with session persistence.",
+    "offer": "Pricing, free allowance, and usage limits are undocumented.",
+    "officialUrl": "https://sub.omniai.cc/",
+    "gatewayFeatures": [
+      "The provider’s API example uses POST /v1/messages."
+    ],
+    "guide": null,
+    "featured": false,
+    "directorySection": "More API gateways: terms need evidence",
+    "badges": [
+      "Referral",
+      "Free allowance unconfirmed"
+    ],
+    "serviceType": "Hosted API gateway",
+    "installNeeded": false,
+    "actionLabel": "Get started",
+    "evidence": {
+      "checkedAt": "2026-12-09T07:03:27.937Z",
+      "summary": "The registration page is reachable. Public settings enable registration and invitation codes, and the dashboard route is available.",
+      "sources": [
+        "https://sub.omniai.cc/",
+        "https://sub.omniai.cc/register?aff=cf09c5d384f2",
+        "https://sub.omniai.cc/api/v1/settings/public",
+        "https://sub.omniai.cc/dashboard"
+      ],
+      "inference": "Not tested for inference"
+    },
+    "newListing": {
+      "siteLive": true,
+      "accountPath": "Public registration with invitation codes enabled.",
+      "checkedAt": "2026-12-09T07:03:27.937Z",
+      "sources": [
+        "https://sub.omniai.cc/register?aff=cf09c5d384f2",
+        "https://sub.omniai.cc/api/v1/settings/public"
       ]
     }
   },
