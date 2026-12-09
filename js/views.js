@@ -92,7 +92,12 @@
     if (!value) return null;
     try { return /^https?:$/.test(new URL(value, location.href).protocol) ? value : value === 'setup.html' ? value : null; } catch { return null; }
   };
-  const docsLink = p => safeUrl(A.docsUrl(p)) || 'setup.html';
+  const docsLink = p => {
+    const value = safeUrl(A.docsUrl(p));
+    if (!value) return null;
+    const url = new URL(value, location.href);
+    return /\/setup\.html\/?$/i.test(url.pathname) ? null : value;
+  };
   const metricsMarkup = p => '<dl class="api-metrics" aria-label="Published API metrics">' + A.metrics(p).map(m =>
     '<div><dt>' + esc(m.label) + '</dt><dd class="' + (m.value === null ? 'is-unknown' : '') + '">' + esc(m.display) + '</dd></div>').join('') + '</dl>';
   const external = url => url.startsWith('setup.html') ? '' : ' target="_blank" rel="noopener noreferrer"';
@@ -114,9 +119,15 @@
     modal.kind.textContent = [A.statusLabel(p), A.kindLabel(p)].filter(Boolean).join(' · ');
     modal.kind.classList.toggle('is-off', A.isOff(p));
     modal.kind.classList.toggle('is-flagged', A.isCaveat(p));
-    modal.blurb.textContent = p.blurb || 'Provider details have not been published.';
-    modal.credit.textContent = p.offer || '';
-    modal.credit.hidden = !p.offer;
+    const description = p.blurb || p.offer || 'Provider details have not been published.';
+    const offer = p.offer || '';
+    const notice = p.statusNote || (!A.isLive(p) ? A.statusLabel(p) : '');
+    const sameText = (a, b) => a.trim().replace(/\s+/g, ' ').toLowerCase() === b.trim().replace(/\s+/g, ' ').toLowerCase();
+    modal.blurb.textContent = description;
+    // Keep repeated warnings prominent without displaying the same paragraph twice.
+    modal.blurb.classList.toggle('prov-notice', !!notice && sameText(description, notice));
+    modal.credit.textContent = offer;
+    modal.credit.hidden = !offer || sameText(offer, description) || (!!notice && sameText(offer, notice));
     const event = $('[data-prov-event]');
     event.hidden = !p.event;
     event.innerHTML = p.event ? '<p class="prov-event-kicker"><i data-lucide="zap"></i>' + esc(p.event.label) + '</p>' +
@@ -127,8 +138,8 @@
     const modelSummary = models.length ? models.slice(0, 3).join(', ') + (models.length > 3 ? ' and ' + (models.length - 3) + ' more' : '') : p.modelsNote || 'Models not documented';
     $('[data-prov-modal-route]').textContent = modelSummary + ' · ' +
       (routes ? routes + ' client route' + ((p.protocol || []).length > 1 ? 's' : '') : 'Client route not documented');
-    modal.notice.textContent = !A.isLive(p) ? p.statusNote || A.statusLabel(p) : '';
-    modal.notice.hidden = A.isLive(p);
+    modal.notice.textContent = notice;
+    modal.notice.hidden = !notice || sameText(notice, description);
     modal.models().innerHTML = models.length ? models.map(m => '<code>' + esc(m) + '</code>').join('') :
       '<code class="more">' + esc(p.modelsNote || 'Models unknown — the provider does not publish its model IDs.') + '</code>';
     const facts = [
@@ -142,10 +153,10 @@
     $('[data-prov-modal-metrics]').innerHTML = metricsMarkup(p);
     const docs = docsLink(p), signup = safeUrl(p.url), official = safeUrl(p.officialUrl);
     const docsNote = $('[data-prov-docs-note]');
-    docsNote.hidden = docs !== 'setup.html';
-    docsNote.textContent = docs === 'setup.html' ? 'Provider documentation is not listed. View our client setup guides instead.' : '';
+    docsNote.hidden = !!docs;
+    docsNote.textContent = docs ? '' : 'Provider documentation is not listed.';
     modal.act().innerHTML = (official ? '<a class="prov-docs" data-track-action="docs" data-track-provider="' + esc(p.id) + '" href="' + esc(official) + '" target="_blank" rel="noopener noreferrer"><i data-lucide="globe"></i>Use its official website</a>' : '') +
-      '<a class="prov-docs" data-track-action="docs" data-track-provider="' + esc(p.id) + '" href="' + esc(docs) + '"' + external(docs) + '><i data-lucide="book-open"></i>View Documentation</a>' +
+      (docs ? '<a class="prov-docs" data-track-action="docs" data-track-provider="' + esc(p.id) + '" href="' + esc(docs) + '"' + external(docs) + '><i data-lucide="book-open"></i>View Documentation</a>' : '') +
       (A.isOff(p) || !signup ? '<span class="prov-offline" aria-disabled="true"><i data-lucide="circle-off"></i>' +
       (A.isOff(p) ? 'Disabled in this directory' : 'Sign-up link not available') + '</span>' :
       '<a class="prov-signin" data-track-action="' + (p.installNeeded ? 'install' : p.actionLabel === 'View resource' ? 'resource' : 'signup') + '" data-track-provider="' + esc(p.id) + '" href="' + esc(signup) + '" target="_blank" rel="noopener noreferrer">' + esc(p.actionLabel || 'Get API') + '<i data-lucide="arrow-right"></i></a>');
@@ -281,17 +292,20 @@
       }).join('') + '</fieldset>').join('');
   }
   function cardMarkup(p,placement='category') {
-    const off=A.isOff(p), docs=docsLink(p), signup=safeUrl(p.url);
-    const badges=[...(p.badges||[]),...(placement==='new'?['NEW','Checked']:[]),...(p.installNeeded && !(p.badges||[]).includes('Unverified')?['Install needed']:[])];
+    const off=A.isOff(p), signup=safeUrl(p.url);
+    const wide=p.id==='hcnsec' && placement==='pinned';
+    const badges=[...new Set([...(p.badges||[]),...(placement==='new'?['NEW',...(A.checked(p)?['Checked']:[])]:[]),...(p.installNeeded && !(p.badges||[]).includes('Unverified')?['Install needed']:[])])];
     const tags=badges.map(b=>'<span class="api-tag essential '+(b==='Back'?'return-label':b==='NEW'?'new':b==='Referral'?'route':'')+'">'+esc(b)+'</span>').join('') + (p.noCard?'<span class="api-tag">No card</span>':'') + (p.signupCredit?'<span class="api-tag">Free credits</span>':'') + (p.protocol||[]).slice(0,2).map(proto=>'<span class="api-tag route">'+esc(protoLabel(proto))+'</span>').join('');
-    return '<li class="api-card'+(off?' is-off':A.isCaveat(p)?' is-flagged':'')+'" data-provider-id="'+esc(p.id)+'" data-placement="'+placement+'">'+
-      '<div class="api-card-top"><span class="api-logo"><img src="'+esc(A.logo(p))+'" alt="" loading="lazy" width="40" height="40"></span><span class="api-date">'+esc(p.serviceType||'Provider')+'</span></div>'+
-      '<h3 class="api-title"><button type="button" data-prov-open="'+esc(p.id)+'" aria-label="Open details for '+esc(p.name)+'">'+esc(p.name)+'</button></h3><div class="api-tags">'+tags+'</div>'+
-      '<p class="api-desc">'+esc(p.blurb||'Details not documented.')+'</p>'+
+    const logo='<span class="api-logo"><img src="'+esc(A.logo(p))+'" alt="" loading="lazy" width="40" height="40"></span>';
+    const kind='<span class="api-date">'+esc(p.serviceType||'Provider')+'</span>';
+    const title='<h3 class="api-title"><button type="button" data-prov-open="'+esc(p.id)+'" aria-label="Open details for '+esc(p.name)+'">'+esc(p.name)+'</button></h3>';
+    const content='<p class="api-desc">'+esc(p.blurb||'Details not documented.')+'</p>'+
       (placement==='new'?'<p class="check-label">Not tested for inference</p>':'')+
-      '<div class="api-card-meta"><span class="status-dot"></span>'+esc(A.statusLabel(p))+'<span>·</span><span>Research '+esc(p.evidence?.checkedAt?.slice(0,10)||'date unknown')+'</span></div>'+
-      '<div class="api-actions"><button type="button" class="button-primary" data-prov-open="'+esc(p.id)+'" aria-label="Details for '+esc(p.name)+'">Details</button><a class="button-secondary" data-track-action="docs" href="'+esc(docs)+'"'+external(docs)+' aria-label="Documentation for '+esc(p.name)+'">Docs</a>'+
-      (off||!signup?'<span class="api-signup is-disabled" aria-disabled="true">Disabled</span>':'<a class="api-signup" data-track-action="'+(p.installNeeded?'install':p.actionLabel==='View resource'?'resource':'signup')+'" href="'+esc(signup)+'" target="_blank" rel="noopener noreferrer" aria-label="'+esc(p.actionLabel||'Get started')+' for '+esc(p.name)+'">'+esc(p.actionLabel||'Get started')+'<i data-lucide="arrow-up-right"></i></a>')+'</div></li>';
+      '<div class="api-card-meta"><span class="status-dot"></span>'+esc(A.statusLabel(p))+'<span>·</span><span>Research '+esc(p.evidence?.checkedAt?.slice(0,10)||'date unknown')+'</span></div>';
+    const actions='<div class="api-actions"><button type="button" class="button-primary" data-prov-open="'+esc(p.id)+'" aria-label="Details for '+esc(p.name)+'">Details</button>'+
+      (off||!signup?'<span class="button-secondary is-disabled" aria-disabled="true">Disabled</span>':'<a class="button-secondary" data-track-action="'+(p.installNeeded?'install':p.actionLabel==='View resource'?'resource':'signup')+'" href="'+esc(signup)+'" target="_blank" rel="noopener noreferrer" aria-label="Get started with '+esc(p.name)+'">Get started<i data-lucide="arrow-up-right"></i></a>')+'</div>';
+    const body='<div class="api-card-top">'+logo+kind+'</div>'+title+'<div class="api-tags">'+tags+'</div>'+content+actions;
+    return '<li class="api-card'+(wide?' api-card-wide':'')+(off?' is-off':A.isCaveat(p)?' is-flagged':'')+'" data-provider-id="'+esc(p.id)+'" data-placement="'+placement+'">'+body+'</li>';
   }
   function sorted(items) {
     return state.sort==='name'?[...items].sort((a,b)=>a.name.localeCompare(b.name)):state.sort==='newest'?[...items].sort((a,b)=>A.addedTime(b)-A.addedTime(a)||a.name.localeCompare(b.name)):items;
@@ -300,9 +314,10 @@
     const force=filtering(), now=Date.now(), fresh=A.newItems(now).filter(matches), spot=A.spotlight(now);
     const pins=A.pins.filter(matches), total=A.providers.filter(matches).length;
     let html=pins.length?'<section class="directory-section pinned-section" aria-labelledby="pinned-title"><div class="section-heading"><div><h2 id="pinned-title">Pinned <span class="section-count">'+pins.length+'</span></h2><p>Selected by the directory owner.</p></div><i data-lucide="pin"></i></div><ol class="api-grid pinned-grid">'+pins.map(p=>cardMarkup(p,'pinned')).join('')+'</ol></section>':'';
-    if(fresh.length) html+='<section class="directory-section new-section" aria-labelledby="new-title"><div class="section-heading"><div><h2 id="new-title">New this week</h2><p>Checked public pages · added within 14 days · not tested for inference</p></div><div class="strip-controls"><button class="icon-button" type="button" data-new-scroll="-1" aria-label="Scroll new providers left"><i data-lucide="arrow-left"></i></button><button class="icon-button" type="button" data-new-scroll="1" aria-label="Scroll new providers right"><i data-lucide="arrow-right"></i></button></div></div><div class="new-strip" data-new-strip tabindex="0" role="region" aria-label="New providers; use left and right arrow keys to scroll"><ol class="api-grid">'+fresh.map(p=>cardMarkup(p,'new')).join('')+'</ol></div></section>';
+    if(fresh.length) html+='<section class="directory-section new-section" aria-labelledby="new-title"><div class="section-heading"><div><h2 id="new-title">New this week</h2><p>Recently added · shown for 14 days · check each provider’s conditions</p></div><div class="strip-controls"><button class="icon-button" type="button" data-new-scroll="-1" aria-label="Scroll new providers left"><i data-lucide="arrow-left"></i></button><button class="icon-button" type="button" data-new-scroll="1" aria-label="Scroll new providers right"><i data-lucide="arrow-right"></i></button></div></div><div class="new-strip" data-new-strip tabindex="0" role="region" aria-label="New providers; use left and right arrow keys to scroll"><ol class="api-grid">'+fresh.map(p=>cardMarkup(p,'new')).join('')+'</ol></div></section>';
     const present=A.sections.filter(s=>s.items.some(matches));
-    if(present.length) html+='<nav class="category-nav" data-category-nav aria-label="Provider categories">'+present.map(s=>'<a class="category-link" href="#category-'+s.key+'" data-category-link="'+s.key+'">'+esc(s.title)+' <span>'+s.items.filter(matches).length+'</span></a>').join('')+'</nav>';
+    const categoryNav=present.length?'<nav class="category-nav" data-category-nav aria-label="Provider categories">'+present.map(s=>'<a class="category-link" href="#category-'+s.key+'" data-category-link="'+s.key+'">'+esc(s.title)+' <span>'+s.items.filter(matches).length+'</span></a>').join('')+'</nav>':'';
+    if(!present.some(s=>s.key==='installed')) html+=categoryNav;
     for(const section of present) {
       const items=sorted(section.items.filter(matches));
       const expanded=force||state.expanded.has(section.key), open=force||state.archives.has(section.key);
@@ -310,6 +325,7 @@
       html+='<section class="directory-section'+(section.archived?' archive-section':'')+'" id="category-'+section.key+'" data-section="'+section.key+'" aria-labelledby="title-'+section.key+'"><div class="section-heading"><div><h2 id="title-'+section.key+'">'+(section.archived?'<button class="archive-toggle" type="button" data-archive-toggle="'+section.key+'" aria-expanded="'+open+'" aria-controls="'+panelId+'">':'')+esc(section.title)+' <span class="section-count">'+items.length+'</span>'+(section.archived?'<i data-lucide="chevron-down"></i></button>':'')+'</h2><p>'+esc(section.description)+'</p></div>'+
       (!force && !section.archived && items.length>6?'<button class="section-expand button-secondary" type="button" data-section-expand="'+section.key+'" aria-expanded="'+expanded+'" aria-controls="'+panelId+'">'+(expanded?'Show less':'Show all ('+items.length+')')+'</button>':'')+'</div><div id="'+panelId+'"'+(section.archived&&!open?' hidden':'')+'><ol class="api-grid">'+visible.map(p=>cardMarkup(p)).join('')+'</ol>'+
       (!force&&section.archived&&items.length>6?'<button class="section-expand button-secondary" type="button" data-section-expand="'+section.key+'" aria-expanded="'+expanded+'" aria-controls="'+panelId+'">'+(expanded?'Show less':'Show all ('+items.length+')')+'</button>':'')+'</div></section>';
+      if(section.key==='installed') html+=categoryNav;
       if(section.key==='recurring' && spot && matches(spot)) html+='<section class="directory-section spotlight-section" aria-label="Weekly spotlight"><div class="section-heading"><div><h2>Spotlight this week</h2><p>Successful usage verified · rotates Mondays, Manila time</p></div></div><ol class="api-grid">'+cardMarkup(spot,'spotlight')+'</ol></section>';
     }
     $('[data-provider-grid]').innerHTML=html;

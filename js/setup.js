@@ -37,6 +37,9 @@
     refreshIcons();
   }));
 
+  /* Keep horizontally scrolling code reachable by keyboard. */
+  $$('[data-code-block] pre').forEach(block => block.setAttribute('tabindex', '0'));
+
   /* copy buttons */
   const fallbackCopy = text => {
     const area = document.createElement('textarea');

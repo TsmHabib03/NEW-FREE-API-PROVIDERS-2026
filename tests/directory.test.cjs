@@ -114,15 +114,18 @@ test('canonical order covers all records once and preserves approved pins and in
   assert.equal(A.providers.length,73);
   assert.equal(A.canonical.length,73);
   assert.equal(new Set(A.canonical.map(p=>p.id)).size,73);
-  assert.deepEqual(Array.from(A.canonical.slice(0,4),p=>p.id),['pixrouter','agentrouter','tokenforge','artbloom']);
+  assert.deepEqual(Array.from(A.canonical.slice(0,5),p=>p.id),['pixrouter','agentrouter','tokenforge','artbloom','hcnsec']);
+  assert.equal(A.sections[0].key,'installed');
+  assert.equal(A.providers.find(p=>p.id==='hcnsec').directorySection,'Pinned');
   assert.deepEqual(Array.from(A.sections.find(s=>s.key==='installed').items,p=>p.id),['utim','qoder','zcode','freepi','omnirush']);
-  assert.equal(A.sections.find(s=>s.key==='disabled').items.length,18);
+  assert.equal(A.sections.find(s=>s.key==='disabled').items.length,19);
+  assert.deepEqual(Array.from(A.sections.find(s=>s.key==='review').items,p=>p.id),['geminiapi','fxqidian']);
   assert.equal(A.providers.some(p=>p.id==='threerouter'),false);
   assert.equal(A.providers.find(p=>p.id==='helyx').status,'off');
   const markup=h.get('[data-provider-grid]').innerHTML;
   assert.match(markup,/id="panel-review" hidden/);
   assert.match(markup,/id="panel-disabled" hidden/);
-  assert.match(markup,/Show all \(10\)/);
+  assert.match(markup,/Show all \(9\)/);
 });
 
 test('approved badges, exact referral URLs, current models and logo reuse remain intact', () => {
@@ -142,7 +145,7 @@ test('approved badges, exact referral URLs, current models and logo reuse remain
   assert.equal(by('tokenforge').models.length,11);
 });
 
-test('New requires all Checked evidence, live signup, date and exclusive 14-day window', () => {
+test('ordinary New entries require Checked evidence and an exclusive 14-day window', () => {
   const A=harness().context.window.Adapters;
   const now=Date.parse('2026-11-16T08:00:00Z');
   const fixture={id:'fixture',name:'Fixture',status:'live',addedAt:'2026-11-03',check:{level:'checked',siteLive:true,signupExists:true,termsDocumented:true,terms:'Documented offer',sources:['https://example.com/terms'],checkedAt:'2026-11-16T00:00:00Z'}};
@@ -154,8 +157,67 @@ test('New requires all Checked evidence, live signup, date and exclusive 14-day 
   assert.equal(A.isNew({...fixture,check:{...fixture.check,checkedAt:'2026-11-17T00:00:00Z'}},now),false);
   assert.equal(A.isNew({...fixture,status:'review'},now),false);
   assert.ok(A.newItems(now).length<=5);
-  assert.deepEqual(Array.from(A.newItems(now),p=>p.id),['aetherai','byesu','tokeness','truesota','xingchiapi']);
+  assert.deepEqual(Array.from(A.newItems(now),p=>p.id),['byesu','tokeness','truesota','qoder','zurelay']);
   assert.equal(A.newItems(now+20*864e5).length,0);
+});
+
+test('requested New priority precedes cap and research exceptions never imply Checked or renew dates', () => {
+  const h=harness(),A=h.context.window.Adapters,now=Date.parse('2026-11-17T14:00:00Z');
+  assert.deepEqual(Array.from(A.newItems(now),p=>p.id),['freegg','xingchiapi','aetherai','byesu','tokeness']);
+  for(const id of ['freegg','xingchiapi']) {
+    const p=A.providers.find(p=>p.id===id);
+    assert.equal(p.addedAt,'2026-11-14');assert.equal(A.checked(p),false);assert.equal(A.isNew(p,now),true);
+    assert.equal(A.isNew(p,Date.parse('2026-11-27T16:00:00Z')),false);
+    assert.equal(A.isNew({...p,newListing:{...p.newListing,accountPath:''}},now),false);
+    assert.equal(A.isNew({...p,newListing:{...p.newListing,checkedAt:'invalid'}},now),false);
+    assert.equal(A.isNew({...p,newListing:{...p.newListing,checkedAt:'2026-11-18T00:00:00Z'}},now),false);
+    assert.equal(A.isNew({...p,status:'off'},now),false);
+    assert.equal(A.isNew({...p,id:'unapproved'},now),false);
+    const card=h.context.window.Views.cardMarkup(p,'new');
+    assert.match(card,/>NEW<|>NEW<\/span>/);assert.doesNotMatch(card,/>Checked</);
+    assert.match(card,/Free allowance unconfirmed/);assert.match(card,/Not tested for inference/);
+  }
+  assert.equal(A.newItems(now).length,5);
+  assert.equal(A.providers.find(p=>p.id==='aetherai').models.length,8);
+});
+
+test('fresh review corrects migration, catalog restrictions, experimental warnings and disabled actions', () => {
+  const h=harness(),A=h.context.window.Adapters,by=id=>A.providers.find(p=>p.id===id);
+  assert.equal(by('emtf').url,'https://emtf.aipm9527.site/sign-up?aff=EAWX');
+  assert.equal(by('emtf').models.length,17);assert.ok(by('emtf').evidence.sources.includes('https://emtf.aipm9527.online/'));
+  assert.equal(by('freegg').url,'https://freegg.app/sign-up?aff=JkOS');
+  assert.equal(by('xingchiapi').url,'https://xingchiapi.com/register?aff=UYPXP6PBYD4X');
+  assert.match(by('freegg').modelsNote,/requires login/);assert.doesNotMatch(by('freegg').blurb,/empty/);
+  assert.match(by('freemodel').offer,/zero five-hour and weekly/);
+  assert.equal(by('fxqidian').models.length,18);assert.match(by('fxqidian').statusNote,/closure notice/);
+  assert.match(by('geminiapi').statusNote,/experimental and unfinished/);
+  assert.equal(by('budsai').status,'off');assert.match(h.context.window.Views.cardMarkup(by('budsai')),/aria-disabled="true"/);
+  h.context.window.Views.openProvider('xingchiapi');
+  assert.equal(h.get('[data-prov-modal-notice]').hidden,false);assert.match(h.get('[data-prov-modal-notice]').textContent,/Email signup closed/);
+  for(const id of ['freegg','xingchiapi','aetherai','emtf','freemodel','geminiapi','fxqidian','budsai'])assert.match(by(id).evidence.checkedAt,/^2026-11-17/);
+});
+
+test('provider dialogs show shared descriptions once and preserve distinct offers and warnings', () => {
+  const h=harness(), V=h.context.window.Views, A=h.context.window.Adapters;
+  V.openProvider('marsai');
+  assert.match(h.get('[data-prov-modal-blurb]').textContent,/5M credits after Discord and Telegram/);
+  assert.equal(h.get('[data-prov-modal-credit]').hidden,true);
+  V.openProvider('seekai');
+  assert.equal(h.get('[data-prov-modal-credit]').hidden,true);
+  assert.equal(h.get('[data-prov-modal-notice]').hidden,true);
+  assert.equal(h.get('[data-prov-modal-blurb]').classList.contains('prov-notice'),true);
+  const fixture={...A.providers.find(p=>p.id==='marsai'),id:'modal-fixture',blurb:'Gateway description',offer:'Separate signup offer',statusNote:'Account approval required'};
+  A.providers.push(fixture);V.openProvider(fixture.id);
+  assert.equal(h.get('[data-prov-modal-credit]').hidden,false);
+  assert.equal(h.get('[data-prov-modal-credit]').textContent,'Separate signup offer');
+  assert.equal(h.get('[data-prov-modal-notice]').hidden,false);
+  assert.equal(h.get('[data-prov-modal-notice]').textContent,'Account approval required');
+  assert.equal(h.get('[data-prov-modal-blurb]').classList.contains('prov-notice'),false);
+  fixture.offer='  Gateway   description  ';V.openProvider(fixture.id);
+  assert.equal(h.get('[data-prov-modal-credit]').hidden,true);
+  fixture.offer=fixture.statusNote;V.openProvider(fixture.id);
+  assert.equal(h.get('[data-prov-modal-credit]').hidden,true);
+  assert.equal(h.get('[data-prov-modal-notice]').hidden,false);
 });
 
 test('Spotlight requires recent successful account and inference evidence and rotates weekly', () => {
@@ -183,9 +245,9 @@ test('search reaches hidden category tails and archives, filters auto-expand, pi
   assert.deepEqual(h.ids(),['utim','qoder','zcode','freepi','omnirush']);
   h.emit('click',h.target('[data-quick-filter]',{quickFilter:'install'}));
   const sort=h.target('[data-sort-select]');sort.value='name';h.emit('change',sort);
-  assert.deepEqual(h.ids().slice(0,4),['pixrouter','agentrouter','tokenforge','artbloom']);
+  assert.deepEqual(h.ids().slice(0,5),['pixrouter','agentrouter','tokenforge','artbloom','hcnsec']);
   h.change('status','off');h.change('status','review');
-  assert.equal(Number(h.get('[data-results-count]').textContent),24);
+  assert.equal(Number(h.get('[data-results-count]').textContent),21);
 });
 
 test('all card and modal actions retain exact destinations; archived actions are disabled', () => {
@@ -194,7 +256,9 @@ test('all card and modal actions retain exact destinations; archived actions are
     const card=h.context.window.Views.cardMarkup(p);
     h.context.window.Views.openProvider(p.id);
     const actions=h.get('.prov-act').innerHTML;
-    assert.ok(actions.includes('href="'+A.esc(A.docsUrl(p))+'"'),p.id+' docs');
+    const docs=A.docsUrl(p);
+    if(docs && !/setup\.html/i.test(docs)) assert.ok(actions.includes('href="'+A.esc(docs)+'"'),p.id+' docs');
+    else assert.doesNotMatch(actions,/View Documentation|href="[^\"]*setup\.html/,p.id+' retired docs');
     if(p.status==='off'||!p.url) {
       assert.match(actions,/aria-disabled="true"/);
       assert.doesNotMatch(actions,/class="prov-signin"/);
@@ -207,8 +271,65 @@ test('all card and modal actions retain exact destinations; archived actions are
   }
 });
 
+test('retired setup guides never appear as homepage or provider documentation actions', () => {
+  assert.doesNotMatch(source('index.html'),/href="setup\.html|Setup guides|Explore setup guides/);
+  const cases=[null,'setup.html','setup.html#artbloom','./setup.html#client','https://example.com/setup.html','javascript:alert(1)','https://example.com/docs'];
+  for(const docsUrl of cases) {
+    const p={id:'docs-fixture',name:'Docs fixture',status:'live',url:'https://example.com/signup',docsUrl,directorySection:'Signup credits'};
+    const h=harness([p]);h.context.window.Views.openProvider(p.id);
+    const actions=h.get('.prov-act').innerHTML;
+    assert.doesNotMatch(actions,/href="[^\"]*setup\.html|javascript:/);
+    assert.equal(actions.includes('View Documentation'),docsUrl==='https://example.com/docs');
+    assert.equal(h.get('[data-prov-docs-note]').hidden,docsUrl==='https://example.com/docs');
+    assert.ok(actions.includes('href="https://example.com/signup"'));
+  }
+});
+
+test('Install needed follows New directly, and pinned HCNsec copies the ordinary card layout at full width', () => {
+  const records=harness().context.window.PROVIDERS;
+  const installed=records.filter(p=>p.installNeeded).map(p=>({...p,addedAt:'2020-01-01'}));
+  const fresh={id:'fresh-fixture',name:'Fresh fixture',status:'live',addedAt:new Date().toISOString().slice(0,10),directorySection:'Signup credits',check:{level:'checked',siteLive:true,signupExists:true,termsDocumented:true,terms:'Documented',sources:['https://example.com/terms'],checkedAt:new Date().toISOString()}};
+  const h=harness([...installed,fresh]);
+  let markup=h.get('[data-provider-grid]').innerHTML;
+  assert.match(markup,/<\/ol><\/div><\/section><section class="directory-section" id="category-installed"/);
+  assert.ok(markup.indexOf('id="new-title"')<markup.indexOf('id="category-installed"'));
+  assert.ok(markup.indexOf('id="category-installed"')<markup.indexOf('data-category-nav'));
+  fresh.addedAt='2020-01-01';h.context.window.Views.renderGrid();
+  markup=h.get('[data-provider-grid]').innerHTML;
+  assert.doesNotMatch(markup,/id="new-title"/);
+  assert.ok(markup.startsWith('<section class="directory-section" id="category-installed"'));
+  h.search('Fresh fixture');markup=h.get('[data-provider-grid]').innerHTML;
+  assert.doesNotMatch(markup,/id="category-installed"/);
+  assert.ok(markup.startsWith('<nav class="category-nav"'));
+  const full=harness(),A=full.context.window.Adapters,p=A.providers.find(p=>p.id==='hcnsec');
+  assert.equal(full.ids().filter(id=>id==='hcnsec').length,1);
+  const wide=full.context.window.Views.cardMarkup(p,'pinned');
+  assert.match(wide,/class="api-card api-card-wide" data-provider-id="hcnsec" data-placement="pinned"/);
+  assert.equal(wide.replace(' api-card-wide','').replace('data-placement="pinned"','data-placement="category"'),full.context.window.Views.cardMarkup(p));
+  const relay=A.providers.find(provider=>provider.id==='llmsrelay');
+  const layoutClasses=markup=>[...markup.matchAll(/class="([^"]*)"/g)].map(match=>match[1]).filter(value=>value!=='api-tag' && !value.startsWith('api-tag '));
+  assert.deepEqual(layoutClasses(wide.replace(' api-card-wide','')),layoutClasses(full.context.window.Views.cardMarkup(relay)));
+  assert.doesNotMatch(wide,/api-card-identity|api-card-content/);
+  assert.ok(wide.includes('href="https://api.hcnsec.cn/sign-up?aff=4sOL"'));
+  assert.match(wide,/data-prov-open="hcnsec" aria-label="Details for HCNsec"/);
+  assert.match(wide,/data-track-action="signup"/);
+  for(const provider of A.providers) {
+    assert.doesNotMatch(full.context.window.Views.cardMarkup(provider),/api-card-wide/,provider.id+' category');
+    if(provider.id!=='hcnsec') assert.doesNotMatch(full.context.window.Views.cardMarkup(provider,'pinned'),/api-card-wide/,provider.id+' pinned');
+  }
+  const sort=full.target('[data-sort-select]');sort.value='newest';full.emit('change',sort);
+  assert.deepEqual(full.ids().slice(0,5),['pixrouter','agentrouter','tokenforge','artbloom','hcnsec']);
+  assert.equal((full.get('[data-provider-grid]').innerHTML.match(/api-card-wide/g)||[]).length,1);
+  full.search('HCNsec');
+  assert.deepEqual(full.ids(),['hcnsec']);
+  assert.match(full.get('[data-provider-grid]').innerHTML,/api-card-wide/);
+  full.search('ArtBloom');
+  assert.doesNotMatch(full.get('[data-provider-grid]').innerHTML,/api-card-wide/);
+  assert.equal(A.sections.some(s=>s.items.some(p=>p.id==='hcnsec')),false);
+});
+
 test('CSS parses and dynamic category controls expose native navigation and disclosure semantics', () => {
-  const postcss=require('postcss');postcss.parse(source('css/directory.css'));
+  const postcss=require('postcss');postcss.parse(source('css/directory.css'));postcss.parse(source('css/style.css'));
   const h=harness(),markup=h.get('[data-provider-grid]').innerHTML;
   assert.match(markup,/aria-label="Provider categories"/);
   assert.match(markup,/href="#category-installed"/);

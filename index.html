@@ -29,7 +29,7 @@
         <kbd class="search-shortcut">Ctrl K</kbd>
         <button type="button" class="prov-search-clear icon-button" data-search-clear aria-label="Clear search" hidden><i data-lucide="x"></i></button>
       </div>
-      <nav class="topnav" aria-label="Primary navigation"><a href="#main-content" aria-current="page">Discover</a><a href="setup.html">Setup guides <i data-lucide="arrow-up-right"></i></a></nav>
+      <nav class="topnav" aria-label="Primary navigation"><a href="#main-content" aria-current="page">Discover</a></nav>
       <button type="button" class="theme-toggle icon-button" data-theme-toggle aria-pressed="false" aria-label="Switch to dark mode"><i data-lucide="moon"></i></button>
     </header>
     <section class="directory-intro" aria-labelledby="directory-title">
@@ -41,7 +41,6 @@
         <div class="filter-heading"><h2>Filters</h2><button type="button" class="text-button" data-filters-reset>Reset</button><button type="button" class="icon-button mobile-filter-close" data-filters-close aria-label="Close filters"><i data-lucide="x"></i></button></div>
         <div data-filter-groups></div>
         <p class="filter-note">Choose a few. Find your fit.<br>Filters work together.</p>
-        <a class="sidebar-guide" href="setup.html"><i data-lucide="code"></i><strong>Your first API call?</strong><span>From API key to working request.</span><span class="sidebar-guide-link">Explore setup guides <i data-lucide="arrow-right"></i></span></a>
         <button type="button" class="mobile-filter-done button-primary" data-filters-close>Show providers</button>
       </div>
       <main id="main-content" class="directory-main" tabindex="-1">
@@ -50,11 +49,11 @@
         <div class="active-filters" data-active-filters hidden></div>
         <div data-provider-grid></div>
         <div class="prov-empty" data-search-empty hidden><span class="empty-icon"><i data-lucide="search"></i></span><h3>No APIs found this time.</h3><p>Try another provider or model, or clear a filter to explore more.</p><button type="button" class="button-primary" data-reset-all>Clear search &amp; filters</button></div>
-        <noscript><p>Enable JavaScript to browse the provider directory. <a href="setup.html">Read the setup guides</a>.</p></noscript>
+        <noscript><p>Enable JavaScript to browse the provider directory.</p></noscript>
         <p class="list-note">Offers and availability can change. Check the provider’s dashboard for current terms. “Not documented” means the provider hasn’t published that detail.</p>
       </main>
     </div>
-    <footer class="footer"><span><strong>API Hub</strong> Made for what you’ll build next.</span><a href="setup.html">A good API is just the beginning. <span>Get set up <i data-lucide="arrow-right"></i></span></a></footer>
+    <footer class="footer"><span><strong>API Hub</strong> Made for what you’ll build next.</span></footer>
   </div>
   <div class="filter-backdrop" data-filter-backdrop hidden></div>
   <div class="prov-veil" data-prov-modal hidden role="dialog" aria-modal="true" aria-labelledby="prov-name" aria-describedby="prov-description">

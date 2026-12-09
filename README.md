@@ -29,13 +29,19 @@ Visit http://localhost:8080. No backend or API key is required to browse. The si
 
 Existing provider records remain the source of truth. Optional fields can add new categories, documented auth methods, feature data, and published metrics:
 
-The directory contains 73 providers with fixed pins **PixRouter -> AgentRouter -> Token Forge -> ArtBloom**. PixRouter carries **Image Generation**, with no confirmed free-credit claim. Token Forge carries **Starter credit (amount not confirmed)**; ArtBloom carries **Back**. AgentRouter lists exactly `gpt-6-astra`, `gpt-6.1-sol`, and `gpt-5.6-sol`.
+The directory contains 73 providers with fixed pins **PixRouter -> AgentRouter -> Token Forge -> ArtBloom -> HCNsec**. HCNsec spans the full Pinned row beneath ArtBloom and uses LLMsRelay's existing card layout, spacing and two equal-width action buttons. Only its grid span differs; its content and signup URL remain provider-specific. PixRouter carries **Image Generation**, with no confirmed free-credit claim. Token Forge carries **Starter credit (amount not confirmed)**; ArtBloom carries **Back**. AgentRouter lists exactly `gpt-6-astra`, `gpt-6.1-sol`, and `gpt-5.6-sol`.
 
 Non-pinned providers follow dated public evidence and service categories. Each section shows its first six entries with **Show all (N)**. **Needs review** and **Disabled** start collapsed. Search covers every record, including section tails and archives; search and quick filters expand matching sections. Installed tools appear as **Utim -> Qoder -> ZCode -> FREE-PI -> OmniRush (Unverified)**. Helyx remains archived with signup disabled; ThreeRouter was removed at the owner's request.
 
-**New this week** is a horizontal strip of at most five entries, newest first, expiring 14 days after the original addition date. Eligibility requires a dated **Checked** record: site live, signup exists, and public terms documented. Each card states **Not tested for inference**. The weekly Manila-time **Spotlight** requires recent successful account/inference evidence; it remains hidden when no provider qualifies. Same-software observations appear only in details and do not affect ranking while visual comparison is pending.
+**New this week** is a horizontal strip of at most five entries, expiring 14 days after the original addition date. Owner-selected priority is **FreeGG -> XingChiAPI -> AetherAI**, then other eligible additions newest first. Ordinary eligibility requires a dated **Checked** record: site live, signup exists, and public terms documented. FreeGG and XingChiAPI have explicit research exceptions requiring a reachable site, dated sources and a publicly configured account path; their cards disclose uncertain account access/free allowance and do not show Checked. Each New card states **Not tested for inference**. The weekly Manila-time **Spotlight** requires recent successful account/inference evidence; it remains hidden when no provider qualifies. Same-software observations appear only in details and do not affect ranking while visual comparison is pending.
 
-AetherAI and Byesu API retain their exact referral links `https://aether.cesiummc.space/sign-up?aff=XfVv` and `https://byesu.com/sign-up?aff=CCci`, with **Referral** badges. AetherAI reuses the GoRouter logo; Byesu uses `assets/byesu-logo.jpg`. Retained outbound URLs are unchanged.
+AetherAI and Byesu API retain their exact referral links `https://aether.cesiummc.space/sign-up?aff=XfVv` and `https://byesu.com/sign-up?aff=CCci`, with **Referral** badges. FreeGG and XingChiAPI also disclose referral destinations. AetherAI reuses the GoRouter logo; Byesu uses `assets/byesu-logo.jpg`. EMTF's destination now uses the `.site` migration explicitly published by its old domain, preserving `aff=EAWX`.
+
+The November 17 recheck leaves **Needs review: 2** (GeminiAPI's unfinished-service announcement and fxqidian's conflicting signup evidence). FreeGG moves to More gateways, EMTF and FreeModel.dev to Paid / unconfirmed, and Buds AI to Disabled following HTTP 530 tunnel failures. Current provider-listed catalogs contain 8 AetherAI, 17 EMTF and 18 fxqidian IDs; no inference or model authenticity is claimed. See [the release plan](NEW-WEEK-REVIEW-MOBILE-PLAN.md) for public sources and validation.
+
+Directory and setup controls use at least 44px touch areas. Category columns follow usable width, New cards fit narrow strips, long labels wrap, and dialogs/drawers scroll within safe-area-aware viewport bounds.
+
+Provider dialogs show identical description, offer and warning text once. Distinct offers and warnings remain visible; a warning matching the description keeps its warning styling in that paragraph.
 
 See [the research report](PROVIDER-RESEARCH-2026-11-16.md), [actual-build order diff](PROVIDER-ORDER-DIFF.md), and [preview review and screenshots](PROVIDER-PREVIEW-REVIEW.md). Public-page checks do not establish model authenticity, inference quality, or continuous availability.
 
@@ -60,7 +66,7 @@ This example describes the schema; it is not a live provider or measured telemet
 
 Checkbox options use OR within each group and AND across groups. Search, collections, and sort combine with the chosen filters.
 
-Provider Docs use docsUrl, then guide. When neither is supplied, the link opens setup.html; the modal explains this fallback. Get API uses the provider's exact url, preserving referral parameters. Offline (status off) providers stay visible with sign-up disabled; restricted and login-issue providers retain links and show their caveats.
+Provider cards show **Details** and **Get started**. Get started uses the provider's exact url for signup, installation, or resource access, preserving referral parameters. Documentation in provider details uses docsUrl, then guide; missing URLs and retired setup.html links omit the documentation action and show a missing-documentation note. Homepage Setup guides links have been removed. **Install needed** appears directly below **New this week**, before category navigation; when no New entries qualify, installed tools follow Pinned. Offline (status off) providers stay visible with Get started disabled; restricted and login-issue providers retain links and show their caveats.
 
 ## Community awareness notice
 

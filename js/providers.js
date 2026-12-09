@@ -94,7 +94,7 @@ window.PROVIDERS = [
     "status": "live",
     "flags": [],
     "addedAt": "2026-10-20",
-    "rank": 4,
+    "rank": 5,
     "kind": "gateway",
     "protocol": [],
     "freeShape": "free-tier",
@@ -107,7 +107,7 @@ window.PROVIDERS = [
     "offer": "Public-benefit domestic model gateway with free-user references, signup/check-in and quiz rewards; universal amount unconfirmed.",
     "guide": null,
     "featured": false,
-    "directorySection": "Conditional / community free",
+    "directorySection": "Pinned",
     "badges": [],
     "serviceType": "Hosted API gateway",
     "installNeeded": false,
@@ -430,14 +430,14 @@ window.PROVIDERS = [
   {
     "id": "emtf",
     "name": "EMTF",
-    "url": "https://emtf.aipm9527.online/sign-up?aff=EAWX",
+    "url": "https://emtf.aipm9527.site/sign-up?aff=EAWX",
     "logo": "assets/gorouterlogo.png",
-    "status": "review",
+    "status": "live",
     "flags": [
       "newapi"
     ],
     "addedAt": "2026-09-10",
-    "rank": 1,
+    "rank": 9,
     "kind": "newapi-gateway",
     "protocol": [
       "anthropic",
@@ -448,63 +448,66 @@ window.PROVIDERS = [
     "signupCredit": false,
     "inviteOnly": false,
     "models": [
-      "grok-4.6",
-      "grok-4.7-build-fast",
-      "claude-sonnet-5",
-      "gpt-5.6-sol",
-      "gpt-6-sol",
-      "gpt-6-astra",
       "claude-opus-4-7",
-      "claude-opus-4-8",
-      "claude-sonnet-4-6-thinking",
-      "gpt-6.1-sol",
-      "claude-fable-5",
-      "claude-opus-4-5",
-      "claude-fable-5-1",
-      "claude-opus-5",
-      "grok-4.7",
+      "gpt-5.6-terra",
+      "gpt-6-luna",
       "claude-opus-4-6",
-      "claude-opus-4-6-thinking",
-      "claude-sonnet-4-6",
-      "claude-opus-5-5"
+      "claude-fable-5-1",
+      "gpt-5.6-sol",
+      "gpt-6.1-sol",
+      "claude-opus-5-5",
+      "gpt-6-astra",
+      "claude-opus-4-5",
+      "claude-fable-5-2",
+      "claude-sonnet-5",
+      "gpt-6-sol",
+      "claude-opus-5",
+      "claude-opus-4-8",
+      "claude-sonnet-5-5",
+      "claude-fable-5"
     ],
-    "modelsNote": null,
-    "blurb": "Original home explicitly says old domain stopped operating and migrated to emtf.aipm9527.site; new status reachable.",
-    "offer": "Original home explicitly says old domain stopped operating and migrated to emtf.aipm9527.site; new status reachable.",
+    "modelsNote": "Provider-listed catalog IDs; model identity and inference have not been verified.",
+    "blurb": "Moved to emtf.aipm9527.site. Seventeen priced catalog entries; current free allowance unconfirmed.",
+    "offer": "GitHub/LinuxDO signup configured; password signup and check-in disabled. An older referral announcement does not establish a current free grant.",
     "guide": null,
     "featured": false,
-    "directorySection": "Needs review",
-    "badges": [],
+    "directorySection": "Paid / free allowance unconfirmed",
+    "badges": [
+      "Migrated",
+      "Referral",
+      "Free allowance unconfirmed"
+    ],
     "serviceType": "Hosted API gateway",
     "installNeeded": false,
     "actionLabel": "Get started",
     "evidence": {
-      "checkedAt": "2026-11-16T07:21:53.844Z",
-      "summary": "Original home explicitly says old domain stopped operating and migrated to emtf.aipm9527.site; new status reachable.",
+      "checkedAt": "2026-11-17T12:31:53.464Z",
+      "summary": "Old domain explicitly publishes migration to emtf.aipm9527.site. New signup/status/catalog reachable; 17 priced model IDs, GitHub/LinuxDO enabled and password signup/check-in disabled.",
       "sources": [
         "https://emtf.aipm9527.online/",
-        "https://emtf.aipm9527.online/sign-up?aff=EAWX",
-        "https://emtf.aipm9527.online/api/status",
-        "https://emtf.aipm9527.online/api/pricing",
         "https://emtf.aipm9527.site/",
-        "https://emtf.aipm9527.site/api/status"
+        "https://emtf.aipm9527.site/sign-up?aff=EAWX",
+        "https://emtf.aipm9527.site/api/status",
+        "https://emtf.aipm9527.site/api/pricing",
+        "https://emtf.aipm9527.site/api/notice"
       ],
       "inference": "Not tested for inference"
     },
-    "statusNote": "Original home explicitly says old domain stopped operating and migrated to emtf.aipm9527.site; new status reachable.",
-    "softwareNote": "Same software: New API / One API"
+    "statusNote": "Old domain publishes the move to emtf.aipm9527.site; current free allowance unconfirmed.",
+    "softwareNote": "Same software: New API / One API",
+    "updatedAt": "2026-11-17"
   },
   {
     "id": "freemodel",
     "name": "FreeModel.dev",
     "url": "https://freemodel.dev/invite/FRE-95523c52",
     "logo": "assets/gorouterlogo.png",
-    "status": "review",
+    "status": "live",
     "flags": [
       "newapi"
     ],
     "addedAt": "2026-10-04",
-    "rank": 2,
+    "rank": 10,
     "kind": "newapi-gateway",
     "protocol": [
       "anthropic",
@@ -515,29 +518,30 @@ window.PROVIDERS = [
     "signupCredit": false,
     "inviteOnly": false,
     "models": [],
-    "modelsNote": null,
-    "blurb": "FreeModel.dev free plan exposes zero recurring five-hour and weekly allowance; possible signup credit unconfirmed.",
-    "offer": "FreeModel.dev free plan exposes zero recurring five-hour and weekly allowance; possible signup credit unconfirmed.",
+    "modelsNote": "No public model IDs established from published plans.",
+    "blurb": "Published Free plan has zero recurring allowance. Paid plans available; signup credit unconfirmed.",
+    "offer": "The public Free plan lists zero five-hour and weekly limits. Pro through Power plans are priced; no signup credit is confirmed.",
     "guide": null,
     "featured": false,
-    "directorySection": "Needs review",
-    "badges": [],
+    "directorySection": "Paid / free allowance unconfirmed",
+    "badges": [
+      "Free plan: zero allowance"
+    ],
     "serviceType": "Hosted API gateway",
     "installNeeded": false,
     "actionLabel": "Get started",
     "evidence": {
-      "checkedAt": "2026-11-16T07:21:53.883Z",
-      "summary": "FreeModel.dev free plan exposes zero recurring five-hour and weekly allowance; possible signup credit unconfirmed.",
+      "checkedAt": "2026-11-17T12:31:53.444Z",
+      "summary": "Home/invitation shell reachable; /api/plans-public publishes Free plan limit5hCents 0 and limitWeekCents 0 plus priced plans. Generic New API endpoints are not evidence for this service.",
       "sources": [
         "https://freemodel.dev/",
         "https://freemodel.dev/invite/FRE-95523c52",
-        "https://freemodel.dev/api/status",
-        "https://freemodel.dev/api/plans-public",
-        "https://freemodel.dev/assets/index-BenQvMEy.js"
+        "https://freemodel.dev/api/plans-public"
       ],
       "inference": "Not tested for inference"
     },
-    "statusNote": "FreeModel.dev free plan exposes zero recurring five-hour and weekly allowance; possible signup credit unconfirmed."
+    "statusNote": "Published Free plan provides zero recurring allowance; signup credit unconfirmed.",
+    "updatedAt": "2026-11-17"
   },
   {
     "id": "geminiapi",
@@ -561,30 +565,34 @@ window.PROVIDERS = [
     "models": [
       "gemini-3.8-flash-tiered"
     ],
-    "modelsNote": null,
-    "blurb": "One public catalog model; provider's notice describes experimental/unfinished service.",
-    "offer": "One public catalog model; provider's notice describes experimental/unfinished service.",
+    "modelsNote": "Provider-listed catalog IDs; model identity and inference have not been verified.",
+    "blurb": "Provider still describes an experimental, unfinished service. Availability and free allowance need confirmation.",
+    "offer": "One public catalog ID. GitHub signup and check-in configured; password signup disabled and check-in amount unconfirmed.",
     "guide": null,
     "featured": false,
     "directorySection": "Needs review",
-    "badges": [],
+    "badges": [
+      "Experimental",
+      "GitHub signup"
+    ],
     "serviceType": "Hosted API gateway",
     "installNeeded": false,
     "actionLabel": "Get started",
     "evidence": {
-      "checkedAt": "2026-11-16T07:21:54.164Z",
-      "summary": "One public catalog model; provider's notice describes experimental/unfinished service.",
+      "checkedAt": "2026-11-17T12:31:53.449Z",
+      "summary": "Signup/status/catalog reachable; one catalog ID, GitHub enabled, password signup disabled and check-in enabled. Experimental/unfinished announcement remains published.",
       "sources": [
         "https://gemini-api.online/",
         "https://gemini-api.online/sign-up?aff=5eSA",
         "https://gemini-api.online/api/status",
         "https://gemini-api.online/api/pricing",
-        "https://gemini-api.online/static/js/vendor-ui-primitives.3ac43eace1.js"
+        "https://gemini-api.online/api/notice"
       ],
       "inference": "Not tested for inference"
     },
-    "statusNote": "One public catalog model; provider's notice describes experimental/unfinished service.",
-    "softwareNote": "Same software: New API / One API"
+    "statusNote": "Public announcement still calls the service experimental and unfinished; availability and free allowance need confirmation.",
+    "softwareNote": "Same software: New API / One API",
+    "updatedAt": "2026-11-17"
   },
   {
     "id": "justdowork",
@@ -967,10 +975,10 @@ window.PROVIDERS = [
     "name": "Buds AI",
     "url": "https://apichat.budsin.dev/sign-up?aff=cmuD",
     "logo": "assets/budsai-logo.svg",
-    "status": "review",
+    "status": "off",
     "flags": [],
     "addedAt": "2026-09-29",
-    "rank": 6,
+    "rank": 19,
     "kind": "gateway",
     "protocol": [],
     "freeShape": "unknown",
@@ -978,27 +986,32 @@ window.PROVIDERS = [
     "signupCredit": false,
     "inviteOnly": false,
     "models": [],
-    "modelsNote": null,
-    "blurb": "Home and signup return HTTP 530 Cloudflare Tunnel error 1033.",
-    "offer": "Home and signup return HTTP 530 Cloudflare Tunnel error 1033.",
+    "modelsNote": "Catalog unavailable during the observed outage.",
+    "blurb": "Home and signup return HTTP 530, Cloudflare Tunnel error 1033. Signup disabled in this directory.",
+    "offer": "Current signup and offer unavailable during the observed tunnel outage.",
     "guide": null,
     "featured": false,
-    "directorySection": "Needs review",
-    "badges": [],
+    "directorySection": "Disabled",
+    "badges": [
+      "Tunnel unavailable"
+    ],
     "serviceType": "Hosted API gateway",
     "installNeeded": false,
     "actionLabel": "Get started",
     "evidence": {
-      "checkedAt": "2026-11-16T07:21:55.154Z",
-      "summary": "Home and signup return HTTP 530 Cloudflare Tunnel error 1033.",
+      "checkedAt": "2026-11-17T12:31:53.451Z",
+      "summary": "All five tested public endpoints return HTTP 530 with Cloudflare Tunnel error 1033.",
       "sources": [
         "https://apichat.budsin.dev/",
         "https://apichat.budsin.dev/sign-up?aff=cmuD",
-        "https://apichat.budsin.dev/api/status"
+        "https://apichat.budsin.dev/api/status",
+        "https://apichat.budsin.dev/api/pricing",
+        "https://apichat.budsin.dev/api/notice"
       ],
       "inference": "Not tested for inference"
     },
-    "statusNote": "Home and signup return HTTP 530 Cloudflare Tunnel error 1033."
+    "statusNote": "Home, signup, status, pricing and notice return HTTP 530 (Cloudflare Tunnel error 1033).",
+    "updatedAt": "2026-11-17"
   },
   {
     "id": "cleanapis",
@@ -2877,10 +2890,19 @@ window.PROVIDERS = [
     "noCard": false,
     "signupCredit": false,
     "inviteOnly": false,
-    "models": [],
-    "modelsNote": null,
-    "blurb": "Five public catalog entries; signup enabled but password signup disabled; check-in enabled, amount unconfirmed; top-ups through Discord.",
-    "offer": "Five public catalog entries; signup enabled but password signup disabled; check-in enabled, amount unconfirmed; top-ups through Discord.",
+    "models": [
+      "claude-opus-5.5",
+      "gpt-6.1-sol",
+      "gpt-6-astra",
+      "mai-image-2.6",
+      "mai-image-2.6-flash",
+      "qwen3.8-max",
+      "deepseek-v4.1-flash",
+      "gpt-6-luna"
+    ],
+    "modelsNote": "Provider-listed catalog IDs; model identity and inference have not been verified.",
+    "blurb": "Eight public catalog entries. GitHub/Discord signup and daily check-in configured; allowance unconfirmed.",
+    "offer": "Daily check-in enabled, amount unconfirmed. Public notice advertises referral credits and paid top-ups without quantifying credits. Password signup disabled.",
     "guide": null,
     "featured": false,
     "directorySection": "More API gateways: terms need evidence",
@@ -2891,14 +2913,14 @@ window.PROVIDERS = [
     "installNeeded": false,
     "actionLabel": "Get started",
     "evidence": {
-      "checkedAt": "2026-11-16T07:22:00.031Z",
-      "summary": "Five public catalog entries; signup enabled but password signup disabled; check-in enabled, amount unconfirmed; top-ups through Discord.",
+      "checkedAt": "2026-11-17T12:31:53.454Z",
+      "summary": "Eight priced public catalog IDs; registration, GitHub and Discord OAuth enabled, password registration disabled. Check-in enabled; notice documents referral credits and paid top-ups without amounts.",
       "sources": [
         "https://aether.cesiummc.space/",
         "https://aether.cesiummc.space/sign-up?aff=XfVv",
         "https://aether.cesiummc.space/api/status",
         "https://aether.cesiummc.space/api/pricing",
-        "https://aether.cesiummc.space/static/js/vendor-ui-primitives.25755e2a57.js"
+        "https://aether.cesiummc.space/api/notice"
       ],
       "inference": "Not tested for inference"
     },
@@ -2908,17 +2930,19 @@ window.PROVIDERS = [
       "siteLive": true,
       "signupExists": true,
       "termsDocumented": true,
-      "checkedAt": "2026-11-16T07:22:00.031Z",
-      "terms": "Five public catalog entries; signup enabled but password signup disabled; check-in enabled, amount unconfirmed; top-ups through Discord.",
+      "checkedAt": "2026-11-17T12:31:53.454Z",
+      "terms": "Eight priced public catalog IDs; registration, GitHub and Discord OAuth enabled, password registration disabled. Check-in enabled; notice documents referral credits and paid top-ups without amounts.",
       "sources": [
         "https://aether.cesiummc.space/",
         "https://aether.cesiummc.space/sign-up?aff=XfVv",
         "https://aether.cesiummc.space/api/status",
         "https://aether.cesiummc.space/api/pricing",
-        "https://aether.cesiummc.space/static/js/vendor-ui-primitives.25755e2a57.js"
+        "https://aether.cesiummc.space/api/notice"
       ]
     },
-    "docsUrl": "https://docs.aether.cesiummc.space"
+    "docsUrl": "https://docs.aether.cesiummc.space",
+    "statusNote": "Use the configured GitHub or Discord access path; account creation and inference not tested.",
+    "updatedAt": "2026-11-17"
   },
   {
     "id": "byesu",
@@ -2983,12 +3007,12 @@ window.PROVIDERS = [
     "name": "FreeGG",
     "url": "https://freegg.app/sign-up?aff=JkOS",
     "logo": "assets/gorouterlogo.png",
-    "status": "review",
+    "status": "live",
     "flags": [
       "newapi"
     ],
     "addedAt": "2026-11-14",
-    "rank": 3,
+    "rank": 11,
     "kind": "newapi-gateway",
     "protocol": [],
     "freeShape": "unknown",
@@ -2996,30 +3020,61 @@ window.PROVIDERS = [
     "signupCredit": false,
     "inviteOnly": false,
     "models": [],
-    "modelsNote": null,
-    "blurb": "Home/signup/status reachable but public pricing provides no nonempty model catalog; current free terms unconfirmed.",
-    "offer": "Home/signup/status reachable but public pricing provides no nonempty model catalog; current free terms unconfirmed.",
+    "modelsNote": "Catalog requires login (HTTP 401); public model IDs unavailable.",
+    "blurb": "GitHub signup configured. Catalog requires login; free allowance unconfirmed.",
+    "offer": "No public free grant documented. Password signup and daily check-in are disabled.",
     "guide": null,
     "featured": false,
-    "directorySection": "Needs review",
-    "badges": [],
+    "directorySection": "More API gateways: terms need evidence",
+    "badges": [
+      "Referral",
+      "Catalog requires login",
+      "Free allowance unconfirmed"
+    ],
     "serviceType": "Hosted API gateway",
     "installNeeded": false,
     "actionLabel": "Get started",
     "evidence": {
-      "checkedAt": "2026-11-16T07:22:00.497Z",
-      "summary": "Home/signup/status reachable but public pricing provides no nonempty model catalog; current free terms unconfirmed.",
+      "checkedAt": "2026-11-17T12:31:53.458Z",
+      "summary": "Home and signup shell reachable; registration and GitHub OAuth enabled, password signup disabled. Pricing returns HTTP 401 and navigation requires authentication. No quantified free grant published.",
       "sources": [
         "https://freegg.app/",
         "https://freegg.app/sign-up?aff=JkOS",
         "https://freegg.app/api/status",
         "https://freegg.app/api/pricing",
-        "https://freegg.app/static/js/vendor-ui-primitives.cddc2a93e8.js"
+        "https://freegg.app/api/notice"
       ],
       "inference": "Not tested for inference"
     },
-    "statusNote": "Home/signup/status reachable but public pricing provides no nonempty model catalog; current free terms unconfirmed.",
-    "softwareNote": "Same software: New API / One API"
+    "statusNote": "GitHub signup configured; account creation and inference not tested.",
+    "softwareNote": "Same software: New API / One API",
+    "updatedAt": "2026-11-17",
+    "newListing": {
+      "siteLive": true,
+      "accountPath": "GitHub OAuth configured on public signup",
+      "checkedAt": "2026-11-17T12:31:53.458Z",
+      "sources": [
+        "https://freegg.app/",
+        "https://freegg.app/sign-up?aff=JkOS",
+        "https://freegg.app/api/status",
+        "https://freegg.app/api/pricing",
+        "https://freegg.app/api/notice"
+      ]
+    },
+    "check": {
+      "level": "research",
+      "siteLive": true,
+      "signupExists": false,
+      "termsDocumented": false,
+      "checkedAt": "2026-11-17T12:31:53.458Z",
+      "sources": [
+        "https://freegg.app/",
+        "https://freegg.app/sign-up?aff=JkOS",
+        "https://freegg.app/api/status",
+        "https://freegg.app/api/pricing",
+        "https://freegg.app/api/notice"
+      ]
+    }
   },
   {
     "id": "xingchiapi",
@@ -3037,42 +3092,53 @@ window.PROVIDERS = [
     "signupCredit": false,
     "inviteOnly": false,
     "models": [],
-    "modelsNote": null,
-    "blurb": "Sub2API markers confirmed. Public settings enable signup/LinuxDO and disable payments; neither sets a quantified free grant.",
-    "offer": "Sub2API markers confirmed. Public settings enable signup/LinuxDO and disable payments; neither sets a quantified free grant.",
+    "modelsNote": "No public model plaza; catalog unconfirmed.",
+    "blurb": "Email signup closed. LinuxDO configured; new-account access and free allowance unconfirmed.",
+    "offer": "Public settings disable email registration and payments. LinuxDO OAuth is configured; new-account creation and any free allowance remain unconfirmed.",
     "guide": null,
     "featured": false,
     "directorySection": "More API gateways: terms need evidence",
-    "badges": [],
+    "badges": [
+      "Referral",
+      "Email signup closed",
+      "Free allowance unconfirmed"
+    ],
     "serviceType": "Hosted API gateway",
     "installNeeded": false,
     "actionLabel": "Get started",
     "evidence": {
-      "checkedAt": "2026-11-16T07:22:00.604Z",
-      "summary": "Sub2API markers confirmed. Public settings enable signup/LinuxDO and disable payments; neither sets a quantified free grant.",
+      "checkedAt": "2026-11-17T12:31:53.460Z",
+      "summary": "Public settings: registration_enabled false, linuxdo_oauth_enabled true, payment_enabled false, model_plaza_enabled false. No published free allowance; configured OAuth does not prove account creation.",
       "sources": [
         "https://xingchiapi.com/",
         "https://xingchiapi.com/register?aff=UYPXP6PBYD4X",
-        "https://xingchiapi.com/api/status",
-        "https://xingchiapi.com/api/v1/settings/public",
-        "https://xingchiapi.com/assets/index-DMAccfvM.js"
+        "https://xingchiapi.com/api/v1/settings/public"
       ],
       "inference": "Not tested for inference"
     },
     "softwareNote": "Same software: Sub2API",
     "check": {
-      "level": "checked",
+      "level": "research",
       "siteLive": true,
-      "signupExists": true,
-      "termsDocumented": true,
-      "checkedAt": "2026-11-16T07:22:00.604Z",
-      "terms": "Sub2API markers confirmed. Public settings enable signup/LinuxDO and disable payments; neither sets a quantified free grant.",
+      "signupExists": false,
+      "termsDocumented": false,
+      "checkedAt": "2026-11-17T12:31:53.460Z",
       "sources": [
         "https://xingchiapi.com/",
         "https://xingchiapi.com/register?aff=UYPXP6PBYD4X",
-        "https://xingchiapi.com/api/status",
-        "https://xingchiapi.com/api/v1/settings/public",
-        "https://xingchiapi.com/assets/index-DMAccfvM.js"
+        "https://xingchiapi.com/api/v1/settings/public"
+      ]
+    },
+    "statusNote": "Email signup closed; LinuxDO configured, new-account access unconfirmed.",
+    "updatedAt": "2026-11-17",
+    "newListing": {
+      "siteLive": true,
+      "accountPath": "LinuxDO OAuth configured; new-account access unconfirmed",
+      "checkedAt": "2026-11-17T12:31:53.460Z",
+      "sources": [
+        "https://xingchiapi.com/",
+        "https://xingchiapi.com/register?aff=UYPXP6PBYD4X",
+        "https://xingchiapi.com/api/v1/settings/public"
       ]
     }
   },
@@ -3515,31 +3581,54 @@ window.PROVIDERS = [
     "noCard": false,
     "signupCredit": false,
     "inviteOnly": false,
-    "models": [],
-    "modelsNote": null,
-    "blurb": "18 public catalog entries; Nov 10 notice promotes qidian7.top; older notice says signup closed, current status signup enabled but password disabled.",
-    "offer": "18 public catalog entries; Nov 10 notice promotes qidian7.top; older notice says signup closed, current status signup enabled but password disabled.",
+    "models": [
+      "glm-5.3-flash",
+      "minimax-m3",
+      "mimo-v2.6-flash",
+      "minimaxai/minimax-m3.1-flash",
+      "minimax-m3.1-flash",
+      "step-5-preview",
+      "glm-5.2",
+      "deepseek-flash",
+      "deepseek-v4.1-flash",
+      "glm-5.3",
+      "kimi-k3",
+      "deepseek-v4-flash",
+      "deepseek-v4-pro-0813",
+      "sensenova-6.8-flash-lite",
+      "sensenova-6.8-flash",
+      "sensenova-u1.5-lite",
+      "deepseek-v4-flash-0731",
+      "moonshotai/kimi-k2.6"
+    ],
+    "modelsNote": "Provider-listed catalog IDs; model identity and inference have not been verified.",
+    "blurb": "Signup settings conflict with a published registration-closure notice. Community access requires confirmation.",
+    "offer": "Community notice advertises daily check-in, amount unconfirmed. GitHub/LinuxDO signup configured (LinuxDO trust level 1); password signup disabled. qidian7.top is a separate paid gateway.",
     "guide": null,
     "featured": false,
     "directorySection": "Needs review",
-    "badges": [],
+    "badges": [
+      "Conflicting signup evidence",
+      "Community conditions"
+    ],
     "serviceType": "Hosted API gateway",
     "installNeeded": false,
     "actionLabel": "Get started",
     "evidence": {
-      "checkedAt": "2026-11-16T07:22:01.793Z",
-      "summary": "18 public catalog entries; Nov 10 notice promotes qidian7.top; older notice says signup closed, current status signup enabled but password disabled.",
+      "checkedAt": "2026-11-17T12:31:53.462Z",
+      "summary": "18 public catalog IDs; GitHub/LinuxDO and register enabled, password signup disabled. July 16 closure and June access-distribution warnings remain published. Current notice distinguishes community fxqidian.de5.net from separate paid qidian7.top; daily check-in amount unconfirmed.",
       "sources": [
         "https://fxqidian.de5.net/",
         "https://fxqidian.de5.net/sign-up?aff=9t2R",
         "https://fxqidian.de5.net/api/status",
         "https://fxqidian.de5.net/api/pricing",
-        "https://fxqidian.de5.net/static/js/vendor-ui-primitives.cddc2a93e8.js"
+        "https://fxqidian.de5.net/api/notice"
       ],
       "inference": "Not tested for inference"
     },
-    "statusNote": "18 public catalog entries; Nov 10 notice promotes qidian7.top; older notice says signup closed, current status signup enabled but password disabled.",
-    "softwareNote": "Same software: New API / One API"
+    "statusNote": "Signup configuration is enabled, but a July 16 closure notice remains published. Community access requires confirmation; provider also warns against distributing access.",
+    "softwareNote": "Same software: New API / One API",
+    "updatedAt": "2026-11-17"
   },
   {
     "id": "kiosapi",

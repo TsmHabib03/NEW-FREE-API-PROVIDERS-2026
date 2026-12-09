@@ -57,6 +57,7 @@ h1,h2,h3,p{margin:0} h1{font-size:34px;font-weight:600;letter-spacing:-.035em;li
 .api-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center;margin:16px 0;padding:15px 0 0;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}.api-metrics div{display:flex;flex-direction:column-reverse;min-width:0;gap:3px}.api-metrics dt{font-size:11px;color:var(--muted)}.api-metrics dd{margin:0;font-size:15px;font-weight:700;color:var(--card-tone,var(--violet-ink));overflow-wrap:anywhere;line-height:1.4}.api-metrics dd.is-unknown{font-size:11px;font-weight:500;color:var(--muted)}
 .api-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px}.button-primary,.button-secondary{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;border-radius:8px;padding:8px 11px;font-size:12px;font-weight:500;line-height:1.25;white-space:nowrap}.button-primary{background:var(--accent);color:#fff;border:1px solid transparent}.button-primary:hover{background:var(--accent-hover)}.button-secondary{border:1px solid #c4c5d0;background:transparent;color:var(--ink)}.button-secondary:hover{background:var(--surface);border-color:var(--accent)}.api-actions svg{width:13px;height:13px}.api-signup{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;font-size:12px;color:var(--accent);font-weight:600}.api-signup:hover{text-decoration:underline;text-underline-offset:4px}.api-signup.is-disabled{color:var(--muted);font-weight:400;cursor:default}
 .api-card.is-off .api-logo{opacity:.65}
+.api-actions .button-secondary.is-disabled,.api-actions .button-secondary.is-disabled:hover{color:var(--muted);border-color:var(--line);background:transparent;cursor:default}
 .api-card-stamp .event-label{position:relative;overflow:hidden;background:linear-gradient(110deg,#f97316,#f59e0b 55%,#ffd166);color:#7c2d12;font-weight:700;letter-spacing:.03em;box-shadow:0 3px 12px rgba(249,115,22,.24)}.event-label::after{content:'';position:absolute;inset:0;transform:translateX(-120%);background:linear-gradient(100deg,transparent 25%,rgba(255,255,255,.55),transparent 75%);animation:event-shimmer 3.6s ease-in-out infinite}.event-label svg{width:12px;height:12px;fill:currentColor}
 .api-card[data-provider-id="qronos"] .api-logo{background:#111318}
 .api-card.api-featured{outline:2px solid var(--accent);outline-offset:-2px}
@@ -129,6 +130,47 @@ input{caret-color:var(--accent)}.category-nav,.new-strip{scrollbar-color:var(--v
 @media(max-width:490px){.pinned-grid{grid-template-columns:minmax(0,1fr)}.section-expand{padding:8px;font-size:11px}.new-strip .api-card{width:248px}.section-heading p{max-width:40ch}}
 @media(prefers-reduced-motion:reduce){.archive-toggle svg{transition:none}}
 @media(forced-colors:active){.quick-filters button,.directory-section .api-card{border:1px solid CanvasText}.quick-filters button[aria-pressed=true]{outline:2px solid Highlight}.category-nav{border-color:CanvasText}}
+
+/* Responsive controls follow the available content width, including text zoom. */
+.brand,.skip-link{min-height:44px}
+.skip-link{display:flex;align-items:center}
+.filter-option{min-height:44px}
+.filter-option span{min-width:0;overflow-wrap:anywhere}
+.filter-option-count{flex-shrink:0}
+.sort-control select{min-height:44px}
+.active-filter{min-height:44px;overflow-wrap:anywhere}
+.directory-section>.api-grid,.directory-section>div>.api-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+.directory-section>.pinned-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.new-strip{container-type:inline-size;scroll-padding-inline:4px}
+.new-strip .api-grid{width:max-content}
+.new-strip .api-card{width:min(280px,calc(100cqw - 20px))}
+.new-strip .api-desc{display:block;overflow:visible}
+.section-heading{flex-wrap:wrap}
+.section-heading>div:not(.strip-controls){flex:1 1 180px;min-width:0;overflow-wrap:anywhere}
+.section-expand{max-width:100%;white-space:normal}
+.api-actions>*{min-width:0;text-align:center;overflow-wrap:anywhere}
+.directory-section .api-date{white-space:normal;overflow-wrap:anywhere;min-width:0}
+.prov-veil{--dialog-gap:28px;padding:max(var(--dialog-gap),env(safe-area-inset-top)) max(var(--dialog-gap),env(safe-area-inset-right)) max(var(--dialog-gap),env(safe-area-inset-bottom)) max(var(--dialog-gap),env(safe-area-inset-left))}
+.prov-card{max-height:calc(100vh - max(var(--dialog-gap),env(safe-area-inset-top)) - max(var(--dialog-gap),env(safe-area-inset-bottom)));max-height:calc(100dvh - max(var(--dialog-gap),env(safe-area-inset-top)) - max(var(--dialog-gap),env(safe-area-inset-bottom)));overscroll-behavior:contain;scrollbar-width:thin}
+.prov-card::-webkit-scrollbar{display:block;width:6px}
+.prov-card::-webkit-scrollbar-thumb{background:var(--violet-ink);border-radius:6px}
+.prov-docs,.prov-signin,.prov-offline{overflow-wrap:anywhere;text-align:center;min-width:0}
+.guide-steps a{display:inline-flex;align-items:center;min-height:44px;overflow-wrap:anywhere}
+.prov-notice{overflow-wrap:anywhere}
+@media(max-width:730px){
+  .filter-sidebar{padding:max(20px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));overscroll-behavior:contain}
+  .filter-heading{flex-wrap:wrap;gap:4px}.filter-heading h2{flex:1}
+}
+@media(max-width:600px){.directory-section>.pinned-grid{grid-template-columns:minmax(0,1fr)}}
+
+/* HCNsec fills the final Pinned row using the same card layout as LLMsRelay. */
+.directory-section .api-card.api-card-wide{grid-column:1/-1}
+@media(max-width:490px){.prov-veil{--dialog-gap:12px}}
+@media(max-width:320px){
+  .directory-section .api-card{padding:16px}.prov-body{padding-inline:18px}
+  .prov-facts div{grid-template-columns:1fr;gap:4px}
+  .prov-docs,.prov-signin,.prov-offline{padding-inline:14px}
+}
 
 /* Community notice. Its mosaic, typography and controls stay scoped to this overlay. */
 .community-reopen{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin-top:8px;padding:0;border:0;background:transparent;color:var(--accent);font:500 12px/1.4 var(--font-body);text-decoration:underline;text-underline-offset:4px}
