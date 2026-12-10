@@ -49,8 +49,11 @@ function harness(fixtures, options = {}) {
     if (!nodes.has(selector)) nodes.set(selector, new Element(selector));
     return nodes.get(selector);
   };
+  const noticeOpeners = [get('[data-community-open]'), new Element('[data-community-open]')];
+  noticeOpeners.forEach(opener => { opener.hidden = true; });
   const queryAll = (selector, scope) => {
     if (selector === '[data-collection]') return collections;
+    if (selector === '[data-community-open]') return noticeOpeners;
     if (selector === '[data-theme-toggle]') return [get(selector)];
     if (selector === 'meta[name="theme-color"]') return [get(selector)];
     if (selector === '.topbar,.directory-intro,.directory-main,.footer')
@@ -484,9 +487,9 @@ test('current preferences suppress auto-open; older, malformed or unknown record
   }
 });
 
-test('manual reopen restores trigger focus, resets reading position and preserves acknowledgment', () => {
+test('manual reopen from either trigger restores focus, resets reading position and preserves acknowledgment', () => {
   const h = harness(null, { storage: new Map([[NOTICE_KEY, noticeRecord('acknowledged')]]) });
-  const opener = h.get('[data-community-open]');
+  const [opener, footerOpener] = h.document.querySelectorAll('[data-community-open]');
   opener.focus();
   h.get('[data-community-reading]').scrollTop = 250;
   h.get('[data-community-panel]').scrollTop = 350;
@@ -500,6 +503,11 @@ test('manual reopen restores trigger focus, resets reading position and preserve
   opener.focus(); h.emit('click', opener); opener.isConnected = false;
   h.emit('keydown', h.get('[data-community-title]'), { key: 'Escape' });
   assert.equal(h.document.activeElement, h.get('#main-content'));
+  assert.equal(footerOpener.hidden, false);
+  h.emit('click', footerOpener);
+  assert.equal(h.document.activeElement, h.get('[data-community-title]'));
+  h.emit('keydown', h.get('[data-community-title]'), { key: 'Escape' });
+  assert.equal(h.document.activeElement, footerOpener);
 });
 
 test('storage getter/read/write failures fall back to session and page memory without blocking exit', () => {

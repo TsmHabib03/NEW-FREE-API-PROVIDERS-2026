@@ -21,8 +21,7 @@
   let lastFocus = null, currentId = null, filterFocus = null;
   const community = {
     veil: $('[data-community-modal]'), panel: $('[data-community-panel]'),
-    title: $('[data-community-title]'), reading: $('[data-community-reading]'),
-    opener: $('[data-community-open]')
+    title: $('[data-community-title]'), reading: $('[data-community-reading]')
   };
   const NOTICE_KEY = 'aip2026.community-notice';
   const NOTICE_VERSION = '2026-11-v1';
@@ -66,10 +65,10 @@
       ? element : $('#main-content');
     target?.focus({ preventScroll: true });
   }
-  function openNotice(automatic = false) {
+  function openNotice(automatic = false, opener = document.activeElement) {
     if (!community.veil || !community.panel || !community.title || !community.reading || noticeIsOpen()) return;
     if (automatic && (readNotice() || !modal.veil.hidden || !guide.veil.hidden || document.body.classList.contains('filters-open'))) return;
-    const returnTarget = automatic ? $('#main-content') : document.activeElement;
+    const returnTarget = automatic ? $('#main-content') : opener;
     // The notice is a top-level dialog. Only provider details can nest a guide.
     closeModal(); closeFilters();
     noticeFocus = returnTarget;
@@ -388,7 +387,8 @@
   searchInput.addEventListener('input',() => {state.query = searchInput.value.trim(); renderGrid();});
   document.addEventListener('click',event => {
     const target = event.target;
-    if (target.closest('[data-community-open]')) {openNotice();return;}
+    const noticeOpener = target.closest('[data-community-open]');
+    if (noticeOpener) {openNotice(false, noticeOpener);return;}
     if (noticeIsOpen()) {
       if (target.closest('[data-community-acknowledge]')) closeNotice('acknowledged');
       else if (target.closest('[data-community-close]') || target === community.veil) closeNotice();
@@ -464,7 +464,7 @@
   renderFilters();renderGrid();refreshIcons();
   // Keep the hidden markup fail-open: a notice error cannot lock the directory.
   try {
-    if (community.opener) community.opener.hidden = false;
+    $$('[data-community-open]').forEach(opener => { opener.hidden = false; });
     openNotice(true);
   } catch {
     if (community.veil) community.veil.hidden = true;
