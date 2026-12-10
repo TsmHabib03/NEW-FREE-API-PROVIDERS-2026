@@ -120,7 +120,8 @@ test('canonical order covers all records once and preserves approved pins and in
   assert.equal(A.sections[0].key,'installed');
   assert.equal(A.providers.find(p=>p.id==='hcnsec').directorySection,'Pinned');
   assert.deepEqual(Array.from(A.sections.find(s=>s.key==='installed').items,p=>p.id),['utim','qoder','zcode','freepi','omnirush']);
-  assert.equal(A.sections.find(s=>s.key==='disabled').items.length,19);
+  assert.equal(A.sections.find(s=>s.key==='disabled').items.length,18);
+  assert.ok(A.sections.find(s=>s.key==='gateways').items.some(p=>p.id==='seekai'));
   assert.deepEqual(Array.from(A.sections.find(s=>s.key==='review').items,p=>p.id),['geminiapi','fxqidian']);
   assert.equal(A.providers.some(p=>p.id==='threerouter'),false);
   assert.equal(A.providers.find(p=>p.id==='helyx').status,'off');
@@ -135,6 +136,10 @@ test('approved badges, exact referral URLs, current models and logo reuse remain
   assert.ok(by('pixrouter').badges.includes('Image Generation'));
   assert.equal(by('pixrouter').signupCredit,false);
   assert.equal(by('pixrouter').noCard,false);
+  assert.equal(by('seekai').status,'live');
+  assert.equal(by('seekai').url,'https://seekai.cc/sign-up?aff=kwMe');
+  assert.ok(A.isReturned(by('seekai')));
+  assert.equal(by('seekai').signupCredit,false);
   assert.ok(by('tokenforge').badges.includes('Starter credit (amount not confirmed)'));
   assert.ok(by('artbloom').badges.includes('Back'));
   assert.ok(by('omnirush').badges.includes('Unverified'));
@@ -238,7 +243,7 @@ test('provider dialogs show shared descriptions once and preserve distinct offer
   V.openProvider('marsai');
   assert.match(h.get('[data-prov-modal-blurb]').textContent,/5M credits after Discord and Telegram/);
   assert.equal(h.get('[data-prov-modal-credit]').hidden,true);
-  V.openProvider('seekai');
+  V.openProvider('kktoken');
   assert.equal(h.get('[data-prov-modal-credit]').hidden,true);
   assert.equal(h.get('[data-prov-modal-notice]').hidden,true);
   assert.equal(h.get('[data-prov-modal-blurb]').classList.contains('prov-notice'),true);
@@ -283,7 +288,7 @@ test('search reaches hidden category tails and archives, filters auto-expand, pi
   const sort=h.target('[data-sort-select]');sort.value='name';h.emit('change',sort);
   assert.deepEqual(h.ids().slice(0,5),['pixrouter','agentrouter','tokenforge','artbloom','hcnsec']);
   h.change('status','off');h.change('status','review');
-  assert.equal(Number(h.get('[data-results-count]').textContent),21);
+  assert.equal(Number(h.get('[data-results-count]').textContent),20);
 });
 
 test('all card and modal actions retain exact destinations; archived actions are disabled', () => {

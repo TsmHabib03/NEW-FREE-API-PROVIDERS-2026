@@ -682,13 +682,13 @@ window.PROVIDERS = [
     "name": "SeekAI",
     "url": "https://seekai.cc/sign-up?aff=kwMe",
     "logo": "assets/gorouterlogo.png",
-    "status": "off",
+    "status": "live",
     "flags": [
       "newapi"
     ],
     "addedAt": "2026-09-10",
-    "rank": 15,
-    "statusNote": "Home and signup return HTTP 526: invalid origin SSL certificate.",
+    "returnedAt": "2026-12-10",
+    "rank": 14,
     "kind": "newapi-gateway",
     "protocol": [],
     "freeShape": "unknown",
@@ -697,22 +697,26 @@ window.PROVIDERS = [
     "inviteOnly": false,
     "models": [],
     "modelsNote": null,
-    "blurb": "Home and signup return HTTP 526: invalid origin SSL certificate.",
-    "offer": "Home and signup return HTTP 526: invalid origin SSL certificate.",
+    "blurb": "Hosted AI API gateway with email registration and GitHub sign-in.",
+    "offer": "Sign in to view pricing. Free allowance is unconfirmed.",
     "guide": null,
     "featured": false,
-    "directorySection": "Disabled",
-    "badges": [],
+    "directorySection": "More API gateways: terms need evidence",
+    "badges": [
+      "Back",
+      "Referral"
+    ],
     "serviceType": "Hosted API gateway",
     "installNeeded": false,
     "actionLabel": "Get started",
     "evidence": {
-      "checkedAt": "2026-11-16T07:21:54.581Z",
-      "summary": "Home and signup return HTTP 526: invalid origin SSL certificate.",
+      "checkedAt": "2026-12-10T04:46:59.362Z",
+      "summary": "Signup and public status return HTTP 200. Email registration and GitHub sign-in are enabled. Pricing requires authentication, and the free allowance is unconfirmed.",
       "sources": [
         "https://seekai.cc/",
         "https://seekai.cc/sign-up?aff=kwMe",
-        "https://seekai.cc/api/status"
+        "https://seekai.cc/api/status",
+        "https://seekai.cc/api/pricing"
       ],
       "inference": "Not tested for inference"
     }
