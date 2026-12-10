@@ -162,6 +162,12 @@
       '<a class="prov-signin" data-track-action="' + (p.installNeeded ? 'install' : p.actionLabel === 'View resource' ? 'resource' : 'signup') + '" data-track-provider="' + esc(p.id) + '" href="' + esc(signup) + '" target="_blank" rel="noopener noreferrer">' + esc(p.actionLabel || 'Get API') + '<i data-lucide="arrow-right"></i></a>');
     const evidence = $('[data-prov-evidence]');
     evidence.innerHTML = '<strong>' + (A.checked(p) ? 'Checked' : 'Public research') + '</strong><span>Not tested for inference · ' + esc(p.evidence?.checkedAt?.slice(0,10) || 'Date unknown') + '</span>' + (p.evidence?.sources?.length ? '<details><summary>Evidence sources</summary><ul>' + p.evidence.sources.map((url,i)=>safeUrl(url) ? '<li><a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">Source ' + (i+1) + ' · ' + esc(new URL(url).hostname) + '</a></li>' : '').join('') + '</ul></details>' : '');
+    const overview = $('[data-prov-overview]');
+    if (overview) {
+      const template = document.getElementById('provider-overview-' + p.id);
+      overview.innerHTML = template?.innerHTML || '';
+      overview.hidden = !template;
+    }
     $('.prov-technical', modal.card).open = false;
     $('[data-prov-guide]').hidden = !p.onboarding;
     modal.card.scrollTop = 0;

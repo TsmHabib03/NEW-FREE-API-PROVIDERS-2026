@@ -72,6 +72,7 @@
         <div class="prov-act"></div>
         <p class="prov-route prov-docs-note" data-prov-docs-note hidden></p>
         <div class="provider-evidence" data-prov-evidence></div>
+        <section class="prov-overview" data-prov-overview aria-label="Provider overview" hidden></section>
         <details class="prov-technical">
           <summary>Models, metrics &amp; connection details <i data-lucide="chevron-down"></i></summary>
           <div class="prov-block"><h3>Documented models</h3><div class="prov-models"></div></div>
@@ -82,6 +83,59 @@
       </div>
     </div>
   </div>
+  <template id="provider-overview-fujcloud">
+    <h3>One unified API for 15+ models</h3>
+    <p>FujCloud advertises 24/7 routing across five providers through <code>https://ai.fujcloud.com/v1</code>. Use one API key and change the <code>model</code> parameter to switch models. Advertised input pricing starts at <strong>✦ 3,380 per million tokens</strong>.</p>
+    <ul>
+      <li><strong>DeepSeek</strong> <code>deepseek-v4-flash</code>, <code>deepseek-v4-pro</code>, <code>deepseek-v4.1-flash</code></li>
+      <li><strong>OpenAI</strong> <code>gpt-5.6-luna</code>, <code>gpt-image-2</code></li>
+      <li><strong>Zhipu</strong> <code>glm-5.3-flash</code></li>
+      <li><strong>Cohere</strong> <code>command-a-plus-05-2026</code></li>
+      <li><strong>Alibaba</strong> <code>qwen3.8-flash</code></li>
+    </ul>
+    <p><a href="https://ai.fujcloud.com/pricing" target="_blank" rel="noopener noreferrer">Current model pricing</a></p>
+
+    <h3>OpenAI SDK integration</h3>
+    <p>Keep the OpenAI SDK and configure the FujCloud <code>base_url</code> and <code>api_key</code>. Existing OpenAI-compatible tools can use the same endpoint and key.</p>
+    <pre tabindex="0" aria-label="Python SDK example"><code>from openai import OpenAI
+
+client = OpenAI(
+    base_url="https://ai.fujcloud.com/v1",
+    api_key="sk-your-key",
+)
+resp = client.chat.completions.create(
+    model="gpt-5.6-luna",
+    messages=[{"role": "user", "content": "Hello"}],
+)</code></pre>
+
+    <h3>Routing, billing, and key management</h3>
+    <ul>
+      <li><strong>Smart routing and failover.</strong> Automatically reroutes requests when an upstream route errors or is overloaded.</li>
+      <li><strong>Pay-as-you-go.</strong> Top up a shared balance and spend it across providers. FujCloud advertises signup without a credit card.</li>
+      <li><strong>Key controls.</strong> Scope keys with quotas, model allowlists, IP restrictions, and instant revocation.</li>
+      <li><strong>Usage dashboard.</strong> Track cost, tokens, latency, and errors by key and model.</li>
+    </ul>
+
+    <h3>Three steps to your first request</h3>
+    <p>FujCloud advertises activation in about 30 seconds.</p>
+    <ol>
+      <li>Create a FujCloud API key.</li>
+      <li>Set the base URL to <code>https://ai.fujcloud.com/v1</code>.</li>
+      <li>Choose an available model and send your request.</li>
+    </ol>
+
+    <h3>Plans and support</h3>
+    <ul>
+      <li><strong>Ultra</strong> costs ✦ 1,500,000 per month. The advertised weekly credit estimate is ✦ 1,500,000, or about 18.6 million <code>gpt-5.6-luna</code> tokens.</li>
+      <li><strong>Pro+</strong> costs ✦ 300,000 per month. The advertised weekly credit estimate is ✦ 300,000, or about 3.7 million <code>gpt-5.6-luna</code> tokens.</li>
+    </ul>
+    <p>FujCloud advertises full API access, priority support, instant delivery, and secure checkout for both plans.</p>
+    <p>FujCloud advertises daily promo codes, feature updates, and offers on Telegram. For support, include the model, request ID, error code, and timestamp. <a href="https://t.me/aifujcloud" target="_blank" rel="noopener noreferrer">Official Telegram</a></p>
+
+    <h3>When to use FujCloud</h3>
+    <p>FujCloud suits developers and teams that want a single integration with shared billing, monitoring, and failover. Reliability still depends partly on upstream providers. Check the price for your selected group because it can exceed the upstream rate.</p>
+    <p><a href="https://ai.fujcloud.com/" target="_blank" rel="noopener noreferrer">AI System FujCloud website</a></p>
+  </template>
   <div class="prov-veil guide-veil" data-guide-modal hidden role="dialog" aria-modal="true" aria-labelledby="guide-title">
     <div class="prov-card guide-card" data-guide-card>
       <button type="button" class="prov-close icon-button" data-guide-close aria-label="Close the claim guide"><i data-lucide="x"></i></button>

@@ -8,7 +8,7 @@ const providers = new Map(context.window.PROVIDERS.map(p => [p.id, p.directorySe
 const categories = new Set(['recurring','signup','conditional','installed','roleplay','paid','bundles','gateways','marketplace','resources','review','disabled']);
 const actions = new Set(['details','docs','signup','install','resource']);
 const placements = new Set(['pinned','new','category','spotlight','modal']);
-const orderVersions = new Set(['2026-11-16-v2', '2026-11-23-v3', '2026-12-09-v4']);
+const orderVersions = new Set(['2026-11-16-v2', '2026-11-23-v3', '2026-12-09-v4', '2026-12-10-v5']);
 module.exports = function events(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   if (req.method !== 'POST') return res.status(405).end();

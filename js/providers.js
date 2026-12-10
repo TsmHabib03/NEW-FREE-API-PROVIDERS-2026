@@ -3146,6 +3146,78 @@ window.PROVIDERS = [
     }
   },
   {
+    "id": "fujcloud",
+    "name": "AI System FujCloud",
+    "url": "https://ai.fujcloud.com/sign-up?aff=1WEy",
+    "logo": "assets/gorouterlogo.png",
+    "status": "live",
+    "flags": [
+      "newapi"
+    ],
+    "addedAt": "2026-12-10",
+    "rank": 11,
+    "kind": "newapi-gateway",
+    "protocol": [
+      "openai"
+    ],
+    "authType": "api-key",
+    "freeShape": "unknown",
+    "noCard": true,
+    "signupCredit": false,
+    "inviteOnly": false,
+    "models": [
+      "deepseek-v4-flash",
+      "deepseek-v4-pro",
+      "deepseek-v4.1-flash",
+      "gpt-5.6-luna",
+      "gpt-image-2",
+      "glm-5.3-flash",
+      "command-a-plus-05-2026",
+      "qwen3.8-flash"
+    ],
+    "modelsNote": "Selected model IDs from the public catalog. Check the available groups for current rates.",
+    "blurb": "One OpenAI-compatible API for 15+ models, with automatic failover, scoped keys, and a usage dashboard.",
+    "offer": "FujCloud offers pay-as-you-go access and monthly plans. It advertises daily promo codes through Telegram.",
+    "officialUrl": "https://ai.fujcloud.com/",
+    "docsUrl": "https://ai.fujcloud.com/docs",
+    "gatewayFeatures": [
+      "OpenAI-compatible API base URL: https://ai.fujcloud.com/v1"
+    ],
+    "guide": null,
+    "featured": false,
+    "directorySection": "Paid / free allowance unconfirmed",
+    "badges": [
+      "Referral"
+    ],
+    "serviceType": "Hosted API gateway",
+    "installNeeded": false,
+    "actionLabel": "Get started",
+    "evidence": {
+      "checkedAt": "2026-12-10T09:19:16.397Z",
+      "summary": "The homepage and referral signup are reachable, public settings enable password registration, and the pricing catalog lists the featured model IDs.",
+      "sources": [
+        "https://ai.fujcloud.com/",
+        "https://ai.fujcloud.com/sign-up?aff=1WEy",
+        "https://ai.fujcloud.com/api/status",
+        "https://ai.fujcloud.com/api/pricing"
+      ],
+      "inference": "Not tested for inference"
+    },
+    "check": {
+      "level": "checked",
+      "siteLive": true,
+      "signupExists": true,
+      "termsDocumented": true,
+      "checkedAt": "2026-12-10T09:19:16.397Z",
+      "terms": "The public pricing catalog lists model rates and eligible groups. FujCloud advertises pay-as-you-go access and monthly plans.",
+      "sources": [
+        "https://ai.fujcloud.com/sign-up?aff=1WEy",
+        "https://ai.fujcloud.com/api/status",
+        "https://ai.fujcloud.com/api/pricing"
+      ]
+    }
+  },
+  {
     "id": "turborouter",
     "name": "TurboRouter",
     "url": "https://turborouter.us.ci/sign-up?aff=WI6wEUldnOO3BwgkNO5akY4l",
