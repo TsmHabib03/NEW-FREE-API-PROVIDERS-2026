@@ -1705,8 +1705,8 @@ window.PROVIDERS = [
     "status": "live",
     "flags": [],
     "addedAt": "2026-10-11",
-    "rank": 2,
-    "kind": "gateway",
+    "rank": 6,
+    "kind": "terminal-agent",
     "protocol": [],
     "freeShape": "signup-credit",
     "noCard": false,
@@ -1725,19 +1725,20 @@ window.PROVIDERS = [
       "llama-3.2-11b-vision-free"
     ],
     "modelsNote": null,
-    "blurb": "5M credits after Discord and Telegram verification, expire in seven days; free-model tier advertises 30 RPM and 200 requests/day.",
+    "blurb": "Mars CLI lets you edit files and run commands in your terminal. Sign in with your MarsAI account.",
     "offer": "5M credits after Discord and Telegram verification, expire in seven days; free-model tier advertises 30 RPM and 200 requests/day.",
     "guide": null,
     "featured": false,
-    "directorySection": "Conditional / community free",
+    "directorySection": "Installed coding tools",
     "badges": [],
-    "serviceType": "Hosted API gateway + optional coding tools",
-    "installNeeded": false,
+    "serviceType": "Installed coding tool",
+    "installNeeded": true,
     "actionLabel": "Get started",
     "evidence": {
-      "checkedAt": "2026-11-16T07:21:56.747Z",
-      "summary": "5M credits after Discord and Telegram verification, expire in seven days; free-model tier advertises 30 RPM and 200 requests/day.",
+      "checkedAt": "2026-12-14T10:07:00Z",
+      "summary": "Mars CLI lets you edit files and run commands in your terminal. Sign in with your MarsAI account. Signup terms were last reviewed on November 16, 2026.",
       "sources": [
+        "https://marsai.click/cli",
         "https://marsai.click/",
         "https://marsai.click/ref=32E2A526C7",
         "https://marsai.click/api/status",
@@ -1758,7 +1759,9 @@ window.PROVIDERS = [
         "https://marsai.click/api/status",
         "https://marsai.click/assets/app.js?v=1791904832"
       ]
-    }
+    },
+    "updatedAt": "2026-12-14",
+    "docsUrl": "https://marsai.click/cli"
   },
   {
     "id": "miarouter",
@@ -2818,8 +2821,8 @@ window.PROVIDERS = [
     "status": "live",
     "flags": [],
     "addedAt": "2026-10-15",
-    "rank": 3,
-    "kind": "gateway",
+    "rank": 7,
+    "kind": "terminal-agent",
     "protocol": [],
     "freeShape": "signup-credit",
     "noCard": false,
@@ -2833,7 +2836,7 @@ window.PROVIDERS = [
       "API key pooling",
       "Sub-millisecond failover"
     ],
-    "blurb": "Pricing frontend says 10M starter tokens and daily check-ins; OpenAI/Anthropic route docs; account grant not tested.",
+    "blurb": "Qronos CLI lets you work on code in your terminal. Sign in to Qronos or use your own compatible API key.",
     "offer": "Pricing frontend says 10M starter tokens and daily check-ins; OpenAI/Anthropic route docs; account grant not tested.",
     "event": {
       "label": "72-HOUR FLASH RUSH",
@@ -2846,15 +2849,16 @@ window.PROVIDERS = [
     },
     "guide": null,
     "featured": false,
-    "directorySection": "Conditional / community free",
+    "directorySection": "Installed coding tools",
     "badges": [],
-    "serviceType": "Hosted API gateway",
-    "installNeeded": false,
+    "serviceType": "Installed coding tool",
+    "installNeeded": true,
     "actionLabel": "Get started",
     "evidence": {
-      "checkedAt": "2026-11-16T07:21:59.948Z",
-      "summary": "Pricing frontend says 10M starter tokens and daily check-ins; OpenAI/Anthropic route docs; account grant not tested.",
+      "checkedAt": "2026-12-14T10:07:00Z",
+      "summary": "Qronos CLI lets you work on code in your terminal. Sign in to Qronos or use your own compatible API key. Signup terms were last reviewed on November 16, 2026.",
       "sources": [
+        "https://github.com/kumaryush18-cyber/qronos-cli",
         "https://qronos.me/",
         "https://qronos.me/sign-up?aff=56dx",
         "https://qronos.me/api/status",
@@ -2875,7 +2879,8 @@ window.PROVIDERS = [
         "https://qronos.me/api/status",
         "https://qronos.me/assets/index-CHDaM-ge.js"
       ]
-    }
+    },
+    "updatedAt": "2026-12-14"
   },
   {
     "id": "aetherai",

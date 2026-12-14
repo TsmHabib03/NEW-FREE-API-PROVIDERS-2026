@@ -129,7 +129,7 @@ test('canonical order covers all records once and preserves approved pins and in
   assert.equal(new Set(A.canonical.map(p=>p.id)).size,77);
   assert.deepEqual(Array.from(A.pins,p=>p.id),['pixrouter','agentrouter','tokenforge']);
   assert.equal(A.sections[0].key,'installed');
-  assert.deepEqual(Array.from(A.sections.find(s=>s.key==='installed').items,p=>p.id),['utim','qoder','zcode','freepi','omnirush']);
+  assert.deepEqual(Array.from(A.sections.find(s=>s.key==='installed').items,p=>p.id),['utim','qoder','zcode','freepi','omnirush','marsai','qronos']);
   assert.equal(A.sections.find(s=>s.key==='disabled').items.length,20);
   assert.ok(A.sections.find(s=>s.key==='gateways').items.some(p=>p.id==='seekai'));
   assert.deepEqual(Array.from(A.sections.find(s=>s.key==='review').items,p=>p.id),['geminiapi','fxqidian']);
@@ -138,7 +138,7 @@ test('canonical order covers all records once and preserves approved pins and in
   const markup=h.get('[data-provider-grid]').innerHTML;
   assert.match(markup,/id="panel-review" hidden/);
   assert.match(markup,/id="panel-disabled" hidden/);
-  assert.match(markup,/Show all \(9\)/);
+  assert.match(markup,/Show all \(7\)/);
 });
 
 test('approved badges, exact referral URLs, current models and logo reuse remain intact', () => {
@@ -277,7 +277,10 @@ test('fresh review corrects migration, catalog restrictions, experimental warnin
 test('provider dialogs show shared descriptions once and preserve distinct offers and warnings', () => {
   const h=harness(), V=h.context.window.Views, A=h.context.window.Adapters;
   V.openProvider('marsai');
-  assert.match(h.get('[data-prov-modal-blurb]').textContent,/5M credits after Discord and Telegram/);
+  assert.match(h.get('[data-prov-modal-blurb]').textContent,/Mars CLI/);
+  assert.match(h.get('[data-prov-modal-credit]').textContent,/5M credits after Discord and Telegram/);
+  assert.equal(h.get('[data-prov-modal-credit]').hidden,false);
+  V.openProvider('zcode');
   assert.equal(h.get('[data-prov-modal-credit]').hidden,true);
   V.openProvider('kktoken');
   assert.equal(h.get('[data-prov-modal-credit]').hidden,true);
@@ -319,7 +322,7 @@ test('search reaches hidden category tails and archives, filters auto-expand, pi
   assert.doesNotMatch(h.get('[data-provider-grid]').innerHTML,/id="panel-disabled" hidden/);
   h.search('');
   h.emit('click',h.target('[data-quick-filter]',{quickFilter:'install'}));
-  assert.deepEqual(h.ids(),['utim','qoder','zcode','freepi','omnirush']);
+  assert.deepEqual(h.ids(),['utim','qoder','zcode','freepi','omnirush','marsai','qronos']);
   h.emit('click',h.target('[data-quick-filter]',{quickFilter:'install'}));
   const sort=h.target('[data-sort-select]');sort.value='name';h.emit('change',sort);
   assert.deepEqual(h.ids().slice(0,3),['pixrouter','agentrouter','tokenforge']);
@@ -364,6 +367,19 @@ test('retired setup guides never appear as homepage or provider documentation ac
     assert.equal(actions.includes('View Documentation'),docsUrl==='https://example.com/docs');
     assert.equal(h.get('[data-prov-docs-note]').hidden,docsUrl==='https://example.com/docs');
     assert.ok(actions.includes('href="https://example.com/signup"'));
+  }
+});
+
+test('all seven installed tools are visible before filtering and both CLI cards keep their signup links', () => {
+  const h=harness(), html=h.get('[data-provider-grid]').innerHTML;
+  const section=html.match(/<section [^>]*id="category-installed"[\s\S]*?<\/section>/)[0];
+  assert.equal((section.match(/data-provider-id=/g)||[]).length,7);
+  assert.doesNotMatch(section,/Show all/);
+  for(const [id,url] of [['marsai','https://marsai.click/ref=32E2A526C7'],['qronos','https://qronos.me/sign-up?aff=56dx']]) {
+    assert.ok(section.includes('data-provider-id="'+id+'"'));
+    assert.ok(section.includes('data-track-action="install" href="'+url+'"'));
+    h.search(id+' CLI');
+    assert.deepEqual(h.ids(),[id]);
   }
 });
 
@@ -446,7 +462,7 @@ test('anonymous analytics allowlists properties and respects privacy preferences
   track('provider_click',{providerId:'aetherai',action:'signup',placement:'new',url:'secret',query:'secret',referral:'secret'});
   assert.equal(sent.length,1);
   assert.equal(sent[0].credentials,'omit');assert.equal(sent[0].referrerPolicy,'no-referrer');
-  assert.equal(JSON.parse(sent[0].body).properties.orderVersion,'2026-12-14-v6');
+  assert.equal(JSON.parse(sent[0].body).properties.orderVersion,'2026-12-14-v7');
   assert.deepEqual(Object.keys(JSON.parse(sent[0].body).properties).sort(),['action','category','orderVersion','placement','providerId']);
   assert.doesNotMatch(sent[0].body,/secret|XfVv/);
   h.context.navigator.doNotTrack='1';track('filter_toggle',{key:'install',active:true});assert.equal(sent.length,1);
