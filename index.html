@@ -132,6 +132,39 @@
       </div>
     </div>
   </div>
+  <template id="provider-overview-nous">
+    <h3>Connect your client</h3>
+    <p>Nous supports OpenAI Chat Completions and Responses, plus Anthropic Messages. Use it with Claude Code, Codex, OpenCode or Cursor. To switch models, change the model ID and keep the same key and base URL.</p>
+    <pre tabindex="0"><code>import os
+from openai import OpenAI
+
+client = OpenAI(
+    base_url="https://nousai.site/api/v1",
+    api_key=os.environ["NOUS_API_KEY"],
+)</code></pre>
+    <p>Check your chosen model for streaming, tool calls and structured output support.</p>
+
+    <h3>Example model rates</h3>
+    <p>Prices are in USD per million tokens. Confirm rates and availability in your account before running a large job.</p>
+    <table>
+      <thead><tr><th scope="col">Model</th><th scope="col">Input</th><th scope="col">Output</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Kimi K3.1 Pro</th><td>$1.00</td><td>$4.00</td></tr>
+        <tr><th scope="row">GPT-6.2 Astra</th><td>$8.00</td><td>$40.00</td></tr>
+        <tr><th scope="row">GPT-6.2 Sol</th><td>$2.00</td><td>$10.00</td></tr>
+        <tr><th scope="row">DeepSeek V4.1 Flash</th><td>$0.15</td><td>$0.60</td></tr>
+        <tr><th scope="row">GLM 5.3 Ultrafast</th><td>$2.10</td><td>$6.40</td></tr>
+        <tr><th scope="row">Qwen 3.5 397B</th><td>Free</td><td>Free</td></tr>
+        <tr><th scope="row">Mistral Large 4</th><td>$0.50</td><td>$1.50</td></tr>
+        <tr><th scope="row">MiniMax M3.1 Flash</th><td>$0.20</td><td>$1.10</td></tr>
+      </tbody>
+    </table>
+
+    <h3>How allowances work</h3>
+    <p>Each request draws from your rolling weekly allowance at the selected model’s rates. Go, Plus, Max and Ultra have different hourly, request and concurrency limits. Check your account for the limits that apply to you.</p>
+    <p>The limited-time $22.99 monthly Unlimited offer covers selected GLM 5.3 and DeepSeek V4.1 Flash variants only. GLM 5.3 Ultrafast requires that plan.</p>
+    <p>Nous also offers one-time credit packs from $1 and a $5 reward for each friend you refer.</p>
+  </template>
   <template id="provider-overview-fujcloud">
     <h3>One unified API for 15+ models</h3>
     <p>FujCloud advertises 24/7 routing across five providers through <code>https://ai.fujcloud.com/v1</code>. Use one API key and change the <code>model</code> parameter to switch models. Advertised input pricing starts at <strong>✦ 3,380 per million tokens</strong>.</p>

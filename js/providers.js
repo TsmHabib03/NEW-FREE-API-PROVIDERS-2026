@@ -91,23 +91,23 @@ window.PROVIDERS = [
     "name": "HCNsec",
     "url": "https://api.hcnsec.cn/sign-up?aff=4sOL",
     "logo": "assets/hcnsec-logo.png",
-    "status": "live",
+    "status": "off",
     "flags": [],
     "addedAt": "2026-10-20",
-    "rank": 5,
+    "rank": 21,
     "kind": "gateway",
     "protocol": [],
-    "freeShape": "free-tier",
+    "freeShape": "unknown",
     "noCard": false,
     "signupCredit": false,
     "inviteOnly": false,
     "models": [],
     "modelsNote": null,
-    "blurb": "Public-benefit domestic model gateway with free-user references, signup/check-in and quiz rewards; universal amount unconfirmed.",
-    "offer": "Public-benefit domestic model gateway with free-user references, signup/check-in and quiz rewards; universal amount unconfirmed.",
+    "blurb": "HCNsec is disabled in this directory.",
+    "offer": "",
     "guide": null,
     "featured": false,
-    "directorySection": "Pinned",
+    "directorySection": "Disabled",
     "badges": [],
     "serviceType": "Hosted API gateway",
     "installNeeded": false,
@@ -141,7 +141,8 @@ window.PROVIDERS = [
         "https://hcnote.cn/",
         "https://api.hcnsec.cn/static/js/vendor-ui-primitives.25755e2a57.js"
       ]
-    }
+    },
+    "updatedAt": "2026-12-14"
   },
   {
     "id": "foundable",
@@ -841,33 +842,30 @@ window.PROVIDERS = [
     "name": "ArtBloom",
     "url": "https://api.artbloom.tech/signup?ref=EQJPJADV5U",
     "logo": "assets/artbloom-logo.svg",
-    "status": "live",
+    "status": "off",
     "flags": [],
     "addedAt": "2026-09-29",
-    "updatedAt": "2026-11-10",
-    "returnedAt": "2026-11-10",
-    "rank": null,
+    "updatedAt": "2026-12-14",
+    "rank": 20,
     "kind": "gateway",
     "protocol": [
       "openai"
     ],
-    "freeShape": "signup-credit",
-    "noCard": true,
-    "signupCredit": true,
+    "freeShape": "unknown",
+    "noCard": false,
+    "signupCredit": false,
     "inviteOnly": false,
     "models": [
       "claude-sonnet-5-5",
       "gpt-6.1-sol"
     ],
     "modelsNote": null,
-    "blurb": "$10 signup credit; no card. OpenAI-compatible, Anthropic models translated. Current model page lists two models.",
-    "offer": "$10 signup credit; no card. OpenAI-compatible, Anthropic models translated. Current model page lists two models.",
+    "blurb": "ArtBloom is disabled in this directory.",
+    "offer": "",
     "guide": "setup.html#artbloom",
     "featured": false,
-    "directorySection": "Pinned",
-    "badges": [
-      "Back"
-    ],
+    "directorySection": "Disabled",
+    "badges": [],
     "serviceType": "Hosted API gateway",
     "installNeeded": false,
     "actionLabel": "Get started",
@@ -3142,6 +3140,69 @@ window.PROVIDERS = [
         "https://xingchiapi.com/",
         "https://xingchiapi.com/register?aff=UYPXP6PBYD4X",
         "https://xingchiapi.com/api/v1/settings/public"
+      ]
+    }
+  },
+  {
+    "id": "nous",
+    "name": "Nous",
+    "url": "https://nousai.site/r/zx3gjuer",
+    "logo": "assets/nousai.ico",
+    "status": "live",
+    "flags": [],
+    "addedAt": "2026-12-14",
+    "rank": 5,
+    "kind": "gateway",
+    "protocol": [
+      "openai",
+      "anthropic"
+    ],
+    "authType": "api-key",
+    "freeShape": "free-tier",
+    "noCard": true,
+    "signupCredit": true,
+    "inviteOnly": false,
+    "models": [
+      "moonshotai/kimi-k3.1-pro",
+      "openai/gpt-6.2-astra",
+      "deepseek-ai/deepseek-v4.1-flash",
+      "openai/gpt-6.2-sol",
+      "nous/glm-5.3-ultrafast",
+      "qwen/qwen-3.5-397b-a17b",
+      "Mistral Large 4",
+      "MiniMax M3.1 Flash",
+      "Grok"
+    ],
+    "modelsNote": "Selected model IDs and families. Availability depends on the plan and current capacity.",
+    "blurb": "Use one API key for 28 models, including Kimi, GPT, Grok, DeepSeek, GLM and Qwen.",
+    "offer": "The referral offer includes $5 when you join, $2 in free usage each week and $5 more on your first purchase. No card required.",
+    "statusNote": "GPT models can slow down or become temporarily unavailable at peak times.",
+    "guide": null,
+    "featured": false,
+    "directorySection": "Recurring free offers",
+    "badges": [
+      "Referral"
+    ],
+    "serviceType": "Hosted API gateway",
+    "installNeeded": false,
+    "actionLabel": "Get Started",
+    "evidence": {
+      "checkedAt": "2026-12-14T09:53:00Z",
+      "summary": "The invitation page lists 28 models, OpenAI and Anthropic compatibility, Google and GitHub signup and the referral credits.",
+      "sources": [
+        "https://nousai.site/r/zx3gjuer"
+      ],
+      "inference": "Not tested for inference"
+    },
+    "check": {
+      "level": "checked",
+      "siteLive": true,
+      "signupExists": true,
+      "termsDocumented": true,
+      "checkedAt": "2026-12-14T09:53:00Z",
+      "terms": "$5 on signup, $2 in weekly usage and $5 on the first purchase. No card needed.",
+      "sources": [
+        "https://nousai.site/r/zx3gjuer"
       ]
     }
   },

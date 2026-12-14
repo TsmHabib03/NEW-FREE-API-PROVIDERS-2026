@@ -14,7 +14,8 @@ const templates = new Map(Array.from(source('index.html').matchAll(/<template id
 const RELEASE_TIME = Date.parse('2026-12-09T08:00:00Z');
 const FUJCLOUD_RELEASE_TIME = Date.parse('2026-12-10T10:00:00Z');
 const PREVIOUS_NEW_PROVIDERS = ['turborouter', 'omniai', 'freegg', 'aetherai', 'xingchiapi'];
-const NEW_PROVIDERS = ['fujcloud', ...PREVIOUS_NEW_PROVIDERS];
+const NOUS_RELEASE_TIME = Date.parse('2026-12-14T10:00:00Z');
+const NEW_PROVIDERS = ['nous', 'fujcloud', ...PREVIOUS_NEW_PROVIDERS];
 const NOTICE_KEY = 'aip2026.community-notice';
 const noticeRecord = disposition => JSON.stringify({ version: '2026-11-v1', disposition });
 function harness(fixtures, options = {}) {
@@ -123,14 +124,13 @@ function harness(fixtures, options = {}) {
 
 test('canonical order covers all records once and preserves approved pins and installed order', () => {
   const h=harness(), A=h.context.window.Adapters;
-  assert.equal(A.providers.length,76);
-  assert.equal(A.canonical.length,76);
-  assert.equal(new Set(A.canonical.map(p=>p.id)).size,76);
-  assert.deepEqual(Array.from(A.canonical.slice(0,5),p=>p.id),['pixrouter','agentrouter','tokenforge','artbloom','hcnsec']);
+  assert.equal(A.providers.length,77);
+  assert.equal(A.canonical.length,77);
+  assert.equal(new Set(A.canonical.map(p=>p.id)).size,77);
+  assert.deepEqual(Array.from(A.pins,p=>p.id),['pixrouter','agentrouter','tokenforge']);
   assert.equal(A.sections[0].key,'installed');
-  assert.equal(A.providers.find(p=>p.id==='hcnsec').directorySection,'Pinned');
   assert.deepEqual(Array.from(A.sections.find(s=>s.key==='installed').items,p=>p.id),['utim','qoder','zcode','freepi','omnirush']);
-  assert.equal(A.sections.find(s=>s.key==='disabled').items.length,18);
+  assert.equal(A.sections.find(s=>s.key==='disabled').items.length,20);
   assert.ok(A.sections.find(s=>s.key==='gateways').items.some(p=>p.id==='seekai'));
   assert.deepEqual(Array.from(A.sections.find(s=>s.key==='review').items,p=>p.id),['geminiapi','fxqidian']);
   assert.equal(A.providers.some(p=>p.id==='threerouter'),false);
@@ -151,7 +151,7 @@ test('approved badges, exact referral URLs, current models and logo reuse remain
   assert.ok(A.isReturned(by('seekai')));
   assert.equal(by('seekai').signupCredit,false);
   assert.ok(by('tokenforge').badges.includes('Starter credit (amount not confirmed)'));
-  assert.ok(by('artbloom').badges.includes('Back'));
+  assert.ok(!by('artbloom').badges.includes('Back'));
   assert.ok(by('omnirush').badges.includes('Unverified'));
   assert.equal(by('aetherai').url,'https://aether.cesiummc.space/sign-up?aff=XfVv');
   assert.equal(by('byesu').url,'https://byesu.com/sign-up?aff=CCci');
@@ -184,14 +184,14 @@ test('ordinary New entries require dated Checked evidence and have no automatic 
 });
 
 test('New keeps the approved order past day 15 and identifies research listings', () => {
-  const now=FUJCLOUD_RELEASE_TIME,h=harness(null,{now}),A=h.context.window.Adapters;
+  const now=NOUS_RELEASE_TIME,h=harness(null,{now}),A=h.context.window.Adapters;
   assert.deepEqual(Array.from(A.newItems(RELEASE_TIME),p=>p.id),PREVIOUS_NEW_PROVIDERS);
   for (const days of [0, 15, 60]) {
     assert.deepEqual(Array.from(A.newItems(now+days*864e5),p=>p.id),NEW_PROVIDERS);
   }
   const beforeTurbo=Date.parse('2026-12-09T07:03:27Z');
   assert.equal(A.newItems(beforeTurbo).some(p=>['turborouter','omniai'].includes(p.id)),false);
-  assert.deepEqual(Array.from(A.newItems(now).filter(p=>p.id!=='fujcloud'),p=>p.id),PREVIOUS_NEW_PROVIDERS);
+  assert.deepEqual(Array.from(A.newItems(FUJCLOUD_RELEASE_TIME),p=>p.id),NEW_PROVIDERS.slice(1));
   for(const id of ['freegg','xingchiapi']) {
     const p=A.providers.find(p=>p.id===id);
     assert.equal(p.addedAt,'2026-11-14');assert.equal(A.checked(p),false);assert.equal(A.isNew(p,now),true);
@@ -322,9 +322,9 @@ test('search reaches hidden category tails and archives, filters auto-expand, pi
   assert.deepEqual(h.ids(),['utim','qoder','zcode','freepi','omnirush']);
   h.emit('click',h.target('[data-quick-filter]',{quickFilter:'install'}));
   const sort=h.target('[data-sort-select]');sort.value='name';h.emit('change',sort);
-  assert.deepEqual(h.ids().slice(0,5),['pixrouter','agentrouter','tokenforge','artbloom','hcnsec']);
+  assert.deepEqual(h.ids().slice(0,3),['pixrouter','agentrouter','tokenforge']);
   h.change('status','off');h.change('status','review');
-  assert.equal(Number(h.get('[data-results-count]').textContent),20);
+  assert.equal(Number(h.get('[data-results-count]').textContent),22);
 });
 
 test('all card and modal actions retain exact destinations; archived actions are disabled', () => {
@@ -333,13 +333,18 @@ test('all card and modal actions retain exact destinations; archived actions are
     const card=h.context.window.Views.cardMarkup(p);
     h.context.window.Views.openProvider(p.id);
     const actions=h.get('.prov-act').innerHTML;
+    assert.doesNotMatch(card,/>Details</);
+    assert.equal((card.match(/data-prov-open=/g)||[]).length,1);
     const docs=A.docsUrl(p);
     if(docs && !/setup\.html/i.test(docs)) assert.ok(actions.includes('href="'+A.esc(docs)+'"'),p.id+' docs');
     else assert.doesNotMatch(actions,/View Documentation|href="[^\"]*setup\.html/,p.id+' retired docs');
     if(p.status==='off'||!p.url) {
+      assert.doesNotMatch(card,/href=/);
       assert.match(actions,/aria-disabled="true"/);
       assert.doesNotMatch(actions,/class="prov-signin"/);
     } else {
+      assert.equal((card.match(/href=/g)||[]).length,1);
+      assert.match(card,/>Get Started</);
       assert.ok(card.includes('href="'+A.esc(p.url)+'"'),p.id+' card');
       assert.ok(actions.includes('href="'+A.esc(p.url)+'"'),p.id+' modal');
       assert.match(actions,/data-track-provider=/);
@@ -362,7 +367,7 @@ test('retired setup guides never appear as homepage or provider documentation ac
   }
 });
 
-test('Install needed follows New directly, and pinned HCNsec copies the ordinary card layout at full width', () => {
+test('Install needed follows New directly', () => {
   const records=harness().context.window.PROVIDERS;
   const installed=records.filter(p=>p.installNeeded).map(p=>({...p,check:undefined}));
   const fresh={id:'fresh-fixture',name:'Fresh fixture',status:'live',addedAt:'2026-12-09',directorySection:'Signup credits',check:{level:'checked',siteLive:true,signupExists:true,termsDocumented:true,terms:'Documented',sources:['https://example.com/terms'],checkedAt:new Date(RELEASE_TIME).toISOString()}};
@@ -378,31 +383,40 @@ test('Install needed follows New directly, and pinned HCNsec copies the ordinary
   h.search('Fresh fixture');markup=h.get('[data-provider-grid]').innerHTML;
   assert.doesNotMatch(markup,/id="category-installed"/);
   assert.ok(markup.startsWith('<nav class="category-nav"'));
-  const full=harness(),A=full.context.window.Adapters,p=A.providers.find(p=>p.id==='hcnsec');
-  assert.equal(full.ids().filter(id=>id==='hcnsec').length,1);
-  const wide=full.context.window.Views.cardMarkup(p,'pinned');
-  assert.match(wide,/class="api-card api-card-wide" data-provider-id="hcnsec" data-placement="pinned"/);
-  assert.equal(wide.replace(' api-card-wide','').replace('data-placement="pinned"','data-placement="category"'),full.context.window.Views.cardMarkup(p));
-  const relay=A.providers.find(provider=>provider.id==='llmsrelay');
-  const layoutClasses=markup=>[...markup.matchAll(/class="([^"]*)"/g)].map(match=>match[1]).filter(value=>value!=='api-tag' && !value.startsWith('api-tag '));
-  assert.deepEqual(layoutClasses(wide.replace(' api-card-wide','')),layoutClasses(full.context.window.Views.cardMarkup(relay)));
-  assert.doesNotMatch(wide,/api-card-identity|api-card-content/);
-  assert.ok(wide.includes('href="https://api.hcnsec.cn/sign-up?aff=4sOL"'));
-  assert.match(wide,/data-prov-open="hcnsec" aria-label="Details for HCNsec"/);
-  assert.match(wide,/data-track-action="signup"/);
-  for(const provider of A.providers) {
-    assert.doesNotMatch(full.context.window.Views.cardMarkup(provider),/api-card-wide/,provider.id+' category');
-    if(provider.id!=='hcnsec') assert.doesNotMatch(full.context.window.Views.cardMarkup(provider,'pinned'),/api-card-wide/,provider.id+' pinned');
+});
+
+test('ArtBloom and HCNsec remain searchable only in Disabled with no signup links', () => {
+  const h=harness(), {Adapters:A, Views:V}=h.context.window;
+  for(const id of ['artbloom','hcnsec']) {
+    const p=A.providers.find(record=>record.id===id);
+    assert.equal(p.status,'off');
+    assert.equal(p.directorySection,'Disabled');
+    assert.equal(A.isNew(p),false);
+    h.search(p.name);
+    assert.deepEqual(h.ids(),[id]);
+    V.openProvider(id);
+    assert.doesNotMatch(h.get('.prov-act').innerHTML,/href=/);
+    assert.ok(!h.get('[data-prov-evidence]').innerHTML.includes(p.url));
+    V.closeModal();
   }
-  const sort=full.target('[data-sort-select]');sort.value='newest';full.emit('change',sort);
-  assert.deepEqual(full.ids().slice(0,5),['pixrouter','agentrouter','tokenforge','artbloom','hcnsec']);
-  assert.equal((full.get('[data-provider-grid]').innerHTML.match(/api-card-wide/g)||[]).length,1);
-  full.search('HCNsec');
-  assert.deepEqual(full.ids(),['hcnsec']);
-  assert.match(full.get('[data-provider-grid]').innerHTML,/api-card-wide/);
-  full.search('ArtBloom');
-  assert.doesNotMatch(full.get('[data-provider-grid]').innerHTML,/api-card-wide/);
-  assert.equal(A.sections.some(s=>s.items.some(p=>p.id==='hcnsec')),false);
+});
+
+test('Nous opens from the card body and only links to the supplied invitation', () => {
+  const h=harness(null,{now:NOUS_RELEASE_TIME}), {Adapters:A, Views:V}=h.context.window;
+  const p=A.newItems(NOUS_RELEASE_TIME)[0], invite='https://nousai.site/r/zx3gjuer';
+  assert.equal(p.id,'nous');
+  assert.equal(p.logo,'assets/nousai.ico');
+  assert.ok(fs.statSync(path.join(root,p.logo)).size>0);
+  assert.ok(A.checked(p));
+  assert.equal(p.url,invite);
+  h.emit('click',h.target('.api-card',{providerId:p.id,placement:'new'}));
+  assert.equal(h.get('[data-prov-modal]').hidden,false);
+  assert.equal(h.get('[data-prov-modal-name]').textContent,'Nous');
+  const overview=h.get('[data-prov-overview]').innerHTML;
+  assert.ok(overview.includes('base_url="https://nousai.site/api/v1"'));
+  const markup=V.cardMarkup(p,'new')+overview+h.get('.prov-act').innerHTML+h.get('[data-prov-evidence]').innerHTML;
+  const links=[...markup.matchAll(/href="([^"]+)"/g)].map(m=>m[1]);
+  assert.ok(links.length>=2 && links.every(url=>url===invite));
 });
 
 test('CSS parses and dynamic category controls expose native navigation and disclosure semantics', () => {
@@ -432,7 +446,7 @@ test('anonymous analytics allowlists properties and respects privacy preferences
   track('provider_click',{providerId:'aetherai',action:'signup',placement:'new',url:'secret',query:'secret',referral:'secret'});
   assert.equal(sent.length,1);
   assert.equal(sent[0].credentials,'omit');assert.equal(sent[0].referrerPolicy,'no-referrer');
-  assert.equal(JSON.parse(sent[0].body).properties.orderVersion,'2026-12-10-v5');
+  assert.equal(JSON.parse(sent[0].body).properties.orderVersion,'2026-12-14-v6');
   assert.deepEqual(Object.keys(JSON.parse(sent[0].body).properties).sort(),['action','category','orderVersion','placement','providerId']);
   assert.doesNotMatch(sent[0].body,/secret|XfVv/);
   h.context.navigator.doNotTrack='1';track('filter_toggle',{key:'install',active:true});assert.equal(sent.length,1);
@@ -446,7 +460,7 @@ test('fresh visit opens notice after rendering directory and locks background in
   assert.equal(h.get('[data-directory-shell]').inert, true);
   assert.equal(h.get('.skip-link').inert, true);
   assert.equal(h.document.body.classList.contains('modal-open'), true);
-  assert.equal(h.context.window.Adapters.canonical.length,76); assert.ok(h.ids().includes('pixrouter'));
+  assert.equal(h.context.window.Adapters.canonical.length,77); assert.ok(h.ids().includes('pixrouter'));
   assert.equal(h.storage.has(NOTICE_KEY), false);
   h.emit('click', h.target('[data-prov-open]', { provOpen: 'museai' }));
   assert.equal(h.get('[data-prov-modal]').hidden, true);
@@ -604,7 +618,7 @@ test('notice initialization error leaves directory interactive', () => {
   assert.equal(h.get('[data-community-modal]').hidden, true);
   assert.equal(h.get('[data-directory-shell]').inert, false);
   assert.equal(h.document.body.classList.contains('modal-open'), false);
-  assert.equal(h.context.window.Adapters.canonical.length,76); assert.ok(h.ids().includes('pixrouter'));
+  assert.equal(h.context.window.Adapters.canonical.length,77); assert.ok(h.ids().includes('pixrouter'));
 });
 
 test('notice markup has exact approved copy, API Hub logo, decorative mosaic and one CTA', () => {

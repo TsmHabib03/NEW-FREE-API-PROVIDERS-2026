@@ -160,7 +160,8 @@
       (A.isOff(p) ? 'Disabled in this directory' : 'Sign-up link not available') + '</span>' :
       '<a class="prov-signin" data-track-action="' + (p.installNeeded ? 'install' : p.actionLabel === 'View resource' ? 'resource' : 'signup') + '" data-track-provider="' + esc(p.id) + '" href="' + esc(signup) + '" target="_blank" rel="noopener noreferrer">' + esc(p.actionLabel || 'Get API') + '<i data-lucide="arrow-right"></i></a>');
     const evidence = $('[data-prov-evidence]');
-    evidence.innerHTML = '<strong>' + (A.checked(p) ? 'Checked' : 'Public research') + '</strong><span>Not tested for inference · ' + esc(p.evidence?.checkedAt?.slice(0,10) || 'Date unknown') + '</span>' + (p.evidence?.sources?.length ? '<details><summary>Evidence sources</summary><ul>' + p.evidence.sources.map((url,i)=>safeUrl(url) ? '<li><a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">Source ' + (i+1) + ' · ' + esc(new URL(url).hostname) + '</a></li>' : '').join('') + '</ul></details>' : '');
+    const sources = (p.evidence?.sources || []).filter(url => safeUrl(url) && !(A.isOff(p) && url === signup));
+    evidence.innerHTML = '<strong>' + (A.checked(p) ? 'Checked' : 'Public research') + '</strong><span>Not tested for inference · ' + esc(p.evidence?.checkedAt?.slice(0,10) || 'Date unknown') + '</span>' + (sources.length ? '<details><summary>Evidence sources</summary><ul>' + sources.map((url,i)=> '<li><a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">Source ' + (i+1) + ' · ' + esc(new URL(url).hostname) + '</a></li>').join('') + '</ul></details>' : '');
     const overview = $('[data-prov-overview]');
     if (overview) {
       const template = document.getElementById('provider-overview-' + p.id);
@@ -298,19 +299,18 @@
   }
   function cardMarkup(p,placement='category') {
     const off=A.isOff(p), signup=safeUrl(p.url);
-    const wide=p.id==='hcnsec' && placement==='pinned';
     const badges=[...new Set([...(p.badges||[]),...(placement==='new'?['NEW',...(A.checked(p)?['Checked']:[])]:[]),...(p.installNeeded && !(p.badges||[]).includes('Unverified')?['Install needed']:[])])];
     const tags=badges.map(b=>'<span class="api-tag essential '+(b==='Back'?'return-label':b==='NEW'?'new':b==='Referral'?'route':'')+'">'+esc(b)+'</span>').join('') + (p.noCard?'<span class="api-tag">No card</span>':'') + (p.signupCredit?'<span class="api-tag">Free credits</span>':'') + (p.protocol||[]).slice(0,2).map(proto=>'<span class="api-tag route">'+esc(protoLabel(proto))+'</span>').join('');
     const logo='<span class="api-logo"><img src="'+esc(A.logo(p))+'" alt="" loading="lazy" width="40" height="40"></span>';
     const kind='<span class="api-date">'+esc(p.serviceType||'Provider')+'</span>';
-    const title='<h3 class="api-title"><button type="button" data-prov-open="'+esc(p.id)+'" aria-label="Open details for '+esc(p.name)+'">'+esc(p.name)+'</button></h3>';
+    const title='<h3 class="api-title"><button type="button" aria-haspopup="dialog" data-prov-open="'+esc(p.id)+'" aria-label="Open details for '+esc(p.name)+'">'+esc(p.name)+'</button></h3>';
     const content='<p class="api-desc">'+esc(p.blurb||'Details not documented.')+'</p>'+
       (placement==='new'?'<p class="check-label">Not tested for inference</p>':'')+
       '<div class="api-card-meta"><span class="status-dot"></span>'+esc(A.statusLabel(p))+'<span>·</span><span>Research '+esc(p.evidence?.checkedAt?.slice(0,10)||'date unknown')+'</span></div>';
-    const actions='<div class="api-actions"><button type="button" class="button-primary" data-prov-open="'+esc(p.id)+'" aria-label="Details for '+esc(p.name)+'">Details</button>'+
-      (off||!signup?'<span class="button-secondary is-disabled" aria-disabled="true">Disabled</span>':'<a class="button-secondary" data-track-action="'+(p.installNeeded?'install':p.actionLabel==='View resource'?'resource':'signup')+'" href="'+esc(signup)+'" target="_blank" rel="noopener noreferrer" aria-label="Get started with '+esc(p.name)+'">Get started<i data-lucide="arrow-up-right"></i></a>')+'</div>';
+    const actions='<div class="api-actions">'+
+      (off||!signup?'<span class="button-secondary is-disabled" aria-disabled="true">Disabled</span>':'<a class="button-primary" data-track-action="'+(p.installNeeded?'install':p.actionLabel==='View resource'?'resource':'signup')+'" href="'+esc(signup)+'" target="_blank" rel="noopener noreferrer" aria-label="Get Started with '+esc(p.name)+'">Get Started<i data-lucide="arrow-up-right"></i></a>')+'</div>';
     const body='<div class="api-card-top">'+logo+kind+'</div>'+title+'<div class="api-tags">'+tags+'</div>'+content+actions;
-    return '<li class="api-card'+(wide?' api-card-wide':'')+(off?' is-off':A.isCaveat(p)?' is-flagged':'')+'" data-provider-id="'+esc(p.id)+'" data-placement="'+placement+'">'+body+'</li>';
+    return '<li class="api-card'+(off?' is-off':A.isCaveat(p)?' is-flagged':'')+'" data-provider-id="'+esc(p.id)+'" data-placement="'+placement+'">'+body+'</li>';
   }
   function sorted(items) {
     return state.sort==='name'?[...items].sort((a,b)=>a.name.localeCompare(b.name)):state.sort==='newest'?[...items].sort((a,b)=>A.addedTime(b)-A.addedTime(a)||a.name.localeCompare(b.name)):items;
@@ -416,8 +416,8 @@
     if (remove) {state.filters[remove.dataset.removeFilter].delete(remove.dataset.filterValue);renderFilters();renderGrid();return;}
     if (target.closest('[data-filters-toggle]')) {openFilters();return;}
     if (target.closest('[data-filters-close]') || target === $('[data-filter-backdrop]')) {closeFilters();return;}
-    const card = target.closest('[data-provider-id]');
-    if (card && !target.closest('a,button,input')) {track('provider_click',{providerId:card.dataset.providerId,action:'details',placement:card.dataset.placement||'category'});openProvider(card.dataset.providerId);}
+    const card = target.closest('.api-card');
+    if (card && !target.closest('a,button,input,[aria-disabled="true"]')) {track('provider_click',{providerId:card.dataset.providerId,action:'details',placement:card.dataset.placement||'category'});openProvider(card.dataset.providerId);}
   });
   document.addEventListener('keydown',event => {
     if(event.target.matches('[data-category-link]') && ['ArrowLeft','ArrowRight','Home','End'].includes(event.key)) {const links=$$('[data-category-link]'),i=links.indexOf(event.target),n=event.key==='Home'?0:event.key==='End'?links.length-1:(i+(event.key==='ArrowRight'?1:-1)+links.length)%links.length;event.preventDefault();links[n].focus();return;}
