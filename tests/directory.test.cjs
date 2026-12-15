@@ -271,13 +271,14 @@ test('fresh review corrects migration, catalog restrictions, experimental warnin
   const xing=by('xingchiapi');
   assert.deepEqual(Array.from(xing.models),['Claude','GPT','Gemini','Antigravity']);
   assert.match(h.get('.prov-facts').innerHTML,/POST request to \/v1\/messages/);
-  assert.match(h.get('[data-prov-modal-credit]').textContent,/\$1,000 bonus in API credits/);
-  assert.match(h.get('[data-prov-modal-notice]').textContent,/remain unconfirmed/);
+  assert.equal(h.get('[data-prov-modal-credit]').textContent,'Subscribe to XingChiAPI and get $1,000 in bonus API credits.');
+  assert.equal(h.get('[data-prov-modal-notice]').hidden,true);
   assert.match(xing.evidence.checkedAt,/^2026-12-15/);
   assert.equal(A.quickMatch(xing,'credits'),false);
   const card=h.context.window.Views.cardMarkup(xing,'pinned');
   assert.match(card,/\$1,000/);
-  assert.match(card,/Reported subscriber bonus/);
+  assert.match(card,/when you subscribe/i);
+  assert.doesNotMatch(card,/reported|may qualify|eligibility|unconfirmed/i);
   assert.doesNotMatch(card,/>Free credits</);
   for(const id of ['freegg','aetherai','emtf','freemodel','geminiapi','fxqidian','budsai'])assert.match(by(id).evidence.checkedAt,/^2026-11-17/);
 });
@@ -677,7 +678,7 @@ test('notice markup has exact approved copy, API Hub logo, decorative mosaic and
   const notice = html.slice(html.indexOf('<div class="community-veil"'), html.indexOf('<script', html.indexOf('<div class="community-veil"')));
   const paragraphs = [...notice.matchAll(/<p class="community-[^"]+">([^<]+)<\/p>/g)].map(match => match[1]);
   assert.deepEqual(paragraphs, [
-    'FREE-API-PROVIDERS is an independent directory for discovering free and free-tier AI APIs. We do not own, operate, or guarantee the services listed.',
+    'API HUB is an independent directory for discovering free and free-tier AI APIs. We do not own, operate, or guarantee the services listed.',
     'We also encourage visitors to evaluate promotional recommendations and referral links independently.',
     'Our commitment remains transparency, reliable information, and helping developers discover useful AI resources.'
   ]);

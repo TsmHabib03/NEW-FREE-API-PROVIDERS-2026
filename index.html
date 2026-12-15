@@ -25,7 +25,7 @@
       <a class="brand" href="./" aria-label="API Hub home"><span class="brand-mark"><img class="brand-logo-light" src="assets/api-hub/symbol-blue.svg" alt="" width="34" height="34"><img class="brand-logo-dark" src="assets/api-hub/symbol-dark.svg" alt="" width="34" height="34"></span><span>API Hub<span class="brand-caption">A little discovery. A lot of possibility.</span></span></a>
       <div class="prov-search" role="search">
         <i data-lucide="search"></i>
-        <input type="search" data-search-input placeholder="Search all providers or models…" aria-label="Search all providers or models" autocomplete="off" spellcheck="false">
+        <input type="search" data-search-input placeholder="Search providers or models…" aria-label="Search all providers or models" autocomplete="off" spellcheck="false">
         <kbd class="search-shortcut">Ctrl K</kbd>
         <button type="button" class="prov-search-clear icon-button" data-search-clear aria-label="Clear search" hidden><i data-lucide="x"></i></button>
       </div>
@@ -44,7 +44,14 @@
         <button type="button" class="mobile-filter-done button-primary" data-filters-close>Show providers</button>
       </div>
       <main id="main-content" class="directory-main" tabindex="-1">
-        <div class="discovery-controls"><div class="quick-filters" role="group" aria-label="Quick filters"><button type="button" data-quick-filter="noCard" aria-pressed="false"><i data-lucide="credit-card"></i>No card</button><button type="button" data-quick-filter="install" aria-pressed="false"><i data-lucide="download"></i>Install needed</button><button type="button" data-quick-filter="credits" aria-pressed="false"><i data-lucide="coins"></i>Free credits</button></div><label class="sort-control"><span>Within categories</span><select data-sort-select aria-label="Sort non-pinned providers within categories"><option value="curated">Curated order</option><option value="newest">Newest first</option><option value="name">Name A–Z</option></select><i data-lucide="chevron-down"></i></label></div>
+        <div class="discovery-controls">
+          <div class="quick-filters" role="group" aria-label="Quick filters">
+            <button type="button" data-quick-filter="noCard" aria-pressed="false"><i data-lucide="card-off"></i><i data-lucide="check"></i>No card</button>
+            <button type="button" data-quick-filter="install" aria-pressed="false"><i data-lucide="download"></i><i data-lucide="check"></i>Install needed</button>
+            <button type="button" data-quick-filter="credits" aria-pressed="false"><i data-lucide="coins"></i><i data-lucide="check"></i>Free credits</button>
+          </div>
+          <label class="sort-control"><span>Within categories</span><select data-sort-select aria-label="Sort non-pinned providers within categories"><option value="curated">Curated order</option><option value="newest">Newest first</option><option value="name">Name A–Z</option></select><i data-lucide="chevron-down"></i></label>
+        </div>
         <div class="results-toolbar"><div class="results-title"><h2 data-results-heading>All providers</h2><span class="result-count" data-results-count></span></div><p data-search-meta role="status" aria-live="polite"></p><button class="mobile-filter-toggle button-secondary" type="button" data-filters-toggle aria-expanded="false"><i data-lucide="sliders-horizontal"></i>Filters<span data-filter-count hidden></span></button></div>
         <div class="active-filters" data-active-filters hidden></div>
         <div data-provider-grid></div>
@@ -266,7 +273,7 @@ resp = client.chat.completions.create(
       </header>
       <div class="community-reading" data-community-reading>
         <div class="community-copy">
-          <p class="community-lead">FREE-API-PROVIDERS is an independent directory for discovering free and free-tier AI APIs. We do not own, operate, or guarantee the services listed.</p>
+          <p class="community-lead">API HUB is an independent directory for discovering free and free-tier AI APIs. We do not own, operate, or guarantee the services listed.</p>
           <p class="community-secondary-copy">We also encourage visitors to evaluate promotional recommendations and referral links independently.</p>
           <p class="community-footnote">Our commitment remains transparency, reliable information, and helping developers discover useful AI resources.</p>
         </div>

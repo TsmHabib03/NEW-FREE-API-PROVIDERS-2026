@@ -9,4 +9,5 @@ design/
 tests/
 *.md
 *.csv
+*.log
 package-lock.json

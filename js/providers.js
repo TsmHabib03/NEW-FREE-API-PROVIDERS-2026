@@ -3108,7 +3108,7 @@ window.PROVIDERS = [
     ],
     "modelsNote": "XingChiAPI lists these model families without individual model IDs.",
     "blurb": "This community gateway routes requests to Claude, GPT, Gemini and Antigravity through one API key with session persistence.",
-    "offer": "Subscribers may qualify for a reported $1,000 bonus in API credits. Check the plan terms in the dashboard before subscribing.",
+    "offer": "Subscribe to XingChiAPI and get $1,000 in bonus API credits.",
     "guide": null,
     "featured": false,
     "directorySection": "More API gateways: terms need evidence",
@@ -3120,7 +3120,7 @@ window.PROVIDERS = [
     "actionLabel": "Get started",
     "evidence": {
       "checkedAt": "2026-12-15T05:41:00Z",
-      "summary": "The homepage lists four model families, session persistence and usage-based billing. It does not specify a subscription bonus.",
+      "summary": "The homepage lists four model families, session persistence and usage-based billing. The directory maintainer confirmed the $1,000 subscriber bonus.",
       "sources": [
         "https://xingchiapi.com/home",
         "https://xingchiapi.com/register?aff=UYPXP6PBYD4X"
@@ -3139,12 +3139,11 @@ window.PROVIDERS = [
         "https://xingchiapi.com/register?aff=UYPXP6PBYD4X"
       ]
     },
-    "statusNote": "The public page lists usage-based billing. Bonus eligibility, free quotas and rate limits remain unconfirmed.",
     "updatedAt": "2026-12-15",
     "authType": "api-key",
     "subscriberBonus": {
       "amount": "$1,000",
-      "note": "Reported subscriber bonus. Check eligibility before subscribing."
+      "note": "Get your bonus when you subscribe."
     },
     "gatewayFeatures": [
       "星驰API公益站 is a community gateway with session persistence and automatic failover.",

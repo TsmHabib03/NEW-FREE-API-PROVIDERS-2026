@@ -6,6 +6,7 @@
     'arrow-right': '<path d="M4 12h16m-6-6 6 6-6 6"/>',
     'arrow-left': '<path d="M20 12H4m6-6-6 6 6 6"/>',
     'credit-card': '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 10h20M6 15h3"/>',
+    'card-off': '<path d="M2 2l20 20M7 4h13a2 2 0 0 1 2 2v11M2 6v12a2 2 0 0 0 2 2h14M2 10h8m5 0h7M6 15h3"/>',
     download: '<path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/>',
     coins: '<circle cx="8" cy="8" r="5"/><path d="M16 9a5 5 0 1 1-7 7M8 5v6m6 3h3"/>',
     pin: '<path d="m16 3 5 5-4 1-4 4-1 4-5-5 4-1 4-4zM7 17l-4 4"/>',
