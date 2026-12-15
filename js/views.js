@@ -328,39 +328,82 @@
   }
   let arrivals = [];
   const thisWeek = p => A.addedTime(p) >= A.weekStart(Date.now());
+  const SAVED_KEY = 'aip2026.saved-arrivals';
+  function readSaved() {
+    try {
+      const ids = JSON.parse(window.localStorage.getItem(SAVED_KEY));
+      if (Array.isArray(ids)) return new Set(ids.filter(id=>typeof id==='string'));
+    } catch { /* Bookmarks still work in memory. */ }
+    return new Set();
+  }
+  const saved = readSaved();
+  let savedOnly = false;
+  const isSaved = p => saved.has(p.id);
   function arrivalIndex(label, items, selected) {
     if (!items.length) return '';
     return '<div class="arrival-group"><h3>'+label+' <span>'+items.length+'</span></h3><ul>'+items.map(p =>
       '<li><button type="button" data-arrival="'+esc(p.id)+'" aria-controls="arrival-preview" aria-pressed="'+(p===selected)+'">'+
-      '<img src="'+esc(A.logo(p))+'" alt="" width="32" height="32" loading="lazy">'+
-      '<span>'+esc(p.name)+'<time datetime="'+esc(p.addedAt)+'">'+esc(dateLabel({addedAt:p.addedAt}))+'</time></span></button></li>'
+      '<span class="arrival-logo"><img src="'+esc(A.logo(p))+'" alt="" width="36" height="36" loading="lazy"><i data-lucide="check"></i></span>'+
+      '<span class="arrival-name">'+esc(p.name)+'</span><time datetime="'+esc(p.addedAt)+'">'+esc(dateLabel({addedAt:p.addedAt}))+'</time></button>'+
+      '<button type="button" class="icon-button" data-bookmark="'+esc(p.id)+'" aria-label="Save '+esc(p.name)+' on this device" aria-pressed="'+isSaved(p)+'" title="'+(isSaved(p)?'Remove from saved':'Save on this device')+'"><i data-lucide="bookmark"></i></button></li>'
     ).join('')+'</ul></div>';
   }
   function arrivalSection(items) {
-    const recent = items.filter(thisWeek), earlier = items.filter(p=>!thisWeek(p));
+    const weeklyCount = items.filter(thisWeek).length;
+    const savedItems = items.filter(isSaved);
+    if (!savedItems.length) savedOnly = false;
+    const visible = savedOnly ? savedItems : items;
+    const recent = visible.filter(thisWeek), earlier = visible.filter(p=>!thisWeek(p));
     arrivals = [...recent, ...earlier];
-    const title = recent.length ? 'New this week' : 'Recent additions';
+    const title = weeklyCount ? 'New this week' : 'Recent additions';
     $('[data-new-jump]').hidden = !items.length;
-    $('[data-new-label]').textContent = title+' ('+(recent.length || items.length)+')';
+    $('[data-new-label]').textContent = title+' ('+(weeklyCount || items.length)+')';
     if (!items.length) return '';
     const selected = arrivals.find(p=>p.id===state.arrival) || arrivals[0];
     state.arrival = selected.id;
-    const browse = items.length > 1;
+    const controls = '<button type="button" class="button-secondary" data-saved-only aria-pressed="'+savedOnly+'" title="Show saved providers on this device"><i data-lucide="bookmark"></i>Saved <span data-saved-count>'+savedItems.length+'</span></button>';
     return '<section class="directory-section new-section" id="new-providers" aria-labelledby="new-title" tabindex="-1">'+
       '<div class="arrival-heading"><h2 id="new-title"><i data-lucide="sparkles"></i>'+title+'</h2>'+
-      (browse ? '<div class="arrival-controls"><span data-arrival-count>'+(arrivals.indexOf(selected)+1)+' / '+items.length+'</span>'+
+      '<div class="arrival-controls">'+controls+
+      (arrivals.length>1 ? '<span data-arrival-count>'+(arrivals.indexOf(selected)+1)+' / '+arrivals.length+'</span>'+
         '<button type="button" class="icon-button" data-arrival-step="-1" aria-label="Previous provider"><i data-lucide="arrow-left"></i></button>'+
-        '<button type="button" class="icon-button" data-arrival-step="1" aria-label="Next provider"><i data-lucide="arrow-right"></i></button></div>' : '')+'</div>'+
+        '<button type="button" class="icon-button" data-arrival-step="1" aria-label="Next provider"><i data-lucide="arrow-right"></i></button>' : '')+'</div></div>'+
+      '<p class="arrival-message" role="status" data-arrival-message></p>'+
       '<div class="arrival-layout"><ol id="arrival-preview" aria-live="polite" aria-atomic="true">'+cardMarkup(selected,'new')+'</ol>'+
-      (browse ? '<div class="arrival-index">'+arrivalIndex('This week',recent,selected)+arrivalIndex('Earlier',earlier,selected)+'</div>' : '')+
-      '</div></section>';
+      '<div class="arrival-index">'+arrivalIndex('This week',recent,selected)+arrivalIndex('Earlier',earlier,selected)+'</div></div></section>';
+  }
+  function refreshArrivals() {
+    const section = $('#new-providers');
+    if (!section) return;
+    section.outerHTML = arrivalSection(A.newItems().filter(matches));
+    refreshIcons();
+    $('[data-saved-only]')?.focus({preventScroll:true});
+  }
+  function toggleBookmark(button) {
+    const id = button.dataset.bookmark;
+    if (saved.has(id)) saved.delete(id); else saved.add(id);
+    const provider = A.providers.find(p=>p.id===id);
+    let message = (provider?.name || 'Provider')+(saved.has(id)?' saved on this device.':' removed from saved.');
+    try { window.localStorage.setItem(SAVED_KEY, JSON.stringify([...saved])); }
+    catch { message = (provider?.name || 'Provider')+(saved.has(id)?' saved.':' removed from saved.')+' Browser storage is unavailable. Changes last until you reload.'; }
+    if (savedOnly) {
+      refreshArrivals();
+      if (!savedOnly) message += ' No saved providers left in this list. Showing all matches.';
+    } else {
+      button.setAttribute('aria-pressed', String(saved.has(id)));
+      button.title = saved.has(id) ? 'Remove from saved' : 'Save on this device';
+      $('[data-saved-count]').textContent = arrivals.filter(isSaved).length;
+    }
+    const status = $('[data-arrival-message]');
+    if (status) status.textContent = message;
   }
   function selectArrival(index) {
+    if (!arrivals.length) return;
     const pos = (index + arrivals.length) % arrivals.length;
     const selected = arrivals[pos];
     state.arrival = selected.id;
     $('#arrival-preview').innerHTML = cardMarkup(selected,'new');
-    $('[data-arrival-count]').textContent = (pos+1)+' / '+arrivals.length;
+    if (arrivals.length > 1) $('[data-arrival-count]').textContent = (pos+1)+' / '+arrivals.length;
     $$('[data-arrival]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.arrival===selected.id)));
     refreshIcons();
   }
@@ -452,15 +495,30 @@
     if(disclosure) {if(filtering()) return;const archive=!!disclosure.dataset.archiveToggle,key=disclosure.dataset.archiveToggle||disclosure.dataset.sectionExpand,set=archive?state.archives:state.expanded;set.has(key)?set.delete(key):set.add(key);track('category_expand',{category:key,expanded:set.has(key)});renderGrid();$(archive?'[data-archive-toggle="'+key+'"]':'[data-section-expand="'+key+'"]')?.focus({preventScroll:true});return;}
     const category=target.closest('[data-category-link]');
     if(category) {track('category_nav',{category:category.dataset.categoryLink});if(['review','disabled'].includes(category.dataset.categoryLink)&&!state.archives.has(category.dataset.categoryLink)) {state.archives.add(category.dataset.categoryLink);renderGrid();}return;}
+    const bookmark=target.closest('[data-bookmark]');
+    if(bookmark){toggleBookmark(bookmark);return;}
+    if(target.closest('[data-saved-only]')){
+      if(!arrivals.some(isSaved)){
+        $('[data-arrival-message]').textContent='Use the bookmark beside a provider to save it on this device.';
+        return;
+      }
+      savedOnly=!savedOnly;
+      refreshArrivals();
+      return;
+    }
     const step=target.closest('[data-arrival-step]');
     if(step){selectArrival(arrivals.findIndex(p=>p.id===state.arrival)+Number(step.dataset.arrivalStep));return;}
     const choice=target.closest('[data-arrival]');
     if(choice){
+      const index = $('.arrival-index'), preview = $('#arrival-preview');
+      const stacked = index.getBoundingClientRect().top >= preview.getBoundingClientRect().bottom;
+      const top = choice.getBoundingClientRect().top;
       selectArrival(arrivals.findIndex(p=>p.id===choice.dataset.arrival));
-      const section=$('#new-providers');
-      if(section.getBoundingClientRect().top < 0 || $('#arrival-preview').getBoundingClientRect().bottom > window.innerHeight){
-        section.scrollIntoView({block:'start'});
-        $('#arrival-preview [data-prov-open]').focus({preventScroll:true});
+      if (stacked) {
+        window.scrollBy({top:choice.getBoundingClientRect().top-top,behavior:'instant'});
+        choice.focus({preventScroll:true});
+        track('provider_click',{providerId:state.arrival,action:'details',placement:'new'});
+        openProvider(state.arrival);
       }
       return;
     }
@@ -482,10 +540,10 @@
   });
   document.addEventListener('keydown',event => {
     if(event.target.matches('[data-category-link]') && ['ArrowLeft','ArrowRight','Home','End'].includes(event.key)) {const links=$$('[data-category-link]'),i=links.indexOf(event.target),n=event.key==='Home'?0:event.key==='End'?links.length-1:(i+(event.key==='ArrowRight'?1:-1)+links.length)%links.length;event.preventDefault();links[n].focus();return;}
-    if(event.target.matches('[data-arrival], [data-arrival-step]') && ['ArrowLeft','ArrowRight','Home','End'].includes(event.key)) {
+    if((event.target.matches('[data-arrival]') || event.target.matches('[data-arrival-step]')) && ['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(event.key)) {
       event.preventDefault();
       const current=arrivals.findIndex(p=>p.id===(event.target.dataset.arrival||state.arrival));
-      selectArrival(event.key==='Home'?0:event.key==='End'?arrivals.length-1:current+(event.key==='ArrowRight'?1:-1));
+      selectArrival(event.key==='Home'?0:event.key==='End'?arrivals.length-1:current+(['ArrowRight','ArrowDown'].includes(event.key)?1:-1));
       if(event.target.dataset.arrival) $('[data-arrival][aria-pressed="true"]').focus();
       return;
     }

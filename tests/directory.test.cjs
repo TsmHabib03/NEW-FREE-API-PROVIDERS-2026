@@ -43,6 +43,7 @@ function harness(fixtures, options = {}) {
     focus() { document.activeElement = this; }
     contains(element) { return element === this || element.scope === this.selector; }
     scrollIntoView(options) { this.scrolled = options; }
+    getBoundingClientRect() { return this.rect || { top:0, bottom:100, height:100 }; }
     addEventListener(type, callback) { this.listeners[type] = callback; }
     querySelector(selector) { return get(selector); }
     querySelectorAll(selector) { return queryAll(selector, this); }
@@ -54,6 +55,13 @@ function harness(fixtures, options = {}) {
   const noticeOpeners = [get('[data-community-open]'), new Element('[data-community-open]')];
   noticeOpeners.forEach(opener => { opener.hidden = true; });
   const queryAll = (selector, scope) => {
+    if (selector === '[data-arrival]') {
+      const markup = get('#new-providers').outerHTML || get('[data-provider-grid]').innerHTML;
+      return [...markup.matchAll(/data-arrival="([^"]+)"/g)].map(([,id])=> {
+        const el=get('[data-arrival="'+id+'"]');el.dataset.arrival=id;return el;
+      });
+    }
+    if (selector === '[data-arrival][aria-pressed="true"]') return queryAll('[data-arrival]').filter(el=>el.attributes['aria-pressed']==='true');
     if (selector === '[data-collection]') return collections;
     if (selector === '[data-community-open]') return noticeOpeners;
     if (selector === '[data-theme-toggle]') return [get(selector)];
@@ -77,6 +85,9 @@ function harness(fixtures, options = {}) {
     getElementById: id => templates.get(id) ?? null,
     addEventListener: (type, cb) => events[type] = cb
   };
+  const querySelector = document.querySelector;
+  document.querySelector = selector => selector === '[data-arrival][aria-pressed="true"]'
+    ? queryAll(selector)[0] || null : querySelector(selector);
   document.documentElement.dataset.theme = 'light';
   const collections = ['all', 'picks', 'newapi', 'recommended', 'offline'].map(key => {
     const el = new Element('[data-collection]'); el.dataset.collection = key; return el;
@@ -88,7 +99,7 @@ function harness(fixtures, options = {}) {
     setItem(key, value) { if (options[name + 'WriteFails']) throw Error('Storage full'); map.set(key, value); }
   });
   const localApi = makeStorage(storage, 'local'), sessionApi = makeStorage(session, 'session');
-  const window = { innerWidth: 1440, addEventListener: (type, cb) => windowEvents[type] = cb };
+  const window = { innerWidth: 1440, addEventListener: (type, cb) => windowEvents[type] = cb, scrollBy(options) { this.scrolled=options; } };
   Object.defineProperties(window, {
     localStorage: { get() { if (options.localGetterFails) throw Error('Storage blocked'); return localApi; } },
     sessionStorage: { get() { if (options.sessionGetterFails) throw Error('Storage blocked'); return sessionApi; } }
@@ -426,7 +437,7 @@ test('Install needed follows New directly', () => {
   const fresh={id:'fresh-fixture',name:'Fresh fixture',status:'live',addedAt:'2026-12-09',directorySection:'Signup credits',check:{level:'checked',siteLive:true,signupExists:true,termsDocumented:true,terms:'Documented',sources:['https://example.com/terms'],checkedAt:new Date(RELEASE_TIME).toISOString()}};
   const h=harness([...installed,fresh],{now:RELEASE_TIME});
   let markup=h.get('[data-provider-grid]').innerHTML;
-  assert.match(markup,/<\/ol><\/div><\/section><section class="directory-section" id="category-installed"/);
+  assert.match(markup,/<\/section><section class="directory-section" id="category-installed"/);
   assert.ok(markup.indexOf('id="new-title"')<markup.indexOf('id="category-installed"'));
   assert.ok(markup.indexOf('id="category-installed"')<markup.indexOf('data-category-nav'));
   fresh.status='off';h.context.window.Views.renderGrid();
@@ -436,6 +447,74 @@ test('Install needed follows New directly', () => {
   h.search('Fresh fixture');markup=h.get('[data-provider-grid]').innerHTML;
   assert.doesNotMatch(markup,/id="category-installed"/);
   assert.ok(markup.startsWith('<nav class="category-nav"'));
+});
+
+test('weekly bookmarks persist and the Saved view recovers when its last provider is removed', () => {
+  const h=harness(null,{now:DEC15_RELEASE_TIME});
+  const bookmark=id=>h.emit('click',h.target('[data-bookmark]',{bookmark:id}));
+  bookmark('venice');bookmark('aetherai');
+  assert.equal(h.get('[data-saved-count]').textContent,2);
+  assert.deepEqual(JSON.parse(h.storage.get('aip2026.saved-arrivals')),['venice','aetherai']);
+  const reload=harness(null,{now:DEC15_RELEASE_TIME,storage:h.storage});
+  assert.match(reload.get('[data-provider-grid]').innerHTML,/data-bookmark="venice"[^>]*aria-pressed="true"/);
+  h.emit('click',h.target('[data-saved-only]'));
+  let markup=h.get('#new-providers').outerHTML;
+  assert.equal((markup.match(/data-arrival="/g)||[]).length,2);
+  assert.match(markup,/data-saved-only aria-pressed="true"/);
+  h.emit('click',h.target('[data-arrival-step]',{arrivalStep:'1'}));
+  assert.match(h.get('#arrival-preview').innerHTML,/data-provider-id="aetherai"/);
+  bookmark('aetherai');bookmark('venice');
+  markup=h.get('#new-providers').outerHTML;
+  assert.equal((markup.match(/data-arrival="/g)||[]).length,10);
+  assert.match(markup,/data-saved-only aria-pressed="false"/);
+  assert.match(h.get('[data-arrival-message]').textContent,/Showing all matches/);
+  assert.deepEqual(JSON.parse(h.storage.get('aip2026.saved-arrivals')),[]);
+});
+
+test('bookmarks tolerate malformed and blocked storage and explain the empty Saved view', () => {
+  for(const raw of ['invalid','{}','null']) {
+    const h=harness(null,{now:DEC15_RELEASE_TIME,storage:new Map([[NOTICE_KEY,noticeRecord('dismissed')],['aip2026.saved-arrivals',raw]])});
+    assert.match(h.get('[data-provider-grid]').innerHTML,/data-saved-count>0/);
+  }
+  const h=harness(null,{now:DEC15_RELEASE_TIME,localReadFails:true,localWriteFails:true});
+  h.context.window.Views.closeModal();
+  h.emit('click',h.target('[data-community-close]'));
+  h.emit('click',h.target('[data-saved-only]'));
+  assert.match(h.get('[data-arrival-message]').textContent,/Use the bookmark/);
+  h.emit('click',h.target('[data-bookmark]',{bookmark:'venice'}));
+  assert.match(h.get('[data-arrival-message]').textContent,/storage is unavailable/);
+  h.emit('click',h.target('[data-saved-only]'));
+  assert.equal((h.get('#new-providers').outerHTML.match(/data-arrival="/g)||[]).length,1);
+});
+
+test('Saved combines with search and returns to all matches if saved providers do not match', () => {
+  const h=harness(null,{now:DEC15_RELEASE_TIME});
+  h.emit('click',h.target('[data-bookmark]',{bookmark:'venice'}));
+  h.emit('click',h.target('[data-bookmark]',{bookmark:'aetherai'}));
+  h.emit('click',h.target('[data-saved-only]'));
+  h.search('Venice');
+  assert.match(h.get('[data-provider-grid]').innerHTML,/data-saved-count>1/);
+  assert.match(h.get('[data-provider-grid]').innerHTML,/data-saved-only aria-pressed="true"/);
+  h.search('Patchbay');
+  assert.match(h.get('[data-provider-grid]').innerHTML,/data-saved-only aria-pressed="false"/);
+  assert.match(h.get('[data-provider-grid]').innerHTML,/data-arrival="patchbay"/);
+});
+
+test('weekly row keyboard navigation wraps and stacked-row details return focus to the opener', () => {
+  const h=harness(null,{now:DEC15_RELEASE_TIME});
+  let row=h.get('[data-arrival="venice"]');row.dataset.arrival='venice';row.selector='[data-arrival]';
+  h.emit('keydown',row,{key:'ArrowUp'});
+  assert.match(h.get('#arrival-preview').innerHTML,/data-provider-id="aetherai"/);
+  assert.equal(h.document.activeElement.dataset.arrival,'aetherai');
+  h.emit('keydown',row,{key:'Home'});
+  assert.equal(h.document.activeElement.dataset.arrival,'venice');
+  h.get('.arrival-index').rect={top:300,bottom:900};
+  h.get('#arrival-preview').rect={top:0,bottom:250};
+  h.emit('click',row);
+  assert.equal(h.get('[data-prov-modal]').hidden,false);
+  assert.equal(h.get('[data-prov-modal-name]').textContent,'Venice');
+  h.emit('keydown',h.get('[data-prov-close]'),{key:'Escape'});
+  assert.equal(h.document.activeElement,row);
 });
 
 test('ArtBloom and HCNsec remain searchable only in Disabled with no signup links', () => {
