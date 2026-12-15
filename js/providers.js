@@ -3093,32 +3093,37 @@ window.PROVIDERS = [
     "addedAt": "2026-11-14",
     "rank": 10,
     "kind": "gateway",
-    "protocol": [],
+    "protocol": [
+      "anthropic"
+    ],
     "freeShape": "unknown",
     "noCard": false,
     "signupCredit": false,
     "inviteOnly": false,
-    "models": [],
-    "modelsNote": "No public model plaza; catalog unconfirmed.",
-    "blurb": "Email registration and LinuxDO sign-in are enabled in public settings. Free allowance unconfirmed.",
-    "offer": "The model catalog and any free allowance are undocumented.",
+    "models": [
+      "Claude",
+      "GPT",
+      "Gemini",
+      "Antigravity"
+    ],
+    "modelsNote": "XingChiAPI lists these model families without individual model IDs.",
+    "blurb": "This community gateway routes requests to Claude, GPT, Gemini and Antigravity through one API key with session persistence.",
+    "offer": "Subscribers may qualify for a reported $1,000 bonus in API credits. Check the plan terms in the dashboard before subscribing.",
     "guide": null,
     "featured": false,
     "directorySection": "More API gateways: terms need evidence",
     "badges": [
-      "Referral",
-      "Free allowance unconfirmed"
+      "Referral"
     ],
     "serviceType": "Hosted API gateway",
     "installNeeded": false,
     "actionLabel": "Get started",
     "evidence": {
-      "checkedAt": "2026-12-09T07:02:35.281Z",
-      "summary": "Public settings enable registration and LinuxDO OAuth. Payments and the public model plaza are disabled.",
+      "checkedAt": "2026-12-15T05:41:00Z",
+      "summary": "The homepage lists four model families, session persistence and usage-based billing. It does not specify a subscription bonus.",
       "sources": [
-        "https://xingchiapi.com/",
-        "https://xingchiapi.com/register?aff=UYPXP6PBYD4X",
-        "https://xingchiapi.com/api/v1/settings/public"
+        "https://xingchiapi.com/home",
+        "https://xingchiapi.com/register?aff=UYPXP6PBYD4X"
       ],
       "inference": "Not tested for inference"
     },
@@ -3128,15 +3133,23 @@ window.PROVIDERS = [
       "siteLive": true,
       "signupExists": true,
       "termsDocumented": false,
-      "checkedAt": "2026-12-09T07:02:35.281Z",
+      "checkedAt": "2026-12-15T05:41:00Z",
       "sources": [
-        "https://xingchiapi.com/",
-        "https://xingchiapi.com/register?aff=UYPXP6PBYD4X",
-        "https://xingchiapi.com/api/v1/settings/public"
+        "https://xingchiapi.com/home",
+        "https://xingchiapi.com/register?aff=UYPXP6PBYD4X"
       ]
     },
-    "statusNote": "New-account access remains unconfirmed.",
-    "updatedAt": "2026-12-09"
+    "statusNote": "The public page lists usage-based billing. Bonus eligibility, free quotas and rate limits remain unconfirmed.",
+    "updatedAt": "2026-12-15",
+    "authType": "api-key",
+    "subscriberBonus": {
+      "amount": "$1,000",
+      "note": "Reported subscriber bonus. Check eligibility before subscribing."
+    },
+    "gatewayFeatures": [
+      "星驰API公益站 is a community gateway with session persistence and automatic failover.",
+      "The homepage shows a POST request to /v1/messages."
+    ]
   },
   {
     "id": "patchbay",

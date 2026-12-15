@@ -304,7 +304,9 @@
     const logo='<span class="api-logo"><img src="'+esc(A.logo(p))+'" alt="" loading="lazy" width="40" height="40"></span>';
     const kind='<span class="api-date">'+esc(p.serviceType||'Provider')+'</span>';
     const title='<h3 class="api-title"><button type="button" aria-haspopup="dialog" data-prov-open="'+esc(p.id)+'" aria-label="Open details for '+esc(p.name)+'">'+esc(p.name)+'</button></h3>';
-    const content='<p class="api-desc">'+esc(p.blurb||'Details not documented.')+'</p>'+
+    const bonus=p.subscriberBonus;
+    const highlight=bonus && !off ? '<p class="subscriber-bonus"><strong>'+esc(bonus.amount)+' <span>in API credits</span></strong>'+esc(bonus.note)+'</p>' : '';
+    const content='<p class="api-desc">'+esc(p.blurb||'Details not documented.')+'</p>'+highlight+
       (placement==='new'?'<p class="check-label">Not tested for inference</p>':'')+
       '<div class="api-card-meta"><span class="status-dot"></span>'+esc(A.statusLabel(p))+'<span>·</span><span>Research '+esc(p.evidence?.checkedAt?.slice(0,10)||'date unknown')+'</span></div>';
     const actions='<div class="api-actions">'+

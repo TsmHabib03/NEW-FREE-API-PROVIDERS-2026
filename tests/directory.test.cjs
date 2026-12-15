@@ -128,7 +128,7 @@ test('canonical order covers all records once and preserves approved pins and in
   assert.equal(A.providers.length,80);
   assert.equal(A.canonical.length,80);
   assert.equal(new Set(A.canonical.map(p=>p.id)).size,80);
-  assert.deepEqual(Array.from(A.pins,p=>p.id),['pixrouter','agentrouter','tokenforge','xingchiapi']);
+  assert.deepEqual(Array.from(A.pins,p=>p.id),['pixrouter','xingchiapi','agentrouter','tokenforge']);
   assert.equal(A.sections[0].key,'installed');
   assert.deepEqual(Array.from(A.sections.find(s=>s.key==='installed').items,p=>p.id),['utim','qoder','zcode','freepi','omnirush','marsai','qronos']);
   assert.equal(A.sections.find(s=>s.key==='disabled').items.length,20);
@@ -268,9 +268,17 @@ test('fresh review corrects migration, catalog restrictions, experimental warnin
   assert.match(by('geminiapi').statusNote,/experimental and unfinished/);
   assert.equal(by('budsai').status,'off');assert.match(h.context.window.Views.cardMarkup(by('budsai')),/aria-disabled="true"/);
   h.context.window.Views.openProvider('xingchiapi');
-  assert.equal(h.get('[data-prov-modal-notice]').hidden,false);assert.match(h.get('[data-prov-modal-notice]').textContent,/New-account access remains unconfirmed/);
-  assert.match(by('xingchiapi').blurb,/Email registration and LinuxDO sign-in are enabled/);
-  assert.match(by('xingchiapi').evidence.checkedAt,/^2026-12-09/);
+  const xing=by('xingchiapi');
+  assert.deepEqual(Array.from(xing.models),['Claude','GPT','Gemini','Antigravity']);
+  assert.match(h.get('.prov-facts').innerHTML,/POST request to \/v1\/messages/);
+  assert.match(h.get('[data-prov-modal-credit]').textContent,/\$1,000 bonus in API credits/);
+  assert.match(h.get('[data-prov-modal-notice]').textContent,/remain unconfirmed/);
+  assert.match(xing.evidence.checkedAt,/^2026-12-15/);
+  assert.equal(A.quickMatch(xing,'credits'),false);
+  const card=h.context.window.Views.cardMarkup(xing,'pinned');
+  assert.match(card,/\$1,000/);
+  assert.match(card,/Reported subscriber bonus/);
+  assert.doesNotMatch(card,/>Free credits</);
   for(const id of ['freegg','aetherai','emtf','freemodel','geminiapi','fxqidian','budsai'])assert.match(by(id).evidence.checkedAt,/^2026-11-17/);
 });
 
@@ -325,7 +333,7 @@ test('search reaches hidden category tails and archives, filters auto-expand, pi
   assert.deepEqual(h.ids(),['utim','qoder','zcode','freepi','omnirush','marsai','qronos']);
   h.emit('click',h.target('[data-quick-filter]',{quickFilter:'install'}));
   const sort=h.target('[data-sort-select]');sort.value='name';h.emit('change',sort);
-  assert.deepEqual(h.ids().slice(0,4),['pixrouter','agentrouter','tokenforge','xingchiapi']);
+  assert.deepEqual(h.ids().slice(0,4),['pixrouter','xingchiapi','agentrouter','tokenforge']);
   h.change('status','off');h.change('status','review');
   assert.equal(Number(h.get('[data-results-count]').textContent),22);
 });
@@ -489,7 +497,7 @@ test('anonymous analytics allowlists properties and respects privacy preferences
   track('provider_click',{providerId:'aetherai',action:'signup',placement:'new',url:'secret',query:'secret',referral:'secret'});
   assert.equal(sent.length,1);
   assert.equal(sent[0].credentials,'omit');assert.equal(sent[0].referrerPolicy,'no-referrer');
-  assert.equal(JSON.parse(sent[0].body).properties.orderVersion,'2026-12-15-v8');
+  assert.equal(JSON.parse(sent[0].body).properties.orderVersion,'2026-12-15-v9');
   assert.deepEqual(Object.keys(JSON.parse(sent[0].body).properties).sort(),['action','category','orderVersion','placement','providerId']);
   assert.doesNotMatch(sent[0].body,/secret|XfVv/);
   h.context.navigator.doNotTrack='1';track('filter_toggle',{key:'install',active:true});assert.equal(sent.length,1);
