@@ -30,6 +30,7 @@ test('receiver rejects foreign origins and unknown events; logs only allowed ano
     }
     assert.equal(invoke({ event: 'provider_click', properties: { orderVersion: '2026-12-10-v5', providerId: 'fujcloud', action: 'details', placement: 'new' } }), 204);
     assert.equal(invoke({ event: 'provider_click', properties: { orderVersion: '2026-12-14-v6', providerId: 'nous', action: 'signup', placement: 'new' } }), 204);
+    assert.equal(invoke({ event: 'provider_click', properties: { orderVersion: '2026-12-15-v8', providerId: 'patchbay', action: 'signup', placement: 'new' } }), 204);
     assert.equal(invoke({ event: 'provider_click', properties: { orderVersion: '2026-12-14-v7', providerId: 'qronos', action: 'install', placement: 'category' } }), 204);
     assert.equal(invoke({ ...payload, properties: { ...payload.properties, orderVersion: 'unknown' } }), 400);
   } finally { console.info = original; }

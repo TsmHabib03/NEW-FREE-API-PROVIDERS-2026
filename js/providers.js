@@ -3136,15 +3136,176 @@ window.PROVIDERS = [
       ]
     },
     "statusNote": "New-account access remains unconfirmed.",
-    "updatedAt": "2026-12-09",
+    "updatedAt": "2026-12-09"
+  },
+  {
+    "id": "patchbay",
+    "name": "Patchbay",
+    "url": "https://patchbay.cv/signup?ref=EL4B7phWlE",
+    "logo": "assets/patchbay-logo.svg",
+    "status": "live",
+    "flags": [
+      "newapi"
+    ],
+    "addedAt": "2026-12-15",
+    "rank": 15,
+    "kind": "newapi-gateway",
+    "protocol": [
+      "openai"
+    ],
+    "authType": "api-key",
+    "freeShape": "free-tier",
+    "noCard": false,
+    "signupCredit": false,
+    "inviteOnly": false,
+    "models": [
+      "GPT Sol",
+      "GPT Astra"
+    ],
+    "modelsNote": "The provider lists model families without exact model IDs.",
+    "blurb": "Route requests across model families through one OpenAI-compatible endpoint with automatic failover and hard spending limits.",
+    "offer": "Patchbay advertises a free tier. Its $500 credit with no expiration applied only to accounts created before the migration notice.",
+    "statusNote": "Patchbay warned that some requests could fail in bursts during its capacity upgrade.",
+    "gatewayFeatures": [
+      "Send chat requests to https://patchbay.cv/v1/chat/completions."
+    ],
+    "guide": null,
+    "featured": false,
+    "directorySection": "More API gateways: terms need evidence",
+    "badges": [
+      "Referral",
+      "Free tier"
+    ],
+    "serviceType": "Hosted API gateway",
+    "installNeeded": false,
+    "actionLabel": "Get Started",
+    "evidence": {
+      "checkedAt": "2026-12-15T05:25:00Z",
+      "summary": "Patchbay describes an OpenAI-compatible gateway and a free tier. The referral page opens account creation.",
+      "sources": [
+        "https://patchbay.cv/signup?ref=EL4B7phWlE"
+      ],
+      "inference": "Not tested for inference"
+    },
     "newListing": {
       "siteLive": true,
-      "accountPath": "Public email registration and LinuxDO OAuth configured.",
-      "checkedAt": "2026-12-09T07:02:35.281Z",
+      "accountPath": "Public registration page available via referral link.",
+      "checkedAt": "2026-12-15T05:25:00Z",
       "sources": [
-        "https://xingchiapi.com/",
-        "https://xingchiapi.com/register?aff=UYPXP6PBYD4X",
-        "https://xingchiapi.com/api/v1/settings/public"
+        "https://patchbay.cv/signup?ref=EL4B7phWlE"
+      ]
+    }
+  },
+  {
+    "id": "openminds",
+    "name": "OpenMinds 公益站",
+    "url": "https://openminds.one/register?aff=2K3BHFSZB5H3",
+    "logo": "assets/openminds-logo.png",
+    "status": "live",
+    "flags": [],
+    "addedAt": "2026-12-15",
+    "rank": 6,
+    "kind": "gateway",
+    "protocol": [
+      "anthropic"
+    ],
+    "freeShape": "free-tier",
+    "noCard": false,
+    "signupCredit": false,
+    "inviteOnly": false,
+    "models": [
+      "Claude",
+      "GPT",
+      "Gemini",
+      "Antigravity"
+    ],
+    "modelsNote": "The provider lists model families without exact model IDs.",
+    "blurb": "This community gateway offers a daily free Codex (GPT) quota and supports Claude, Gemini and Antigravity through the same API.",
+    "offer": "The homepage does not specify the size of the daily quota or the request rate limits.",
+    "gatewayFeatures": [
+      "The gateway supports session persistence across requests.",
+      "The homepage shows a POST request to /v1/messages and links to the dashboard."
+    ],
+    "guide": null,
+    "featured": false,
+    "directorySection": "Recurring free offers",
+    "badges": [
+      "Referral",
+      "Daily Codex quota"
+    ],
+    "serviceType": "Hosted API gateway",
+    "installNeeded": false,
+    "actionLabel": "Get Started",
+    "evidence": {
+      "checkedAt": "2026-12-15T05:25:00Z",
+      "summary": "OpenMinds advertises a daily Codex quota, session persistence and four model families. The registration page is reachable.",
+      "sources": [
+        "https://openminds.one/register?aff=2K3BHFSZB5H3"
+      ],
+      "inference": "Not tested for inference"
+    },
+    "newListing": {
+      "siteLive": true,
+      "accountPath": "Public registration page available via referral link.",
+      "checkedAt": "2026-12-15T05:25:00Z",
+      "sources": [
+        "https://openminds.one/register?aff=2K3BHFSZB5H3"
+      ]
+    }
+  },
+  {
+    "id": "windflow",
+    "name": "WindFlow API",
+    "url": "https://boongle-ai.bond/register?aff=ACY4WC67QHL2",
+    "logo": "assets/windflow-logo.svg",
+    "status": "live",
+    "flags": [],
+    "addedAt": "2026-12-15",
+    "rank": 16,
+    "kind": "gateway",
+    "protocol": [
+      "anthropic"
+    ],
+    "freeShape": "unknown",
+    "noCard": false,
+    "signupCredit": false,
+    "inviteOnly": false,
+    "models": [
+      "Claude",
+      "GPT",
+      "Gemini",
+      "Antigravity"
+    ],
+    "modelsNote": "The provider lists model families without exact model IDs.",
+    "blurb": "Use one endpoint for Claude, GPT, Gemini and Antigravity. WindFlow routes each request to the upstream provider and supports session persistence.",
+    "offer": "WindFlow links to a usage dashboard. Its homepage gives no pricing, free allowance or rate limits.",
+    "gatewayFeatures": [
+      "Send a POST request to /v1/messages to use the gateway."
+    ],
+    "guide": null,
+    "featured": false,
+    "directorySection": "More API gateways: terms need evidence",
+    "badges": [
+      "Referral",
+      "Free allowance unconfirmed"
+    ],
+    "serviceType": "Hosted API gateway",
+    "installNeeded": false,
+    "actionLabel": "Get Started",
+    "evidence": {
+      "checkedAt": "2026-12-15T05:25:00Z",
+      "summary": "WindFlow shows multi-model routing, session persistence and dashboard access. The registration page is reachable.",
+      "sources": [
+        "https://boongle-ai.bond/register?aff=ACY4WC67QHL2"
+      ],
+      "inference": "Not tested for inference"
+    },
+    "newListing": {
+      "siteLive": true,
+      "accountPath": "Public registration page available via referral link.",
+      "checkedAt": "2026-12-15T05:25:00Z",
+      "sources": [
+        "https://boongle-ai.bond/register?aff=ACY4WC67QHL2"
       ]
     }
   },

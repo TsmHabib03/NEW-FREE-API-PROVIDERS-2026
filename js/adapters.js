@@ -1,9 +1,9 @@
 ﻿/* Evidence-derived directory ordering. Similar software never affects rank. */
 (() => {
   const providers = window.PROVIDERS || [];
-  const PINNED = ['pixrouter', 'agentrouter', 'tokenforge'];
-  const NEW_PRIORITY = ['nous', 'fujcloud', 'turborouter', 'omniai', 'freegg', 'aetherai', 'xingchiapi'];
-  const NEW_RESEARCH = ['turborouter', 'omniai', 'freegg', 'xingchiapi'];
+  const PINNED = ['pixrouter', 'agentrouter', 'tokenforge', 'xingchiapi'];
+  const NEW_PRIORITY = ['patchbay', 'openminds', 'windflow', 'nous', 'fujcloud', 'turborouter', 'omniai', 'freegg', 'aetherai'];
+  const NEW_RESEARCH = ['patchbay', 'openminds', 'windflow', 'turborouter', 'omniai', 'freegg'];
   const definitions = [
     ['installed', 'Installed coding tools', 'Install needed', 'Coding apps and terminal agents that need installation.'],
     ['recurring', 'Recurring free offers', 'Recurring free', 'Documented recurring allowances. Check each provider’s conditions.'],
@@ -58,5 +58,5 @@
   const haystack = p => [p.name,p.id,p.blurb,p.offer,p.serviceType,p.directorySection,...(p.models || []),...(p.badges || [])].join(' ').toLowerCase();
   const matches = (p,query='',quick=new Set(),filters={}) => query.toLowerCase().trim().split(/\s+/).filter(Boolean).every(t=>haystack(p).includes(t)) && [...quick].every(key=>quickMatch(p,key)) && Object.entries(filters).every(([key,values])=>!values.size || filterValues(p,key).some(v=>values.has(v)));
   const metrics = p => [['requestsPerMinute','Req/Min','',Infinity],['latencyMs','Latency',' ms',Infinity],['uptimePercent','Uptime %','%',100]].map(([key,label,unit,max])=>{const n=p.metrics?.[key]; const value=typeof n==='number' && Number.isFinite(n) && n>=0 && n<=max ? n : null; return {key,label,value,display:value===null?'Not listed':value.toLocaleString('en-US')+unit};});
-  window.Adapters = {providers,PINNED,pins,sections,canonical,orderVersion:'2026-12-14-v7',esc,isOff,isLive,isCaveat,isRestricted:p=>p.status==='restricted',isAuth:p=>p.status==='auth',statusLabel,isReturned:p=>isLive(p)&&!!p.returnedAt,checked,verified,isNew,newItems,spotlight,weekStart,addedTime,quickMatch,matches,filters,filterValues,categories,authTypes,authLabel,docsUrl:p=>p.docsUrl||p.guide||null,kindLabel:p=>p.serviceType||'',logo:p=>p.logo||'assets/gorouterlogo.png',metrics,features:p=>[['Data format',p.dataFormat||'Not documented'],['Rate limit',p.rateLimit||'Not documented']],stats:{live:providers.filter(isLive).length,total:providers.length},hasProto:(p,k)=>(p.protocol||[]).includes(k),hasFlag:(p,k)=>(p.flags||[]).includes(k)};
+  window.Adapters = {providers,PINNED,pins,sections,canonical,orderVersion:'2026-12-15-v8',esc,isOff,isLive,isCaveat,isRestricted:p=>p.status==='restricted',isAuth:p=>p.status==='auth',statusLabel,isReturned:p=>isLive(p)&&!!p.returnedAt,checked,verified,isNew,newItems,spotlight,weekStart,addedTime,quickMatch,matches,filters,filterValues,categories,authTypes,authLabel,docsUrl:p=>p.docsUrl||p.guide||null,kindLabel:p=>p.serviceType||'',logo:p=>p.logo||'assets/gorouterlogo.png',metrics,features:p=>[['Data format',p.dataFormat||'Not documented'],['Rate limit',p.rateLimit||'Not documented']],stats:{live:providers.filter(isLive).length,total:providers.length},hasProto:(p,k)=>(p.protocol||[]).includes(k),hasFlag:(p,k)=>(p.flags||[]).includes(k)};
 })();
