@@ -21,6 +21,7 @@ const NOTICE_KEY = 'aip2026.community-notice';
 const noticeRecord = disposition => JSON.stringify({ version: '2026-11-v1', disposition });
 function harness(fixtures, options = {}) {
   const nodes = new Map(), events = {}, windowEvents = {};
+  const animations = [];
   let document;
   class Element {
     constructor(selector) {
@@ -43,6 +44,7 @@ function harness(fixtures, options = {}) {
     focus() { document.activeElement = this; }
     contains(element) { return element === this || element.scope === this.selector; }
     scrollIntoView(options) { this.scrolled = options; }
+    animate(frames, timing) { const animation={frames,timing,canceled:false,cancel() { this.canceled=true; }};animations.push(animation);return animation; }
     getBoundingClientRect() { return this.rect || { top:0, bottom:100, height:100 }; }
     addEventListener(type, callback) { this.listeners[type] = callback; }
     querySelector(selector) { return get(selector); }
@@ -104,6 +106,7 @@ function harness(fixtures, options = {}) {
   } };
   if (options.initialSearch) get('[data-search-input]').value=options.initialSearch;
   if (options.iconFailure) window.lucide={createIcons() { throw Error('Icon unavailable'); }};
+  if (options.reducedMotion !== undefined) window.matchMedia=()=>({matches:options.reducedMotion});
   Object.defineProperties(window, {
     localStorage: { get() { if (options.localGetterFails) throw Error('Storage blocked'); return localApi; } },
     sessionStorage: { get() { if (options.sessionGetterFails) throw Error('Storage blocked'); return sessionApi; } }
@@ -135,7 +138,7 @@ function harness(fixtures, options = {}) {
     get('[data-search-input]').listeners.input();
   };
   const ids = () => [...new Set([...get('[data-provider-grid]').innerHTML.matchAll(/data-provider-id="([^"]+)"/g)].map(m => m[1]))];
-  return { context, get, emit, target, change, search, ids, document, windowEvents, storage, session };
+  return { context, get, emit, target, change, search, ids, document, windowEvents, storage, session, animations };
 }
 
 test('canonical order covers all records once and preserves approved pins and installed order', () => {
@@ -475,6 +478,24 @@ test('recent tile selection and keyboard movement keep the featured card; title 
   assert.equal(h.get('[data-prov-modal-name]').textContent,'Venice');
   h.emit('keydown',h.get('[data-prov-close]'),{key:'Escape'});
   assert.equal(h.document.activeElement,details);
+});
+
+test('provider motion follows pointer selection, cancels previous transitions and honors keyboard/reduced motion', () => {
+  const h=harness(null,{now:DEC15_RELEASE_TIME,reducedMotion:false});
+  const next=h.target('[data-arrival-step]',{arrivalStep:'1'});
+  h.emit('click',next,{detail:1});
+  assert.equal(h.animations.length,1);
+  assert.equal(h.animations[0].timing.duration,220);
+  h.emit('click',next,{detail:1});
+  assert.equal(h.animations.length,2);
+  assert.equal(h.animations[0].canceled,true);
+  h.emit('keydown',next,{key:'ArrowRight'});
+  assert.equal(h.animations.length,2);
+  assert.equal(h.animations[1].canceled,true);
+  const reduced=harness(null,{now:DEC15_RELEASE_TIME,reducedMotion:true});
+  reduced.emit('click',reduced.target('[data-arrival-step]',{arrivalStep:'1'}),{detail:1});
+  assert.equal(reduced.animations.length,0);
+  assert.equal(reduced.context.window.Views.state.arrival.selectedId,'patchbay');
 });
 
 test('Recently Added keeps the approved ten picks, dated groups and no bookmark controls', () => {

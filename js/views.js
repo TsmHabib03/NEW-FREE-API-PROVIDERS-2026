@@ -331,6 +331,8 @@
   }
   const thisWeek = p => A.addedTime(p) >= A.weekStart(Date.now());
   state.arrival = { selectedId: null };
+  let arrivalAnimation = null;
+  const reduceMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   function arrivalModel(items = A.newItems().filter(matches)) {
     const recent = items.filter(thisWeek), earlier = items.filter(p=>!thisWeek(p));
     const entries = [...recent, ...earlier];
@@ -361,21 +363,35 @@
       '<div class="arrival-index" id="arrival-lists">'+arrivalIndex('week','This week',recent,selected)+arrivalIndex('earlier','Earlier',earlier,selected)+'</div></div></section>';
   }
   function arrivalScrollPositions() {
-    return new Map($$('[data-arrival-scroll]').map(el=>[el.dataset.arrivalScroll,el.scrollTop]));
+    return new Map($$('[data-arrival-scroll]').map(el=>[el.dataset.arrivalScroll,{top:el.scrollTop,left:el.scrollLeft}]));
   }
   function restoreArrivalScroll(positions) {
-    $$('[data-arrival-scroll]').forEach(el=>{el.scrollTop=positions.get(el.dataset.arrivalScroll)||0;});
+    $$('[data-arrival-scroll]').forEach(el=>{
+      const position=positions.get(el.dataset.arrivalScroll);
+      el.scrollTop=position?.top||0;el.scrollLeft=position?.left||0;
+    });
   }
-  function selectArrival(index, reveal = true) {
+  function selectArrival(index, reveal = true, animate = false) {
     const { entries } = arrivalModel();
     if (!entries.length) return;
     const pos = ((index % entries.length) + entries.length) % entries.length;
     const selected = entries[pos];
+    const previous = entries.findIndex(p=>p.id===state.arrival.selectedId);
+    arrivalAnimation?.cancel();
+    arrivalAnimation = null;
     state.arrival.selectedId = selected.id;
     $('#arrival-preview').innerHTML = cardMarkup(selected,'new');
     $('[data-arrival-count]').textContent = (pos+1)+' / '+entries.length;
     $$('[data-arrival]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.arrival===selected.id)));
     refreshIcons();
+    const card = $('#arrival-preview .api-card');
+    if (animate && previous !== pos && card?.animate && !reduceMotion()) {
+      const direction = pos===0 && previous===entries.length-1 ? 1 : pos===entries.length-1 && previous===0 ? -1 : pos>previous ? 1 : -1;
+      arrivalAnimation = card.animate([
+        {opacity:.7,transform:'translateX('+direction*12+'px)'},
+        {opacity:1,transform:'translateX(0)'}
+      ],{duration:220,easing:'cubic-bezier(0.16,1,0.3,1)'});
+    }
     if (reveal) revealArrival($('[data-arrival][aria-pressed="true"]'));
   }
   function revealArrival(element) {
@@ -384,6 +400,8 @@
       const bounds = region.getBoundingClientRect(), rect = element.getBoundingClientRect();
       if (rect.top < bounds.top+6) region.scrollTop -= bounds.top+6-rect.top;
       else if (rect.bottom > bounds.bottom-6) region.scrollTop += rect.bottom-bounds.bottom+6;
+      if (rect.left < bounds.left+6) region.scrollLeft -= bounds.left+6-rect.left;
+      else if (rect.right > bounds.right-6) region.scrollLeft += rect.right-bounds.right+6;
     }
   }
   function renderGrid() {
@@ -488,11 +506,15 @@
     const category=target.closest('[data-category-link]');
     if(category) {track('category_nav',{category:category.dataset.categoryLink});if(['review','disabled'].includes(category.dataset.categoryLink)&&!state.archives.has(category.dataset.categoryLink)) {state.archives.add(category.dataset.categoryLink);renderGrid();}return;}
     const step=target.closest('[data-arrival-step]');
-    if(step){selectArrival(arrivalModel().entries.findIndex(p=>p.id===state.arrival.selectedId)+Number(step.dataset.arrivalStep));return;}
+    if(step){selectArrival(arrivalModel().entries.findIndex(p=>p.id===state.arrival.selectedId)+Number(step.dataset.arrivalStep),true,event.detail!==0);return;}
     const choice=target.closest('[data-arrival]');
     if(choice){
-      selectArrival(arrivalModel().entries.findIndex(p=>p.id===choice.dataset.arrival),false);
+      selectArrival(arrivalModel().entries.findIndex(p=>p.id===choice.dataset.arrival),true,event.detail!==0);
       choice.focus({preventScroll:true});
+      if (window.innerWidth<=730) {
+        const preview=$('#arrival-preview'),bounds=preview.getBoundingClientRect();
+        if (bounds.bottom<0 || bounds.top>window.innerHeight) preview.scrollIntoView({block:'nearest',behavior:reduceMotion()?'instant':'smooth'});
+      }
       return;
     }
     const opener = target.closest('[data-prov-open]');

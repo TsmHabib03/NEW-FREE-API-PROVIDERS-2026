@@ -70,6 +70,10 @@ Provider cards have one **Get Started** action, using the provider's exact url f
 
 The recent browser keeps **This week** and **Earlier** beside a selected provider preview. Each provider has a compact rectangular tile with a logo, name, date and visible border at rest. Hover changes its background and border; selection adds a checkmark and accent outline. Arrow keys, Home and End move the selection and reveal it within the list. Selection updates the featured card on every screen size. Provider cards use 12px corners, while tiles, logos and ordinary actions use 8px corners. Narrow screens stack the preview and groups.
 
+On phones up to 730px, each date group becomes an independent horizontal swipe row with scroll snapping and a partial next tile indicating more picks. The featured card uses compact spacing and a 48px Get Started action. Selecting a tile reveals it within its row and brings an offscreen preview back into view. Vertical page scrolling remains available, and horizontal positions survive rerenders.
+
+Pointer/touch provider selection uses an interruptible 220ms directional card transition; keyboard selection stays immediate. Buttons have short press feedback, and desktop actions have subtle hover movement. Reduced motion removes spatial transitions and preserves color/selection feedback. No new autoplay loop, animation library or provider data was added.
+
 Bookmarks and the Saved view have been removed. The directory does not read or write the retired bookmark preference. Theme and community-notice preferences retain their behavior.
 
 The directory uses ordered static scripts rather than framework hydration or remote provider fetching. A loading status appears before initialization. Missing data or a failed critical script exposes **Reload directory** instead of an incorrect empty-search message. Empty results appear only after a successful render with no matching providers. Optional icon failure cannot block cards. Browser-restored search text is synchronized on initialization and `pageshow`.

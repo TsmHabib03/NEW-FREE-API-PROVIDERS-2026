@@ -1,5 +1,13 @@
 # Recently Added audit and refinement
 
+## Mobile layout and motion refinement
+
+The latest request addresses the long stacked phone layout. Keep the original ten picks, two date groups, one Get Started action and 12px/8px card geometry. At phone widths, use independent horizontal native swipe rows below a compact featured card. Show part of the next tile to expose scrollability, keep date/name content readable, retain vertical page scrolling and preserve horizontal positions during rerenders. Desktop keeps the existing side-by-side composition.
+
+Motion thesis: provider navigation has a directional 220ms transition connecting the selected tile to its preview, with cancellation on rapid navigation. Keyboard movement is immediate. Direct buttons have 160ms press feedback and action arrows have subtle hover movement. Reduced-motion users receive instant provider changes and color feedback. No autoplay or additional dependency. An offscreen preview returns into view on phone selection; a visible preview stays in place.
+
+Verification: Chromium touch emulation at 320x740, 390x844, 430x932 and 844x390 passed native swipe, canceled-touch recovery, tile taps, independent group scrolling, rerendered scroll/focus preservation, keyboard movement, rapid transition cancellation and reduced motion. The original ten-pick/5+5 grouping, one Get Started action, 81 populated directory records and 12px/8px radii remain covered. Physical-device testing remains unperformed.
+
 ## Current approved refinement — December 15
 
 This revision supersedes the expanded archive and bookmark implementation described below. Restore the original ten curated picks, keeping five current-week and five earlier picks at the release date. Other directory records remain accessible through categories/search. Preserve the Recently Added heading, featured preview, keyboard navigation, date grouping and directory loading recovery.

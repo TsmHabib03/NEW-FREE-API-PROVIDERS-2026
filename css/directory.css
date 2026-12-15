@@ -330,6 +330,7 @@ h1,h2,h3,p{margin:0} h1{font-size:34px;font-weight:600;letter-spacing:-.035em;li
 .arrival-heading{justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px 24px}
 .arrival-heading h2{font-size:23px;line-height:1.3;letter-spacing:-.025em}
 .arrival-controls{gap:6px;flex-wrap:wrap}
+.arrival-controls .icon-button{border-radius:8px}
 .arrival-controls span{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
 .arrival-controls button{border:1px solid var(--control-border);color:var(--ink)}
 .arrival-controls button:hover{border-color:var(--accent);color:var(--accent)}
@@ -383,6 +384,49 @@ h1,h2,h3,p{margin:0} h1{font-size:34px;font-weight:600;letter-spacing:-.035em;li
   .arrival-group time{grid-column:2}
 }
 @media(prefers-reduced-motion:reduce){.arrival-group [data-arrival]{transition:none}}
+/* On phones, native swipe strips keep both groups within easy reach. */
+@media(max-width:730px){
+  .arrival-heading{align-items:center;flex-wrap:nowrap;gap:8px;margin-bottom:16px}
+  .arrival-heading h2{font-size:20px;line-height:1.35}
+  .arrival-controls{flex-wrap:nowrap;gap:4px}
+  .arrival-controls [data-arrival-count]{font-size:12px;white-space:nowrap;margin-right:4px}
+  .arrival-controls .icon-button{width:44px;height:44px}
+  .arrival-layout{grid-template-columns:minmax(0,1fr);gap:20px}
+  #arrival-preview{scroll-margin-block:16px}
+  #arrival-preview .api-card{padding:18px}
+  #arrival-preview .api-card-top{align-items:center;margin-bottom:0}
+  #arrival-preview .api-logo{width:40px;height:40px;padding:5px}
+  #arrival-preview .api-title{font-size:21px;margin:2px 0 6px}
+  #arrival-preview .api-desc{font-size:14px;line-height:1.6;margin-bottom:12px}
+  #arrival-preview .api-tags{margin-bottom:10px;gap:5px}
+  #arrival-preview .check-label{margin-bottom:8px}
+  #arrival-preview .api-card-meta{padding-bottom:10px}
+  #arrival-preview .api-actions{padding-top:10px}
+  #arrival-preview .button-primary{min-height:48px;font-size:14px}
+  .arrival-index{grid-template-columns:minmax(0,1fr);gap:20px}
+  .arrival-group h3{padding:0 0 9px;font-size:15px}
+  .arrival-scroll{max-height:none;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;overscroll-behavior-y:auto;scrollbar-gutter:auto;scroll-snap-type:x proximity;scroll-padding-inline:6px;padding:8px 4px 10px}
+  .arrival-group ul{display:flex;gap:8px;width:max-content;min-width:100%}
+  .arrival-group li{flex:0 0 clamp(170px,62vw,230px);scroll-snap-align:start}
+  .arrival-group [data-arrival]{grid-template-columns:32px minmax(0,1fr);gap:0 10px;min-height:76px;padding:10px 12px}
+  .arrival-logo{grid-row:1/3;width:32px;height:32px}
+  .arrival-logo img{width:32px;height:32px}
+  .arrival-group time{grid-column:2}
+  .arrival-name{font-size:14px}
+}
+@media(max-width:360px){.arrival-heading{flex-wrap:wrap}.arrival-heading h2{font-size:19px}.arrival-controls{margin-left:auto}}
+/* Motion follows provider navigation and direct interaction, never autoplay. */
+.api-card{transition:border-color .18s ease,background-color .18s ease}
+.button-primary,.button-secondary,.icon-button,.quick-filters button{transition:background-color .16s ease,border-color .16s ease,color .16s ease,transform .16s cubic-bezier(.16,1,.3,1)}
+.button-primary:active,.button-secondary:active,.icon-button:active,.quick-filters button:active{transform:scale(.97)}
+.button-primary:focus-visible:active,.button-secondary:focus-visible:active,.icon-button:focus-visible:active,.quick-filters button:focus-visible:active{transform:none}
+.button-primary svg{transition:transform .18s cubic-bezier(.16,1,.3,1)}
+@media(hover:hover) and (pointer:fine){.button-primary:hover svg{transform:translate(2px,-2px)}.api-card:hover{background-color:var(--surface-hover)}}
+@media(prefers-reduced-motion:reduce){
+  .button-primary,.button-secondary,.icon-button,.quick-filters button,.api-card{transition:background-color .1s ease,border-color .1s ease,color .1s ease}
+  .button-primary:active,.button-secondary:active,.icon-button:active,.quick-filters button:active,.button-primary:hover svg{transform:none}
+  .button-primary svg{transition:none}
+}
 @media(forced-colors:active){.arrival-group [data-arrival]{border-color:CanvasText}.arrival-group [data-arrival][aria-pressed=true]{outline:2px solid Highlight}.arrival-logo svg{background:Highlight;color:HighlightText}}
 [data-directory-loading],[data-directory-error]{padding:24px 0;font-size:14px;line-height:1.6;color:var(--muted)}[data-directory-error] button{margin-top:12px}
 @media(max-width:420px){.intro-links{gap:0 12px}.new-jump{padding:6px 8px;font-size:12px}}
