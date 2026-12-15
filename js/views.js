@@ -1,16 +1,20 @@
 /* Provider discovery state and shared modal. Provider records remain the source of truth. */
 (() => {
   const A = window.Adapters;
+  if (!A || !Array.isArray(window.PROVIDERS) || !A.providers.length) {
+    window.directoryLoadFailed?.();
+    return;
+  }
   const esc = A.esc;
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
-  const refreshIcons = () => window.lucide?.createIcons();
+  const refreshIcons = () => { try { window.lucide?.createIcons(); } catch { /* Icons cannot block discovery. */ } };
   const protoLabel = key => key === 'anthropic' ? 'Anthropic' : key === 'openai' ? 'OpenAI' : key;
   const FREE_SHAPE = { 'signup-credit': 'Free credit', 'invite-bonus': 'Invite bonus', 'free-tier': 'Free tier' };
   const shell = $('[data-directory-shell]');
   const sidebar = $('.filter-sidebar');
   const searchInput = $('[data-search-input]');
-  const state = { query: '', quick: new Set(), expanded: new Set(), archives: new Set(), sort: 'curated', filters: Object.fromEntries(A.filters.map(g => [g.key, new Set()])) };
+  const state = { query: searchInput.value.trim(), quick: new Set(), expanded: new Set(), archives: new Set(), sort: 'curated', filters: Object.fromEntries(A.filters.map(g => [g.key, new Set()])) };
   const modal = {
     veil: $('[data-prov-modal]'), card: $('[data-prov-card]'), logo: $('[data-prov-modal-logo]'),
     name: $('[data-prov-modal-name]'), kind: $('[data-prov-modal-kind]'), blurb: $('[data-prov-modal-blurb]'),
@@ -326,88 +330,125 @@
   function sorted(items) {
     return state.sort==='name'?[...items].sort((a,b)=>a.name.localeCompare(b.name)):state.sort==='newest'?[...items].sort((a,b)=>A.addedTime(b)-A.addedTime(a)||a.name.localeCompare(b.name)):items;
   }
-  let arrivals = [];
   const thisWeek = p => A.addedTime(p) >= A.weekStart(Date.now());
   const SAVED_KEY = 'aip2026.saved-arrivals';
   function readSaved() {
     try {
       const ids = JSON.parse(window.localStorage.getItem(SAVED_KEY));
-      if (Array.isArray(ids)) return new Set(ids.filter(id=>typeof id==='string'));
+      if (Array.isArray(ids)) return new Set(ids.filter(id=>typeof id==='string' && A.providers.some(p=>p.id===id)));
     } catch { /* Bookmarks still work in memory. */ }
     return new Set();
   }
-  const saved = readSaved();
-  let savedOnly = false;
-  const isSaved = p => saved.has(p.id);
-  function arrivalIndex(label, items, selected) {
-    if (!items.length) return '';
-    return '<div class="arrival-group"><h3>'+label+' <span>'+items.length+'</span></h3><ul>'+items.map(p =>
+  state.arrival = { selectedId: null, saved: readSaved(), savedOnly: false, message: '' };
+  const isSaved = p => state.arrival.saved.has(p.id);
+  function arrivalModel(items = A.newItems().filter(matches)) {
+    const savedItems = items.filter(isSaved);
+    if (state.arrival.savedOnly && !savedItems.length) {
+      state.arrival.savedOnly = false;
+      state.arrival.message = 'No saved providers match. Showing all matching additions.';
+    }
+    const visible = state.arrival.savedOnly ? savedItems : items;
+    const recent = visible.filter(thisWeek), earlier = visible.filter(p=>!thisWeek(p));
+    const entries = [...recent, ...earlier];
+    const selected = entries.find(p=>p.id===state.arrival.selectedId) || entries[0];
+    state.arrival.selectedId = selected?.id || null;
+    return { items, savedItems, recent, earlier, entries, selected };
+  }
+  function arrivalIndex(key, label, items, selected) {
+    return '<div class="arrival-group" data-arrival-group="'+key+'"><h3 id="arrival-'+key+'-title">'+label+' <span>'+items.length+'</span></h3><div class="arrival-scroll" data-arrival-scroll="'+key+'" role="region" aria-labelledby="arrival-'+key+'-title" tabindex="0">'+
+      (items.length ? '<ul>'+items.map(p =>
       '<li><button type="button" data-arrival="'+esc(p.id)+'" aria-controls="arrival-preview" aria-pressed="'+(p===selected)+'">'+
       '<span class="arrival-logo"><img src="'+esc(A.logo(p))+'" alt="" width="36" height="36" loading="lazy"><i data-lucide="check"></i></span>'+
-      '<span class="arrival-name">'+esc(p.name)+'</span><time datetime="'+esc(p.addedAt)+'">'+esc(dateLabel({addedAt:p.addedAt}))+'</time></button>'+
+      '<span class="arrival-name">'+esc(p.name)+'</span><time datetime="'+esc(p.addedAt)+'" title="'+esc(p.addedAt)+'" aria-label="Added '+esc(p.addedAt)+'">'+esc(dateLabel({addedAt:p.addedAt}))+'</time></button>'+
       '<button type="button" class="icon-button" data-bookmark="'+esc(p.id)+'" aria-label="Save '+esc(p.name)+' on this device" aria-pressed="'+isSaved(p)+'" title="'+(isSaved(p)?'Remove from saved':'Save on this device')+'"><i data-lucide="bookmark"></i></button></li>'
-    ).join('')+'</ul></div>';
+    ).join('')+'</ul>' : '<p class="arrival-empty">'+(key==='week'?'No matching additions this week.':'No earlier additions match.')+'</p>')+'</div></div>';
   }
   function arrivalSection(items) {
-    const weeklyCount = items.filter(thisWeek).length;
-    const savedItems = items.filter(isSaved);
-    if (!savedItems.length) savedOnly = false;
-    const visible = savedOnly ? savedItems : items;
-    const recent = visible.filter(thisWeek), earlier = visible.filter(p=>!thisWeek(p));
-    arrivals = [...recent, ...earlier];
-    const title = weeklyCount ? 'New this week' : 'Recent additions';
+    const { savedItems, recent, earlier, entries, selected } = arrivalModel(items);
     $('[data-new-jump]').hidden = !items.length;
-    $('[data-new-label]').textContent = title+' ('+(weeklyCount || items.length)+')';
+    $('[data-new-label]').textContent = 'Recently Added ('+items.length+')';
     if (!items.length) return '';
-    const selected = arrivals.find(p=>p.id===state.arrival) || arrivals[0];
-    state.arrival = selected.id;
-    const controls = '<button type="button" class="button-secondary" data-saved-only aria-pressed="'+savedOnly+'" title="Show saved providers on this device"><i data-lucide="bookmark"></i>Saved <span data-saved-count>'+savedItems.length+'</span></button>';
+    const controls = '<button type="button" class="button-secondary" data-saved-only aria-controls="arrival-preview arrival-lists" aria-pressed="'+state.arrival.savedOnly+'" title="Show saved providers on this device"><i data-lucide="bookmark"></i>Saved <span data-saved-count>'+savedItems.length+'</span></button>';
     return '<section class="directory-section new-section" id="new-providers" aria-labelledby="new-title" tabindex="-1">'+
-      '<div class="arrival-heading"><h2 id="new-title"><i data-lucide="sparkles"></i>'+title+'</h2>'+
+      '<div class="arrival-heading"><h2 id="new-title">Recently Added</h2>'+
       '<div class="arrival-controls">'+controls+
-      (arrivals.length>1 ? '<span data-arrival-count>'+(arrivals.indexOf(selected)+1)+' / '+arrivals.length+'</span>'+
-        '<button type="button" class="icon-button" data-arrival-step="-1" aria-label="Previous provider"><i data-lucide="arrow-left"></i></button>'+
-        '<button type="button" class="icon-button" data-arrival-step="1" aria-label="Next provider"><i data-lucide="arrow-right"></i></button>' : '')+'</div></div>'+
-      '<p class="arrival-message" role="status" data-arrival-message></p>'+
+      '<span data-arrival-count aria-label="Selected provider position">'+(entries.indexOf(selected)+1)+' / '+entries.length+'</span>'+
+      (entries.length>1 ? '<button type="button" class="icon-button" data-arrival-step="-1" aria-controls="arrival-preview" aria-label="Previous provider"><i data-lucide="arrow-left"></i></button>'+
+        '<button type="button" class="icon-button" data-arrival-step="1" aria-controls="arrival-preview" aria-label="Next provider"><i data-lucide="arrow-right"></i></button>' : '')+'</div></div>'+
+      '<p class="arrival-message" role="status" data-arrival-message>'+esc(state.arrival.message)+'</p>'+
       '<div class="arrival-layout"><ol id="arrival-preview" aria-live="polite" aria-atomic="true">'+cardMarkup(selected,'new')+'</ol>'+
-      '<div class="arrival-index">'+arrivalIndex('This week',recent,selected)+arrivalIndex('Earlier',earlier,selected)+'</div></div></section>';
+      '<div class="arrival-index" id="arrival-lists">'+arrivalIndex('week','This week',recent,selected)+arrivalIndex('earlier','Earlier',earlier,selected)+'</div></div></section>';
   }
-  function refreshArrivals() {
+  function arrivalScrollPositions() {
+    return new Map($$('[data-arrival-scroll]').map(el=>[el.dataset.arrivalScroll,el.scrollTop]));
+  }
+  function restoreArrivalScroll(positions) {
+    $$('[data-arrival-scroll]').forEach(el=>{el.scrollTop=positions.get(el.dataset.arrivalScroll)||0;});
+  }
+  function arrivalMessage(message) {
+    state.arrival.message = message;
+    const status = $('[data-arrival-message]');
+    if (status) status.textContent = message;
+  }
+  function refreshArrivals(focusSelector = '[data-saved-only]') {
     const section = $('#new-providers');
     if (!section) return;
+    const positions = arrivalScrollPositions();
     section.outerHTML = arrivalSection(A.newItems().filter(matches));
     refreshIcons();
-    $('[data-saved-only]')?.focus({preventScroll:true});
+    restoreArrivalScroll(positions);
+    const focus = $(focusSelector);
+    focus?.focus({preventScroll:true});
+    revealArrival(focus);
   }
   function toggleBookmark(button) {
     const id = button.dataset.bookmark;
+    const { saved } = state.arrival;
+    const { entries } = arrivalModel();
+    const previousIndex = entries.findIndex(p=>p.id===id);
     if (saved.has(id)) saved.delete(id); else saved.add(id);
     const provider = A.providers.find(p=>p.id===id);
     let message = (provider?.name || 'Provider')+(saved.has(id)?' saved on this device.':' removed from saved.');
     try { window.localStorage.setItem(SAVED_KEY, JSON.stringify([...saved])); }
     catch { message = (provider?.name || 'Provider')+(saved.has(id)?' saved.':' removed from saved.')+' Browser storage is unavailable. Changes last until you reload.'; }
-    if (savedOnly) {
-      refreshArrivals();
-      if (!savedOnly) message += ' No saved providers left in this list. Showing all matches.';
+    if (state.arrival.savedOnly) {
+      const model = arrivalModel();
+      if (!state.arrival.savedOnly) message += ' No saved providers left in this list. Showing all matches.';
+      const next = model.entries[Math.min(previousIndex,model.entries.length-1)];
+      arrivalMessage(message);
+      refreshArrivals(next && state.arrival.savedOnly ? '[data-bookmark="'+next.id+'"]' : '[data-saved-only]');
     } else {
       button.setAttribute('aria-pressed', String(saved.has(id)));
       button.title = saved.has(id) ? 'Remove from saved' : 'Save on this device';
-      $('[data-saved-count]').textContent = arrivals.filter(isSaved).length;
+      $('[data-saved-count]').textContent = arrivalModel().savedItems.length;
     }
-    const status = $('[data-arrival-message]');
-    if (status) status.textContent = message;
+    arrivalMessage(message);
   }
-  function selectArrival(index) {
-    if (!arrivals.length) return;
-    const pos = (index + arrivals.length) % arrivals.length;
-    const selected = arrivals[pos];
-    state.arrival = selected.id;
+  function selectArrival(index, reveal = true) {
+    const { entries } = arrivalModel();
+    if (!entries.length) return;
+    const pos = ((index % entries.length) + entries.length) % entries.length;
+    const selected = entries[pos];
+    state.arrival.selectedId = selected.id;
     $('#arrival-preview').innerHTML = cardMarkup(selected,'new');
-    if (arrivals.length > 1) $('[data-arrival-count]').textContent = (pos+1)+' / '+arrivals.length;
+    $('[data-arrival-count]').textContent = (pos+1)+' / '+entries.length;
     $$('[data-arrival]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.arrival===selected.id)));
     refreshIcons();
+    if (reveal) revealArrival($('[data-arrival][aria-pressed="true"]'));
+  }
+  function revealArrival(element) {
+    const region = element?.closest('[data-arrival-scroll]');
+    if (region) {
+      const bounds = region.getBoundingClientRect(), rect = element.getBoundingClientRect();
+      if (rect.top < bounds.top+6) region.scrollTop -= bounds.top+6-rect.top;
+      else if (rect.bottom > bounds.bottom-6) region.scrollTop += rect.bottom-bounds.bottom+6;
+    }
   }
   function renderGrid() {
+    const positions = arrivalScrollPositions();
+    const focused = document.activeElement?.closest('#new-providers') ? document.activeElement : null;
+    const focusKey = focused && ['arrival','bookmark','savedOnly','arrivalStep','provOpen'].find(key=>key in focused.dataset);
+    const focusValue = focusKey && focused.dataset[focusKey];
     const force=filtering(), now=Date.now(), fresh=A.newItems(now).filter(matches), spot=A.spotlight(now);
     const pins=A.pins.filter(matches), total=A.providers.filter(matches).length;
     let html=pins.length?'<section class="directory-section pinned-section" aria-labelledby="pinned-title"><div class="section-heading"><div><h2 id="pinned-title">Pinned <span class="section-count">'+pins.length+'</span></h2><p>Selected by the directory owner.</p></div><i data-lucide="pin"></i></div><ol class="api-grid pinned-grid">'+pins.map(p=>cardMarkup(p,'pinned')).join('')+'</ol></section>':'';
@@ -427,7 +468,11 @@
       if(section.key==='recurring' && spot && matches(spot)) html+='<section class="directory-section spotlight-section" aria-label="Weekly spotlight"><div class="section-heading"><div><h2>Spotlight this week</h2><p>Successful usage verified · rotates Mondays, Manila time</p></div></div><ol class="api-grid">'+cardMarkup(spot,'spotlight')+'</ol></section>';
     }
     $('[data-provider-grid]').innerHTML=html;
+    restoreArrivalScroll(positions);
     $('[data-search-empty]').hidden=!!total;
+    $('[data-directory-loading]').hidden=true;
+    $('[data-directory-error]').hidden=true;
+    $('[data-provider-grid]').setAttribute('aria-busy','false');
     $('[data-results-heading]').textContent=force?'Matching providers':'Explore providers';
     $('[data-results-count]').textContent=total;
     $('[data-search-meta]').textContent=total+' providers'+(force?' matching your search and filters; all matching sections expanded':' in the directory, including collapsed sections');
@@ -440,6 +485,11 @@
     $('[data-filter-count]').hidden=!n; $('[data-filter-count]').textContent=n;
     $('[data-live-count]').textContent=A.stats.live;
     refreshIcons(); measureSticky();
+    if (focusKey) {
+      const attribute = 'data-'+focusKey.replace(/[A-Z]/g,char=>'-'+char.toLowerCase());
+      const control = $$('['+attribute+']').find(el=>el.dataset[focusKey]===focusValue);
+      (control || $('[data-saved-only]') || $('#main-content'))?.focus({preventScroll:true});
+    }
   }
   function measureSticky() {
     const nav=$('[data-category-nav]');
@@ -498,28 +548,21 @@
     const bookmark=target.closest('[data-bookmark]');
     if(bookmark){toggleBookmark(bookmark);return;}
     if(target.closest('[data-saved-only]')){
-      if(!arrivals.some(isSaved)){
-        $('[data-arrival-message]').textContent='Use the bookmark beside a provider to save it on this device.';
+      if(!arrivalModel().savedItems.length){
+        arrivalMessage('Use the bookmark beside a provider to save it on this device.');
         return;
       }
-      savedOnly=!savedOnly;
+      state.arrival.savedOnly=!state.arrival.savedOnly;
+      arrivalMessage('');
       refreshArrivals();
       return;
     }
     const step=target.closest('[data-arrival-step]');
-    if(step){selectArrival(arrivals.findIndex(p=>p.id===state.arrival)+Number(step.dataset.arrivalStep));return;}
+    if(step){selectArrival(arrivalModel().entries.findIndex(p=>p.id===state.arrival.selectedId)+Number(step.dataset.arrivalStep));return;}
     const choice=target.closest('[data-arrival]');
     if(choice){
-      const index = $('.arrival-index'), preview = $('#arrival-preview');
-      const stacked = index.getBoundingClientRect().top >= preview.getBoundingClientRect().bottom;
-      const top = choice.getBoundingClientRect().top;
-      selectArrival(arrivals.findIndex(p=>p.id===choice.dataset.arrival));
-      if (stacked) {
-        window.scrollBy({top:choice.getBoundingClientRect().top-top,behavior:'instant'});
-        choice.focus({preventScroll:true});
-        track('provider_click',{providerId:state.arrival,action:'details',placement:'new'});
-        openProvider(state.arrival);
-      }
+      selectArrival(arrivalModel().entries.findIndex(p=>p.id===choice.dataset.arrival),false);
+      choice.focus({preventScroll:true});
       return;
     }
     const opener = target.closest('[data-prov-open]');
@@ -542,9 +585,10 @@
     if(event.target.matches('[data-category-link]') && ['ArrowLeft','ArrowRight','Home','End'].includes(event.key)) {const links=$$('[data-category-link]'),i=links.indexOf(event.target),n=event.key==='Home'?0:event.key==='End'?links.length-1:(i+(event.key==='ArrowRight'?1:-1)+links.length)%links.length;event.preventDefault();links[n].focus();return;}
     if((event.target.matches('[data-arrival]') || event.target.matches('[data-arrival-step]')) && ['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(event.key)) {
       event.preventDefault();
-      const current=arrivals.findIndex(p=>p.id===(event.target.dataset.arrival||state.arrival));
-      selectArrival(event.key==='Home'?0:event.key==='End'?arrivals.length-1:current+(['ArrowRight','ArrowDown'].includes(event.key)?1:-1));
-      if(event.target.dataset.arrival) $('[data-arrival][aria-pressed="true"]').focus();
+      const { entries } = arrivalModel();
+      const current=entries.findIndex(p=>p.id===(event.target.dataset.arrival||state.arrival.selectedId));
+      selectArrival(event.key==='Home'?0:event.key==='End'?entries.length-1:current+(['ArrowRight','ArrowDown'].includes(event.key)?1:-1));
+      if(event.target.dataset.arrival) $('[data-arrival][aria-pressed="true"]')?.focus({preventScroll:true});
       return;
     }
     if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
@@ -585,8 +629,13 @@
   }
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){renderGrid();scheduleRefresh();}});
   scheduleRefresh();
-  window.Views={openProvider,closeModal,openNotice,state,renderGrid,cardMarkup};
+  window.addEventListener('pageshow',()=>{
+    const query=searchInput.value.trim();
+    if (state.query!==query) {state.query=query;renderGrid();}
+  });
+  window.Views={openProvider,closeModal,openNotice,state,renderGrid,cardMarkup,ready:false};
   renderFilters();renderGrid();refreshIcons();
+  window.Views.ready=true;
   // Keep the hidden markup fail-open: a notice error cannot lock the directory.
   try {
     $$('[data-community-open]').forEach(opener => { opener.hidden = false; });

@@ -54,9 +54,11 @@
         </div>
         <div class="results-toolbar"><div class="results-title"><h2 data-results-heading>All providers</h2><span class="result-count" data-results-count></span></div><p data-search-meta role="status" aria-live="polite"></p><button class="mobile-filter-toggle button-secondary" type="button" data-filters-toggle aria-expanded="false"><i data-lucide="sliders-horizontal"></i>Filters<span data-filter-count hidden></span></button></div>
         <div class="active-filters" data-active-filters hidden></div>
-        <div data-provider-grid></div>
+        <div data-directory-loading role="status"><p>Loading providers…</p></div>
+        <div data-directory-error role="status" hidden><p>Provider data could not load. Reload to try again.</p><button type="button" class="button-secondary" data-directory-retry>Reload directory</button></div>
+        <div data-provider-grid aria-busy="true"></div>
         <div class="prov-empty" data-search-empty hidden><span class="empty-icon"><i data-lucide="search"></i></span><h3>No APIs found this time.</h3><p>Try another provider or model, or clear a filter to explore more.</p><button type="button" class="button-primary" data-reset-all>Clear search &amp; filters</button></div>
-        <noscript><p>Enable JavaScript to browse the provider directory.</p></noscript>
+        <noscript><style>[data-directory-loading]{display:none}</style><p>Enable JavaScript to browse the provider directory.</p></noscript>
         <p class="list-note">Offers and availability can change. Check the provider’s dashboard for current terms. “Not documented” means the provider hasn’t published that detail.</p>
       </main>
     </div>
@@ -295,6 +297,17 @@ resp = client.chat.completions.create(
     </section>
   </div>
 
-  <script src="js/icons.js"></script><script src="js/providers.js"></script><script src="js/adapters.js"></script><script src="js/analytics.js"></script><script src="js/views.js"></script><script src="js/theme.js"></script>
+  <script>
+    // A failed script must not be presented as a successful empty search.
+    function directoryLoadFailed() {
+      document.querySelector('[data-directory-loading]').hidden = true;
+      document.querySelector('[data-directory-error]').hidden = false;
+      document.querySelector('[data-search-empty]').hidden = true;
+      document.querySelector('[data-provider-grid]').setAttribute('aria-busy', 'false');
+    }
+    document.querySelector('[data-directory-retry]').addEventListener('click', function () { location.reload(); });
+  </script>
+  <script src="js/icons.js"></script><script src="js/providers.js" onerror="directoryLoadFailed()"></script><script src="js/adapters.js" onerror="directoryLoadFailed()"></script><script src="js/analytics.js"></script><script src="js/views.js" onerror="directoryLoadFailed()"></script><script src="js/theme.js"></script>
+  <script>if (!window.Views?.ready) directoryLoadFailed();</script>
 </body>
 </html>
