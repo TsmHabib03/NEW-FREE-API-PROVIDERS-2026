@@ -23,8 +23,7 @@
     'list-checks': '<path d="m3 6 2 2 3-3m-5 9 2 2 3-3M12 7h9m-9 8h9M12 21h9"/>',
     'rotate-ccw': '<path d="M3 10a9 9 0 1 1 2.5 8M3 4v6h6"/>',
     code: '<path d="m8 6-6 6 6 6m8-12 6 6-6 6m-3-15-2 18"/>',
-    check: '<path d="m5 12 4 4L19 6"/>',
-    bookmark: '<path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4.5L5 21V4a1 1 0 0 1 1-1Z"/>'
+    check: '<path d="m5 12 4 4L19 6"/>'
   };
   window.lucide = { createIcons() {
     document.querySelectorAll('i[data-lucide]').forEach(icon => {

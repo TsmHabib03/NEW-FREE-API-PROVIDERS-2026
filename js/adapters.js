@@ -38,7 +38,9 @@
     const eligible = providers.filter(p => isNew(p, now)).sort((a, b) =>
       newRank(a) - newRank(b) || addedTime(b) - addedTime(a) || a.name.localeCompare(b.name) || a.id.localeCompare(b.id)
     );
-    return [...new Map(eligible.map(p => [p.id, p])).values()];
+    const items = [...new Map(eligible.map(p => [p.id, p])).values()];
+    const priorityCount = items.filter(p => NEW_PRIORITY.includes(p.id)).length;
+    return items.slice(0, Math.max(5, priorityCount));
   }
   const verified = (p, now=Date.now()) => isLive(p) && p.verification?.accountAccess === true && p.verification?.inferenceSuccess === true && !!p.verification?.source && now-Date.parse(p.verification.verifiedAt) >= 0 && now-Date.parse(p.verification.verifiedAt) < 30*864e5;
   const weekStart = now => { const local=new Date(now+8*36e5); local.setUTCHours(0,0,0,0); local.setUTCDate(local.getUTCDate()-((local.getUTCDay()+6)%7)); return local.getTime()-8*36e5; };

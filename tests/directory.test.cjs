@@ -192,7 +192,7 @@ test('ordinary New entries require dated Checked evidence and have no automatic 
   assert.equal(A.isNew({...fixture,check:{...fixture.check,checkedAt:'invalid'}},now),false);
   assert.equal(A.isNew({...fixture,check:{...fixture.check,checkedAt:'2026-11-17T00:00:00Z'}},now),false);
   assert.equal(A.isNew({...fixture,status:'review'},now),false);
-  assert.equal(A.newItems(now).length,A.providers.filter(p=>A.isNew(p,now)).length);
+  assert.ok(A.newItems(now).length<=5);
   assert.deepEqual(Array.from(A.newItems(now).slice(0,5),p=>p.id),['byesu','tokeness','truesota','qoder','zurelay']);
   const older={...fixture,id:'older',addedAt:'2020-01-01'};
   const records=harness([older,fixture]).context.window.Adapters;
@@ -204,7 +204,7 @@ test('New keeps the approved order past day 15 and identifies research listings'
   assert.deepEqual(Array.from(A.newItems(RELEASE_TIME).slice(0,5),p=>p.id),[...PREVIOUS_NEW_PROVIDERS,'byesu']);
   for (const days of [0, 15, 60]) {
     assert.deepEqual(Array.from(A.newItems(now+days*864e5).slice(0,10),p=>p.id),NEW_PROVIDERS);
-    assert.equal(A.newItems(now+days*864e5).length,A.providers.filter(p=>A.isNew(p,now+days*864e5)).length);
+    assert.equal(A.newItems(now+days*864e5).length,10);
   }
   const beforeTurbo=Date.parse('2026-12-09T07:03:27Z');
   assert.equal(A.newItems(beforeTurbo).some(p=>['turborouter','omniai'].includes(p.id)),false);
@@ -456,58 +456,7 @@ test('Install needed follows New directly', () => {
   assert.ok(markup.startsWith('<nav class="category-nav"'));
 });
 
-test('weekly bookmarks persist and the Saved view recovers when its last provider is removed', () => {
-  const h=harness(null,{now:DEC15_RELEASE_TIME});
-  const bookmark=id=>h.emit('click',h.target('[data-bookmark]',{bookmark:id}));
-  bookmark('venice');bookmark('aetherai');
-  assert.equal(h.get('[data-saved-count]').textContent,2);
-  assert.deepEqual(JSON.parse(h.storage.get('aip2026.saved-arrivals')),['venice','aetherai']);
-  const reload=harness(null,{now:DEC15_RELEASE_TIME,storage:h.storage});
-  assert.match(reload.get('[data-provider-grid]').innerHTML,/data-bookmark="venice"[^>]*aria-pressed="true"/);
-  h.emit('click',h.target('[data-saved-only]'));
-  let markup=h.get('#new-providers').outerHTML;
-  assert.equal((markup.match(/data-arrival="/g)||[]).length,2);
-  assert.match(markup,/data-saved-only[^>]*aria-pressed="true"/);
-  h.emit('click',h.target('[data-arrival-step]',{arrivalStep:'1'}));
-  assert.match(h.get('#arrival-preview').innerHTML,/data-provider-id="aetherai"/);
-  bookmark('aetherai');bookmark('venice');
-  markup=h.get('#new-providers').outerHTML;
-  assert.equal((markup.match(/data-arrival="/g)||[]).length,h.context.window.Adapters.newItems(DEC15_RELEASE_TIME).length);
-  assert.match(markup,/data-saved-only[^>]*aria-pressed="false"/);
-  assert.match(h.get('[data-arrival-message]').textContent,/Showing all matches/);
-  assert.deepEqual(JSON.parse(h.storage.get('aip2026.saved-arrivals')),[]);
-});
-
-test('bookmarks tolerate malformed and blocked storage and explain the empty Saved view', () => {
-  for(const raw of ['invalid','{}','null']) {
-    const h=harness(null,{now:DEC15_RELEASE_TIME,storage:new Map([[NOTICE_KEY,noticeRecord('dismissed')],['aip2026.saved-arrivals',raw]])});
-    assert.match(h.get('[data-provider-grid]').innerHTML,/data-saved-count>0/);
-  }
-  const h=harness(null,{now:DEC15_RELEASE_TIME,localReadFails:true,localWriteFails:true});
-  h.context.window.Views.closeModal();
-  h.emit('click',h.target('[data-community-close]'));
-  h.emit('click',h.target('[data-saved-only]'));
-  assert.match(h.get('[data-arrival-message]').textContent,/Use the bookmark/);
-  h.emit('click',h.target('[data-bookmark]',{bookmark:'venice'}));
-  assert.match(h.get('[data-arrival-message]').textContent,/storage is unavailable/);
-  h.emit('click',h.target('[data-saved-only]'));
-  assert.equal((h.get('#new-providers').outerHTML.match(/data-arrival="/g)||[]).length,1);
-});
-
-test('Saved combines with search and returns to all matches if saved providers do not match', () => {
-  const h=harness(null,{now:DEC15_RELEASE_TIME});
-  h.emit('click',h.target('[data-bookmark]',{bookmark:'venice'}));
-  h.emit('click',h.target('[data-bookmark]',{bookmark:'aetherai'}));
-  h.emit('click',h.target('[data-saved-only]'));
-  h.search('Venice');
-  assert.match(h.get('[data-provider-grid]').innerHTML,/data-saved-count>1/);
-  assert.match(h.get('[data-provider-grid]').innerHTML,/data-saved-only[^>]*aria-pressed="true"/);
-  h.search('Patchbay');
-  assert.match(h.get('[data-provider-grid]').innerHTML,/data-saved-only[^>]*aria-pressed="false"/);
-  assert.match(h.get('[data-provider-grid]').innerHTML,/data-arrival="patchbay"/);
-});
-
-test('recent row selection and keyboard movement keep the featured card; Details restores focus', () => {
+test('recent tile selection and keyboard movement keep the featured card; title restores modal focus', () => {
   const h=harness(null,{now:DEC15_RELEASE_TIME});
   let row=h.get('[data-arrival="venice"]');row.dataset.arrival='venice';row.selector='[data-arrival]';
   h.emit('keydown',row,{key:'ArrowUp'});
@@ -528,23 +477,29 @@ test('recent row selection and keyboard movement keep the featured card; Details
   assert.equal(h.document.activeElement,details);
 });
 
-test('Recently Added covers every eligible record, preserves dated groups and never expires the archive', () => {
+test('Recently Added keeps the approved ten picks, dated groups and no bookmark controls', () => {
   const h=harness(null,{now:DEC15_RELEASE_TIME}),A=h.context.window.Adapters;
   const markup=h.get('[data-provider-grid]').innerHTML;
   const rows=[...markup.matchAll(/data-arrival="([^"]+)"/g)].map(m=>m[1]);
-  assert.equal(rows.length,44);
+  assert.equal(rows.length,10);
   assert.equal(new Set(rows).size,rows.length);
-  assert.deepEqual(new Set(rows),new Set(A.providers.filter(p=>A.isNew(p,DEC15_RELEASE_TIME)).map(p=>p.id)));
-  assert.ok(rows.includes('flushai'));
+  assert.deepEqual(rows,NEW_PROVIDERS);
+  assert.ok(!rows.includes('flushai'));
+  assert.doesNotMatch(markup,/data-bookmark|data-saved-only|data-saved-count/);
+  const featured=h.context.window.Views.cardMarkup(A.providers.find(p=>p.id==='venice'),'new');
+  const actions=featured.match(/<div class="api-actions">([\s\S]*?)<\/div>/)[1];
+  assert.equal((actions.match(/<a /g)||[]).length,1);
+  assert.doesNotMatch(actions,/Details|<button/);
+  assert.match(actions,/>Get Started/);
   assert.match(markup,/Recently Added/);
   assert.doesNotMatch(markup,/New this week|Recent additions/);
-  assert.equal(h.get('[data-new-label]').textContent,'Recently Added (44)');
+  assert.equal(h.get('[data-new-label]').textContent,'Recently Added (10)');
   assert.match(markup,/data-arrival-scroll="week" role="region" aria-labelledby="arrival-week-title" tabindex="0"/);
   assert.match(markup,/data-arrival-scroll="earlier" role="region" aria-labelledby="arrival-earlier-title" tabindex="0"/);
   const weekLater=harness(null,{now:DEC15_RELEASE_TIME+7*864e5});
   assert.match(weekLater.get('[data-provider-grid]').innerHTML,/This week <span>0/);
   assert.match(weekLater.get('[data-provider-grid]').innerHTML,/No matching additions this week/);
-  assert.match(weekLater.get('[data-provider-grid]').innerHTML,/Earlier <span>44/);
+  assert.match(weekLater.get('[data-provider-grid]').innerHTML,/Earlier <span>10/);
 });
 
 test('initial rendering finishes loading with providers and genuine no-results clears back to populated data', () => {
@@ -578,27 +533,6 @@ test('missing provider data reports a load failure and optional icon failures do
   h.get('[data-search-input]').value='';h.windowEvents.pageshow();
   assert.equal(h.context.window.Views.state.query,'');
   assert.equal(h.get('[data-results-count]').textContent,81);
-});
-
-test('recent bookmark state has one owner and filtered disappearance cannot strand the Saved view', () => {
-  const h=harness(null,{now:DEC15_RELEASE_TIME}),state=h.context.window.Views.state;
-  h.emit('click',h.target('[data-bookmark]',{bookmark:'flushai'}));
-  assert.ok(state.arrival.saved.has('flushai'));
-  h.emit('click',h.target('[data-saved-only]'));
-  assert.equal(state.arrival.savedOnly,true);
-  assert.equal(state.arrival.selectedId,'flushai');
-  h.search('unmatched provider 9348');
-  assert.equal(state.arrival.savedOnly,false);
-  assert.equal(state.arrival.selectedId,null);
-  h.search('');
-  assert.equal(state.arrival.selectedId,'venice');
-  assert.ok(state.arrival.saved.has('flushai'));
-  h.emit('click',h.target('[data-saved-only]'));
-  assert.equal(state.arrival.selectedId,'flushai');
-  h.emit('click',h.target('[data-bookmark]',{bookmark:'flushai'}));
-  assert.equal(state.arrival.savedOnly,false);
-  assert.equal(state.arrival.saved.size,0);
-  assert.equal(state.arrival.selectedId,'flushai');
 });
 
 test('ArtBloom and HCNsec remain searchable only in Disabled with no signup links', () => {

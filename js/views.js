@@ -322,7 +322,6 @@
       (placement==='new'?'<p class="check-label">Not tested for inference</p>':'')+
       '<div class="api-card-meta"><span class="status-dot"></span>'+esc(A.statusLabel(p))+'<span>·</span><span>Research '+esc(p.evidence?.checkedAt?.slice(0,10)||'date unknown')+'</span></div>';
     const actions='<div class="api-actions">'+
-      (placement==='new'?'<button type="button" class="button-secondary" data-prov-open="'+esc(p.id)+'" aria-haspopup="dialog">Details</button>':'')+
       (off||!signup?'<span class="button-secondary is-disabled" aria-disabled="true">Disabled</span>':'<a class="button-primary" data-track-action="'+(p.installNeeded?'install':p.actionLabel==='View resource'?'resource':'signup')+'" href="'+esc(signup)+'" target="_blank" rel="noopener noreferrer" aria-label="Get Started with '+esc(p.name)+'">Get Started<i data-lucide="arrow-up-right"></i></a>')+'</div>';
     const body='<div class="api-card-top">'+logo+kind+'</div>'+title+'<div class="api-tags">'+tags+'</div>'+content+actions;
     return '<li class="api-card'+(off?' is-off':A.isCaveat(p)?' is-flagged':'')+'" data-provider-id="'+esc(p.id)+'" data-placement="'+placement+'">'+body+'</li>';
@@ -331,51 +330,33 @@
     return state.sort==='name'?[...items].sort((a,b)=>a.name.localeCompare(b.name)):state.sort==='newest'?[...items].sort((a,b)=>A.addedTime(b)-A.addedTime(a)||a.name.localeCompare(b.name)):items;
   }
   const thisWeek = p => A.addedTime(p) >= A.weekStart(Date.now());
-  const SAVED_KEY = 'aip2026.saved-arrivals';
-  function readSaved() {
-    try {
-      const ids = JSON.parse(window.localStorage.getItem(SAVED_KEY));
-      if (Array.isArray(ids)) return new Set(ids.filter(id=>typeof id==='string' && A.providers.some(p=>p.id===id)));
-    } catch { /* Bookmarks still work in memory. */ }
-    return new Set();
-  }
-  state.arrival = { selectedId: null, saved: readSaved(), savedOnly: false, message: '' };
-  const isSaved = p => state.arrival.saved.has(p.id);
+  state.arrival = { selectedId: null };
   function arrivalModel(items = A.newItems().filter(matches)) {
-    const savedItems = items.filter(isSaved);
-    if (state.arrival.savedOnly && !savedItems.length) {
-      state.arrival.savedOnly = false;
-      state.arrival.message = 'No saved providers match. Showing all matching additions.';
-    }
-    const visible = state.arrival.savedOnly ? savedItems : items;
-    const recent = visible.filter(thisWeek), earlier = visible.filter(p=>!thisWeek(p));
+    const recent = items.filter(thisWeek), earlier = items.filter(p=>!thisWeek(p));
     const entries = [...recent, ...earlier];
     const selected = entries.find(p=>p.id===state.arrival.selectedId) || entries[0];
     state.arrival.selectedId = selected?.id || null;
-    return { items, savedItems, recent, earlier, entries, selected };
+    return { recent, earlier, entries, selected };
   }
   function arrivalIndex(key, label, items, selected) {
     return '<div class="arrival-group" data-arrival-group="'+key+'"><h3 id="arrival-'+key+'-title">'+label+' <span>'+items.length+'</span></h3><div class="arrival-scroll" data-arrival-scroll="'+key+'" role="region" aria-labelledby="arrival-'+key+'-title" tabindex="0">'+
       (items.length ? '<ul>'+items.map(p =>
       '<li><button type="button" data-arrival="'+esc(p.id)+'" aria-controls="arrival-preview" aria-pressed="'+(p===selected)+'">'+
       '<span class="arrival-logo"><img src="'+esc(A.logo(p))+'" alt="" width="36" height="36" loading="lazy"><i data-lucide="check"></i></span>'+
-      '<span class="arrival-name">'+esc(p.name)+'</span><time datetime="'+esc(p.addedAt)+'" title="'+esc(p.addedAt)+'" aria-label="Added '+esc(p.addedAt)+'">'+esc(dateLabel({addedAt:p.addedAt}))+'</time></button>'+
-      '<button type="button" class="icon-button" data-bookmark="'+esc(p.id)+'" aria-label="Save '+esc(p.name)+' on this device" aria-pressed="'+isSaved(p)+'" title="'+(isSaved(p)?'Remove from saved':'Save on this device')+'"><i data-lucide="bookmark"></i></button></li>'
+      '<span class="arrival-name">'+esc(p.name)+'</span><time datetime="'+esc(p.addedAt)+'" title="'+esc(p.addedAt)+'" aria-label="Added '+esc(p.addedAt)+'">'+esc(dateLabel({addedAt:p.addedAt}))+'</time></button></li>'
     ).join('')+'</ul>' : '<p class="arrival-empty">'+(key==='week'?'No matching additions this week.':'No earlier additions match.')+'</p>')+'</div></div>';
   }
   function arrivalSection(items) {
-    const { savedItems, recent, earlier, entries, selected } = arrivalModel(items);
+    const { recent, earlier, entries, selected } = arrivalModel(items);
     $('[data-new-jump]').hidden = !items.length;
     $('[data-new-label]').textContent = 'Recently Added ('+items.length+')';
     if (!items.length) return '';
-    const controls = '<button type="button" class="button-secondary" data-saved-only aria-controls="arrival-preview arrival-lists" aria-pressed="'+state.arrival.savedOnly+'" title="Show saved providers on this device"><i data-lucide="bookmark"></i>Saved <span data-saved-count>'+savedItems.length+'</span></button>';
     return '<section class="directory-section new-section" id="new-providers" aria-labelledby="new-title" tabindex="-1">'+
       '<div class="arrival-heading"><h2 id="new-title">Recently Added</h2>'+
-      '<div class="arrival-controls">'+controls+
+      '<div class="arrival-controls">'+
       '<span data-arrival-count aria-label="Selected provider position">'+(entries.indexOf(selected)+1)+' / '+entries.length+'</span>'+
       (entries.length>1 ? '<button type="button" class="icon-button" data-arrival-step="-1" aria-controls="arrival-preview" aria-label="Previous provider"><i data-lucide="arrow-left"></i></button>'+
         '<button type="button" class="icon-button" data-arrival-step="1" aria-controls="arrival-preview" aria-label="Next provider"><i data-lucide="arrow-right"></i></button>' : '')+'</div></div>'+
-      '<p class="arrival-message" role="status" data-arrival-message>'+esc(state.arrival.message)+'</p>'+
       '<div class="arrival-layout"><ol id="arrival-preview" aria-live="polite" aria-atomic="true">'+cardMarkup(selected,'new')+'</ol>'+
       '<div class="arrival-index" id="arrival-lists">'+arrivalIndex('week','This week',recent,selected)+arrivalIndex('earlier','Earlier',earlier,selected)+'</div></div></section>';
   }
@@ -384,45 +365,6 @@
   }
   function restoreArrivalScroll(positions) {
     $$('[data-arrival-scroll]').forEach(el=>{el.scrollTop=positions.get(el.dataset.arrivalScroll)||0;});
-  }
-  function arrivalMessage(message) {
-    state.arrival.message = message;
-    const status = $('[data-arrival-message]');
-    if (status) status.textContent = message;
-  }
-  function refreshArrivals(focusSelector = '[data-saved-only]') {
-    const section = $('#new-providers');
-    if (!section) return;
-    const positions = arrivalScrollPositions();
-    section.outerHTML = arrivalSection(A.newItems().filter(matches));
-    refreshIcons();
-    restoreArrivalScroll(positions);
-    const focus = $(focusSelector);
-    focus?.focus({preventScroll:true});
-    revealArrival(focus);
-  }
-  function toggleBookmark(button) {
-    const id = button.dataset.bookmark;
-    const { saved } = state.arrival;
-    const { entries } = arrivalModel();
-    const previousIndex = entries.findIndex(p=>p.id===id);
-    if (saved.has(id)) saved.delete(id); else saved.add(id);
-    const provider = A.providers.find(p=>p.id===id);
-    let message = (provider?.name || 'Provider')+(saved.has(id)?' saved on this device.':' removed from saved.');
-    try { window.localStorage.setItem(SAVED_KEY, JSON.stringify([...saved])); }
-    catch { message = (provider?.name || 'Provider')+(saved.has(id)?' saved.':' removed from saved.')+' Browser storage is unavailable. Changes last until you reload.'; }
-    if (state.arrival.savedOnly) {
-      const model = arrivalModel();
-      if (!state.arrival.savedOnly) message += ' No saved providers left in this list. Showing all matches.';
-      const next = model.entries[Math.min(previousIndex,model.entries.length-1)];
-      arrivalMessage(message);
-      refreshArrivals(next && state.arrival.savedOnly ? '[data-bookmark="'+next.id+'"]' : '[data-saved-only]');
-    } else {
-      button.setAttribute('aria-pressed', String(saved.has(id)));
-      button.title = saved.has(id) ? 'Remove from saved' : 'Save on this device';
-      $('[data-saved-count]').textContent = arrivalModel().savedItems.length;
-    }
-    arrivalMessage(message);
   }
   function selectArrival(index, reveal = true) {
     const { entries } = arrivalModel();
@@ -447,7 +389,7 @@
   function renderGrid() {
     const positions = arrivalScrollPositions();
     const focused = document.activeElement?.closest('#new-providers') ? document.activeElement : null;
-    const focusKey = focused && ['arrival','bookmark','savedOnly','arrivalStep','provOpen'].find(key=>key in focused.dataset);
+    const focusKey = focused && ['arrival','arrivalStep','provOpen'].find(key=>key in focused.dataset);
     const focusValue = focusKey && focused.dataset[focusKey];
     const force=filtering(), now=Date.now(), fresh=A.newItems(now).filter(matches), spot=A.spotlight(now);
     const pins=A.pins.filter(matches), total=A.providers.filter(matches).length;
@@ -488,7 +430,7 @@
     if (focusKey) {
       const attribute = 'data-'+focusKey.replace(/[A-Z]/g,char=>'-'+char.toLowerCase());
       const control = $$('['+attribute+']').find(el=>el.dataset[focusKey]===focusValue);
-      (control || $('[data-saved-only]') || $('#main-content'))?.focus({preventScroll:true});
+      (control || $('[data-arrival][aria-pressed="true"]') || $('#main-content'))?.focus({preventScroll:true});
     }
   }
   function measureSticky() {
@@ -545,18 +487,6 @@
     if(disclosure) {if(filtering()) return;const archive=!!disclosure.dataset.archiveToggle,key=disclosure.dataset.archiveToggle||disclosure.dataset.sectionExpand,set=archive?state.archives:state.expanded;set.has(key)?set.delete(key):set.add(key);track('category_expand',{category:key,expanded:set.has(key)});renderGrid();$(archive?'[data-archive-toggle="'+key+'"]':'[data-section-expand="'+key+'"]')?.focus({preventScroll:true});return;}
     const category=target.closest('[data-category-link]');
     if(category) {track('category_nav',{category:category.dataset.categoryLink});if(['review','disabled'].includes(category.dataset.categoryLink)&&!state.archives.has(category.dataset.categoryLink)) {state.archives.add(category.dataset.categoryLink);renderGrid();}return;}
-    const bookmark=target.closest('[data-bookmark]');
-    if(bookmark){toggleBookmark(bookmark);return;}
-    if(target.closest('[data-saved-only]')){
-      if(!arrivalModel().savedItems.length){
-        arrivalMessage('Use the bookmark beside a provider to save it on this device.');
-        return;
-      }
-      state.arrival.savedOnly=!state.arrival.savedOnly;
-      arrivalMessage('');
-      refreshArrivals();
-      return;
-    }
     const step=target.closest('[data-arrival-step]');
     if(step){selectArrival(arrivalModel().entries.findIndex(p=>p.id===state.arrival.selectedId)+Number(step.dataset.arrivalStep));return;}
     const choice=target.closest('[data-arrival]');

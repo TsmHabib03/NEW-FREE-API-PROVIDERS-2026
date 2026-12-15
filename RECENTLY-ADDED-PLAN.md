@@ -1,5 +1,13 @@
 # Recently Added audit and refinement
 
+## Current approved refinement — December 15
+
+This revision supersedes the expanded archive and bookmark implementation described below. Restore the original ten curated picks, keeping five current-week and five earlier picks at the release date. Other directory records remain accessible through categories/search. Preserve the Recently Added heading, featured preview, keyboard navigation, date grouping and directory loading recovery.
+
+Replace the bookmark rows with compact rectangular provider tiles showing logo, name and date. Give every tile a visible resting border, 8px corners and a background/border hover change using the existing palette. Use 12px corners for all provider cards and 8px for their logo containers. Remove bookmarks, Saved state and the retired bookmark icon. The featured card action area contains only Get Started; its existing title/body dialog behavior remains.
+
+All 34 retained directory/analytics tests passed. Chromium checks passed at 320, 390, 768, 1024, 1380 and 1920px in both themes, verifying 10 picks, 5/5 groups, no bookmarks, one exact Get Started link, 12px provider-card and 8px tile radii, visible resting borders, hover feedback, keyboard wraparound, filtering and fresh loading with 81 records. Blocked browser storage also leaves discovery functional. Current screenshots are `.shots/tiles-*.png`; physical-device validation remains unperformed. The review and plan below document the prior iteration, not the current scope.
+
 ## Audited implementation
 
 Fresh live visits at 390px and 1380px populate all 81 directory records without filters or script errors. The directory reads `js/providers.js` synchronously through ordered scripts; it has no framework hydration or remote provider fetch. The first-visit community dialog appears after the cards populate. The false empty state was not reproduced under normal loading.
