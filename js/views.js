@@ -299,8 +299,16 @@
   }
   function cardMarkup(p,placement='category') {
     const off=A.isOff(p), signup=safeUrl(p.url);
-    const badges=[...new Set([...(p.badges||[]),...(placement==='new'?['NEW',...(A.checked(p)?['Checked']:[])]:[]),...(p.installNeeded && !(p.badges||[]).includes('Unverified')?['Install needed']:[])])];
-    const tags=badges.map(b=>'<span class="api-tag essential '+(b==='Back'?'return-label':b==='NEW'?'new':b==='Referral'?'route':'')+'">'+esc(b)+'</span>').join('') + (p.noCard?'<span class="api-tag">No card</span>':'') + (p.signupCredit?'<span class="api-tag">Free credits</span>':'') + (p.protocol||[]).slice(0,2).map(proto=>'<span class="api-tag route">'+esc(protoLabel(proto))+'</span>').join('');
+    const badges = new Set([
+      ...(placement==='new' && thisWeek(p) ? ['NEW'] : []), ...(p.badges||[]),
+      ...(placement==='new' && A.checked(p) ? ['Checked'] : []),
+      ...(p.installNeeded && !p.badges?.includes('Unverified') ? ['Install needed'] : []),
+      ...(p.noCard ? ['No card'] : []), ...(p.signupCredit ? ['Free credits'] : []),
+      ...(p.protocol||[]).slice(0,2).map(protoLabel)
+    ]);
+    const tones = {Back:'return-label', NEW:'new', Referral:'referral', OpenAI:'route', Anthropic:'route',
+      'Free chat':'benefit', 'Free tier':'benefit', 'Free credits':'benefit', 'No card':'benefit', Checked:'benefit'};
+    const tags = [...badges].map(b=>'<span class="api-tag '+(tones[b]||'')+'">'+esc(b)+'</span>').join('');
     const logo='<span class="api-logo"><img src="'+esc(A.logo(p))+'" alt="" loading="lazy" width="40" height="40"></span>';
     const kind='<span class="api-date">'+esc(p.serviceType||'Provider')+'</span>';
     const title='<h3 class="api-title"><button type="button" aria-haspopup="dialog" data-prov-open="'+esc(p.id)+'" aria-label="Open details for '+esc(p.name)+'">'+esc(p.name)+'</button></h3>';
@@ -310,6 +318,7 @@
       (placement==='new'?'<p class="check-label">Not tested for inference</p>':'')+
       '<div class="api-card-meta"><span class="status-dot"></span>'+esc(A.statusLabel(p))+'<span>·</span><span>Research '+esc(p.evidence?.checkedAt?.slice(0,10)||'date unknown')+'</span></div>';
     const actions='<div class="api-actions">'+
+      (placement==='new'?'<button type="button" class="button-secondary" data-prov-open="'+esc(p.id)+'" aria-haspopup="dialog">Details</button>':'')+
       (off||!signup?'<span class="button-secondary is-disabled" aria-disabled="true">Disabled</span>':'<a class="button-primary" data-track-action="'+(p.installNeeded?'install':p.actionLabel==='View resource'?'resource':'signup')+'" href="'+esc(signup)+'" target="_blank" rel="noopener noreferrer" aria-label="Get Started with '+esc(p.name)+'">Get Started<i data-lucide="arrow-up-right"></i></a>')+'</div>';
     const body='<div class="api-card-top">'+logo+kind+'</div>'+title+'<div class="api-tags">'+tags+'</div>'+content+actions;
     return '<li class="api-card'+(off?' is-off':A.isCaveat(p)?' is-flagged':'')+'" data-provider-id="'+esc(p.id)+'" data-placement="'+placement+'">'+body+'</li>';
@@ -317,11 +326,49 @@
   function sorted(items) {
     return state.sort==='name'?[...items].sort((a,b)=>a.name.localeCompare(b.name)):state.sort==='newest'?[...items].sort((a,b)=>A.addedTime(b)-A.addedTime(a)||a.name.localeCompare(b.name)):items;
   }
+  let arrivals = [];
+  const thisWeek = p => A.addedTime(p) >= A.weekStart(Date.now());
+  function arrivalIndex(label, items, selected) {
+    if (!items.length) return '';
+    return '<div class="arrival-group"><h3>'+label+' <span>'+items.length+'</span></h3><ul>'+items.map(p =>
+      '<li><button type="button" data-arrival="'+esc(p.id)+'" aria-controls="arrival-preview" aria-pressed="'+(p===selected)+'">'+
+      '<img src="'+esc(A.logo(p))+'" alt="" width="32" height="32" loading="lazy">'+
+      '<span>'+esc(p.name)+'<time datetime="'+esc(p.addedAt)+'">'+esc(dateLabel({addedAt:p.addedAt}))+'</time></span></button></li>'
+    ).join('')+'</ul></div>';
+  }
+  function arrivalSection(items) {
+    const recent = items.filter(thisWeek), earlier = items.filter(p=>!thisWeek(p));
+    arrivals = [...recent, ...earlier];
+    const title = recent.length ? 'New this week' : 'Recent additions';
+    $('[data-new-jump]').hidden = !items.length;
+    $('[data-new-label]').textContent = title+' ('+(recent.length || items.length)+')';
+    if (!items.length) return '';
+    const selected = arrivals.find(p=>p.id===state.arrival) || arrivals[0];
+    state.arrival = selected.id;
+    const browse = items.length > 1;
+    return '<section class="directory-section new-section" id="new-providers" aria-labelledby="new-title" tabindex="-1">'+
+      '<div class="arrival-heading"><h2 id="new-title"><i data-lucide="sparkles"></i>'+title+'</h2>'+
+      (browse ? '<div class="arrival-controls"><span data-arrival-count>'+(arrivals.indexOf(selected)+1)+' / '+items.length+'</span>'+
+        '<button type="button" class="icon-button" data-arrival-step="-1" aria-label="Previous provider"><i data-lucide="arrow-left"></i></button>'+
+        '<button type="button" class="icon-button" data-arrival-step="1" aria-label="Next provider"><i data-lucide="arrow-right"></i></button></div>' : '')+'</div>'+
+      '<div class="arrival-layout"><ol id="arrival-preview" aria-live="polite" aria-atomic="true">'+cardMarkup(selected,'new')+'</ol>'+
+      (browse ? '<div class="arrival-index">'+arrivalIndex('This week',recent,selected)+arrivalIndex('Earlier',earlier,selected)+'</div>' : '')+
+      '</div></section>';
+  }
+  function selectArrival(index) {
+    const pos = (index + arrivals.length) % arrivals.length;
+    const selected = arrivals[pos];
+    state.arrival = selected.id;
+    $('#arrival-preview').innerHTML = cardMarkup(selected,'new');
+    $('[data-arrival-count]').textContent = (pos+1)+' / '+arrivals.length;
+    $$('[data-arrival]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.arrival===selected.id)));
+    refreshIcons();
+  }
   function renderGrid() {
     const force=filtering(), now=Date.now(), fresh=A.newItems(now).filter(matches), spot=A.spotlight(now);
     const pins=A.pins.filter(matches), total=A.providers.filter(matches).length;
     let html=pins.length?'<section class="directory-section pinned-section" aria-labelledby="pinned-title"><div class="section-heading"><div><h2 id="pinned-title">Pinned <span class="section-count">'+pins.length+'</span></h2><p>Selected by the directory owner.</p></div><i data-lucide="pin"></i></div><ol class="api-grid pinned-grid">'+pins.map(p=>cardMarkup(p,'pinned')).join('')+'</ol></section>':'';
-    if(fresh.length) html+='<section class="directory-section new-section" aria-labelledby="new-title"><div class="section-heading"><div><h2 id="new-title">New this week</h2><p>Check each provider’s signup and quota terms.</p></div><div class="strip-controls"><button class="icon-button" type="button" data-new-scroll="-1" aria-label="Scroll new providers left"><i data-lucide="arrow-left"></i></button><button class="icon-button" type="button" data-new-scroll="1" aria-label="Scroll new providers right"><i data-lucide="arrow-right"></i></button></div></div><div class="new-strip" data-new-strip tabindex="0" role="region" aria-label="New providers; use left and right arrow keys to scroll"><ol class="api-grid">'+fresh.map(p=>cardMarkup(p,'new')).join('')+'</ol></div></section>';
+    html+=arrivalSection(fresh);
     const present=A.sections.filter(s=>s.items.some(matches));
     const categoryNav=present.length?'<nav class="category-nav" data-category-nav aria-label="Provider categories">'+present.map(s=>'<a class="category-link" href="#category-'+s.key+'" data-category-link="'+s.key+'">'+esc(s.title)+' <span>'+s.items.filter(matches).length+'</span></a>').join('')+'</nav>':'';
     if(!present.some(s=>s.key==='installed')) html+=categoryNav;
@@ -405,7 +452,18 @@
     if(disclosure) {if(filtering()) return;const archive=!!disclosure.dataset.archiveToggle,key=disclosure.dataset.archiveToggle||disclosure.dataset.sectionExpand,set=archive?state.archives:state.expanded;set.has(key)?set.delete(key):set.add(key);track('category_expand',{category:key,expanded:set.has(key)});renderGrid();$(archive?'[data-archive-toggle="'+key+'"]':'[data-section-expand="'+key+'"]')?.focus({preventScroll:true});return;}
     const category=target.closest('[data-category-link]');
     if(category) {track('category_nav',{category:category.dataset.categoryLink});if(['review','disabled'].includes(category.dataset.categoryLink)&&!state.archives.has(category.dataset.categoryLink)) {state.archives.add(category.dataset.categoryLink);renderGrid();}return;}
-    const scroll=target.closest('[data-new-scroll]');if(scroll){$('[data-new-strip]')?.scrollBy({left:Number(scroll.dataset.newScroll)*280,behavior:window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});return;}
+    const step=target.closest('[data-arrival-step]');
+    if(step){selectArrival(arrivals.findIndex(p=>p.id===state.arrival)+Number(step.dataset.arrivalStep));return;}
+    const choice=target.closest('[data-arrival]');
+    if(choice){
+      selectArrival(arrivals.findIndex(p=>p.id===choice.dataset.arrival));
+      const section=$('#new-providers');
+      if(section.getBoundingClientRect().top < 0 || $('#arrival-preview').getBoundingClientRect().bottom > window.innerHeight){
+        section.scrollIntoView({block:'start'});
+        $('#arrival-preview [data-prov-open]').focus({preventScroll:true});
+      }
+      return;
+    }
     const opener = target.closest('[data-prov-open]');
     if (opener) {track('provider_click',{providerId:opener.dataset.provOpen,action:'details',placement:opener.closest('[data-provider-id]')?.dataset.placement||'category'}); event.preventDefault(); openProvider(opener.dataset.provOpen); return; }
     if (target.closest('[data-prov-close]') || target === modal.veil) {closeModal();return;}
@@ -424,7 +482,13 @@
   });
   document.addEventListener('keydown',event => {
     if(event.target.matches('[data-category-link]') && ['ArrowLeft','ArrowRight','Home','End'].includes(event.key)) {const links=$$('[data-category-link]'),i=links.indexOf(event.target),n=event.key==='Home'?0:event.key==='End'?links.length-1:(i+(event.key==='ArrowRight'?1:-1)+links.length)%links.length;event.preventDefault();links[n].focus();return;}
-    if(event.target.matches('[data-new-strip]') && ['ArrowLeft','ArrowRight','Home','End'].includes(event.key)) {event.preventDefault();event.target.scrollTo({left:event.key==='Home'?0:event.key==='End'?event.target.scrollWidth:event.target.scrollLeft+(event.key==='ArrowRight'?280:-280),behavior:'instant'});return;}
+    if(event.target.matches('[data-arrival], [data-arrival-step]') && ['ArrowLeft','ArrowRight','Home','End'].includes(event.key)) {
+      event.preventDefault();
+      const current=arrivals.findIndex(p=>p.id===(event.target.dataset.arrival||state.arrival));
+      selectArrival(event.key==='Home'?0:event.key==='End'?arrivals.length-1:current+(event.key==='ArrowRight'?1:-1));
+      if(event.target.dataset.arrival) $('[data-arrival][aria-pressed="true"]').focus();
+      return;
+    }
     if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
       event.preventDefault();
       if (!noticeIsOpen() && modal.veil.hidden && guide.veil.hidden && !document.body.classList.contains('filters-open')) searchInput.focus();

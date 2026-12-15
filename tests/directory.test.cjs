@@ -15,8 +15,8 @@ const RELEASE_TIME = Date.parse('2026-12-09T08:00:00Z');
 const FUJCLOUD_RELEASE_TIME = Date.parse('2026-12-10T10:00:00Z');
 const PREVIOUS_NEW_PROVIDERS = ['turborouter', 'omniai', 'freegg', 'aetherai'];
 const NOUS_RELEASE_TIME = Date.parse('2026-12-14T10:00:00Z');
-const DEC15_RELEASE_TIME = Date.parse('2026-12-15T06:00:00Z');
-const NEW_PROVIDERS = ['patchbay', 'openminds', 'windflow', 'nous', 'fujcloud', ...PREVIOUS_NEW_PROVIDERS];
+const DEC15_RELEASE_TIME = Date.parse('2026-12-15T11:00:00Z');
+const NEW_PROVIDERS = ['venice', 'patchbay', 'openminds', 'windflow', 'nous', 'fujcloud', ...PREVIOUS_NEW_PROVIDERS];
 const NOTICE_KEY = 'aip2026.community-notice';
 const noticeRecord = disposition => JSON.stringify({ version: '2026-11-v1', disposition });
 function harness(fixtures, options = {}) {
@@ -125,9 +125,9 @@ function harness(fixtures, options = {}) {
 
 test('canonical order covers all records once and preserves approved pins and installed order', () => {
   const h=harness(), A=h.context.window.Adapters;
-  assert.equal(A.providers.length,80);
-  assert.equal(A.canonical.length,80);
-  assert.equal(new Set(A.canonical.map(p=>p.id)).size,80);
+  assert.equal(A.providers.length,81);
+  assert.equal(A.canonical.length,81);
+  assert.equal(new Set(A.canonical.map(p=>p.id)).size,81);
   assert.deepEqual(Array.from(A.pins,p=>p.id),['pixrouter','xingchiapi','agentrouter','tokenforge']);
   assert.equal(A.sections[0].key,'installed');
   assert.deepEqual(Array.from(A.sections.find(s=>s.key==='installed').items,p=>p.id),['utim','qoder','zcode','freepi','omnirush','marsai','qronos']);
@@ -192,7 +192,7 @@ test('New keeps the approved order past day 15 and identifies research listings'
   }
   const beforeTurbo=Date.parse('2026-12-09T07:03:27Z');
   assert.equal(A.newItems(beforeTurbo).some(p=>['turborouter','omniai'].includes(p.id)),false);
-  assert.deepEqual(Array.from(A.newItems(FUJCLOUD_RELEASE_TIME),p=>p.id),NEW_PROVIDERS.slice(4));
+  assert.deepEqual(Array.from(A.newItems(FUJCLOUD_RELEASE_TIME),p=>p.id),NEW_PROVIDERS.slice(5));
   assert.equal(A.isNew(A.providers.find(p=>p.id==='xingchiapi'),now),false);
   const p=A.providers.find(p=>p.id==='freegg');
   assert.equal(p.addedAt,'2026-11-14');assert.equal(A.checked(p),false);assert.equal(A.isNew(p,now),true);
@@ -203,7 +203,7 @@ test('New keeps the approved order past day 15 and identifies research listings'
   assert.equal(A.isNew({...p,status:'off'},now),false);
   assert.equal(A.isNew({...p,id:'unapproved'},now),false);
   const card=h.context.window.Views.cardMarkup(p,'new');
-  assert.match(card,/>NEW<|>NEW<\/span>/);assert.doesNotMatch(card,/>Checked</);
+  assert.doesNotMatch(card,/>NEW<|>NEW<\/span>/);assert.doesNotMatch(card,/>Checked</);
   assert.match(card,/Free allowance unconfirmed/);assert.match(card,/Not tested for inference/);
   assert.equal(A.providers.find(p=>p.id==='aetherai').models.length,8);
   const listed = [
@@ -392,6 +392,34 @@ test('all seven installed tools are visible before filtering and both CLI cards 
   }
 });
 
+test('Venice leads the weekly browser with a free app and a paid API', () => {
+  const h=harness(null,{now:DEC15_RELEASE_TIME}), {Adapters:A,Views:V}=h.context.window;
+  const p=A.newItems(DEC15_RELEASE_TIME)[0];
+  assert.equal(p.id,'venice');
+  assert.equal(p.url,'https://venice.ai/chat?ref=Nb9AOZ');
+  assert.ok(fs.statSync(path.join(root,p.logo)).size>0);
+  assert.equal(A.quickMatch(p,'credits'),false);
+  assert.ok(A.matches(p,'Venice AI'));
+  assert.match(V.cardMarkup(p,'new'),/>NEW</);
+  V.openProvider(p.id);
+  assert.ok(h.get('.prov-act').innerHTML.includes(p.url));
+  assert.match(h.get('[data-prov-overview]').innerHTML,/Minds/);
+  assert.match(h.get('[data-prov-modal-credit]').textContent,/paid credits/);
+  V.closeModal();
+  const markup=h.get('[data-provider-grid]').innerHTML;
+  assert.match(markup,/This week <span>5/);
+  assert.match(markup,/Earlier <span>5/);
+  h.emit('click',h.target('[data-arrival-step]',{arrivalStep:'-1'}));
+  assert.match(h.get('#arrival-preview').innerHTML,/data-provider-id="aetherai"/);
+  assert.doesNotMatch(h.get('#arrival-preview').innerHTML,/>NEW</);
+  h.emit('click',h.target('[data-arrival-step]',{arrivalStep:'1'}));
+  assert.match(h.get('#arrival-preview').innerHTML,/data-provider-id="venice"/);
+  h.search('Venice');
+  assert.doesNotMatch(h.get('[data-provider-grid]').innerHTML,/data-arrival-step/);
+  h.search('PixRouter');
+  assert.equal(h.get('[data-new-jump]').hidden,true);
+});
+
 test('Install needed follows New directly', () => {
   const records=harness().context.window.PROVIDERS;
   const installed=records.filter(p=>p.installNeeded).map(p=>({...p,check:undefined}));
@@ -474,13 +502,15 @@ test('Nous opens from the card body and only links to the supplied invitation', 
 test('CSS parses and dynamic category controls expose native navigation and disclosure semantics', () => {
   const postcss=require('postcss');postcss.parse(source('css/directory.css'));postcss.parse(source('css/style.css'));
   const h=harness(null,{now:RELEASE_TIME+30*864e5}),markup=h.get('[data-provider-grid]').innerHTML;
-  const order=[...markup.matchAll(/data-provider-id="([^"]+)" data-placement="new"/g)].map(match=>match[1]);
+  const order=[...markup.matchAll(/data-arrival="([^"]+)"/g)].map(match=>match[1]);
   assert.deepEqual(order,NEW_PROVIDERS);
   assert.doesNotMatch(markup,/shown for 14 days|added within 14 days/);
   assert.match(markup,/aria-label="Provider categories"/);
   assert.match(markup,/href="#category-installed"/);
   assert.match(markup,/aria-expanded="false" aria-controls="panel-disabled"/);
-  assert.match(markup,/data-new-strip tabindex="0" role="region"/);
+  assert.match(markup,/Recent additions/);
+  assert.match(markup,/aria-controls="arrival-preview" aria-pressed="true"/);
+  assert.match(markup,/aria-label="Next provider"/);
   assert.match(source('setup.html'),/npm install -g @emend-ai\/utim/);
   assert.match(source('setup.html'),/npx free-pi-cli@latest/);
   assert.doesNotMatch(source('setup.html'),/New accounts receive free API credits automatically/);
@@ -498,7 +528,7 @@ test('anonymous analytics allowlists properties and respects privacy preferences
   track('provider_click',{providerId:'aetherai',action:'signup',placement:'new',url:'secret',query:'secret',referral:'secret'});
   assert.equal(sent.length,1);
   assert.equal(sent[0].credentials,'omit');assert.equal(sent[0].referrerPolicy,'no-referrer');
-  assert.equal(JSON.parse(sent[0].body).properties.orderVersion,'2026-12-15-v9');
+  assert.equal(JSON.parse(sent[0].body).properties.orderVersion,'2026-12-15-v10');
   assert.deepEqual(Object.keys(JSON.parse(sent[0].body).properties).sort(),['action','category','orderVersion','placement','providerId']);
   assert.doesNotMatch(sent[0].body,/secret|XfVv/);
   h.context.navigator.doNotTrack='1';track('filter_toggle',{key:'install',active:true});assert.equal(sent.length,1);
@@ -512,7 +542,7 @@ test('fresh visit opens notice after rendering directory and locks background in
   assert.equal(h.get('[data-directory-shell]').inert, true);
   assert.equal(h.get('.skip-link').inert, true);
   assert.equal(h.document.body.classList.contains('modal-open'), true);
-  assert.equal(h.context.window.Adapters.canonical.length,80); assert.ok(h.ids().includes('pixrouter'));
+  assert.equal(h.context.window.Adapters.canonical.length,81); assert.ok(h.ids().includes('pixrouter'));
   assert.equal(h.storage.has(NOTICE_KEY), false);
   h.emit('click', h.target('[data-prov-open]', { provOpen: 'museai' }));
   assert.equal(h.get('[data-prov-modal]').hidden, true);
@@ -670,7 +700,7 @@ test('notice initialization error leaves directory interactive', () => {
   assert.equal(h.get('[data-community-modal]').hidden, true);
   assert.equal(h.get('[data-directory-shell]').inert, false);
   assert.equal(h.document.body.classList.contains('modal-open'), false);
-  assert.equal(h.context.window.Adapters.canonical.length,80); assert.ok(h.ids().includes('pixrouter'));
+  assert.equal(h.context.window.Adapters.canonical.length,81); assert.ok(h.ids().includes('pixrouter'));
 });
 
 test('notice markup has exact approved copy, API Hub logo, decorative mosaic and one CTA', () => {

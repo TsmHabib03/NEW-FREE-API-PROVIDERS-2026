@@ -33,7 +33,7 @@
       <button type="button" class="theme-toggle icon-button" data-theme-toggle aria-pressed="false" aria-label="Switch to dark mode"><i data-lucide="moon"></i></button>
     </header>
     <section class="directory-intro" aria-labelledby="directory-title">
-      <div><h1 id="directory-title">Find your next <span>API.</span></h1><p>Compare documented offers, coding tools, and API gateways.</p><button type="button" class="community-reopen" data-community-open aria-haspopup="dialog" aria-controls="community-notice" hidden>Community notice <i data-lucide="arrow-up-right"></i></button></div>
+      <div><h1 id="directory-title">Find your next <span>API.</span></h1><p>Compare documented offers, coding tools, and API gateways.</p><div class="intro-links"><a href="#new-providers" class="new-jump" data-new-jump hidden><i data-lucide="sparkles"></i><span data-new-label></span></a><button type="button" class="community-reopen" data-community-open aria-haspopup="dialog" aria-controls="community-notice" hidden>Community notice <i data-lucide="arrow-up-right"></i></button></div></div>
       <div class="directory-health"><span class="status-dot"></span><span><strong data-live-count></strong> providers live<span class="health-caption">Public pages checked; inference not tested</span></span></div>
     </section>
     <div class="directory-layout">
@@ -139,6 +139,17 @@
       </div>
     </div>
   </div>
+  <template id="provider-overview-venice">
+    <h3>Privacy by model</h3>
+    <p>Venice routes requests through a proxy that removes identifying metadata. Private models run on Venice hardware or with partners that agree to zero data retention. With Anonymous models, the upstream provider may retain your prompts.</p>
+    <p>Supported paid models offer hardware isolation in a trusted execution environment (TEE) or end-to-end encryption. Check the privacy label before sharing sensitive information.</p>
+    <h3>Creative tools and developer access</h3>
+    <p>Explore open-source and frontier models with varying levels of moderation. Search the web, create custom assistants with Minds or build multi-shot videos in Venice Studio. Developers can use the OpenAI SDK with the Venice API.</p>
+    <h3>Plans</h3>
+    <p>Try chat without an account. Pro costs $18 per month or $180 per year and includes unlimited text prompts and monthly credits for premium models, media and API calls. Pro Plus and Max include larger credit allowances.</p>
+    <p><a class="text-button" href="https://venice.ai/pricing" target="_blank" rel="noopener noreferrer">Compare Venice plans</a></p>
+  </template>
+
   <template id="provider-overview-nous">
     <h3>Connect your client</h3>
     <p>Nous supports OpenAI Chat Completions and Responses, plus Anthropic Messages. Use it with Claude Code, Codex, OpenCode or Cursor. To switch models, change the model ID and keep the same key and base URL.</p>

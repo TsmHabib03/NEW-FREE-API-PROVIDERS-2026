@@ -7,6 +7,71 @@
    Keep the original addedAt when a provider returns or its record is edited or checked. */
 window.PROVIDERS = [
   {
+    "id": "venice",
+    "name": "Venice",
+    "url": "https://venice.ai/chat?ref=Nb9AOZ",
+    "logo": "assets/venice-logo.png",
+    "status": "live",
+    "flags": [],
+    "addedAt": "2026-12-15",
+    "rank": 1,
+    "kind": "app",
+    "protocol": [
+      "openai"
+    ],
+    "freeShape": "free-app",
+    "noCard": false,
+    "signupCredit": false,
+    "inviteOnly": false,
+    "models": [
+      "Llama",
+      "DeepSeek",
+      "Qwen",
+      "FLUX"
+    ],
+    "modelsNote": "Examples of model families. Availability and privacy modes vary by model.",
+    "blurb": "Chat, write code and generate images, video or audio with Venice AI. By default, your chat history stays in your browser.",
+    "offer": "The free app includes 10 text prompts and 15 image prompts per day. API calls use paid credits.",
+    "guide": null,
+    "docsUrl": "https://docs.venice.ai/overview/about-venice",
+    "featured": false,
+    "directorySection": "Cloud AI apps / resources",
+    "badges": [
+      "Free chat",
+      "Paid API",
+      "Referral"
+    ],
+    "serviceType": "AI app and API",
+    "installNeeded": false,
+    "actionLabel": "Open Venice",
+    "authType": "api-key",
+    "evidence": {
+      "checkedAt": "2026-12-15T10:14:21.279Z",
+      "summary": "The free app includes 10 text prompts and 15 image prompts per day. API calls use paid credits.",
+      "sources": [
+        "https://venice.ai/chat",
+        "https://venice.ai/pricing",
+        "https://venice.ai/privacy",
+        "https://docs.venice.ai/overview/about-venice"
+      ],
+      "inference": "Not tested for inference"
+    },
+    "check": {
+      "level": "checked",
+      "siteLive": true,
+      "signupExists": true,
+      "termsDocumented": true,
+      "terms": "The free app includes 10 text prompts and 15 image prompts per day. API calls use paid credits.",
+      "checkedAt": "2026-12-15T10:14:21.279Z",
+      "sources": [
+        "https://venice.ai/chat",
+        "https://venice.ai/pricing",
+        "https://venice.ai/privacy",
+        "https://docs.venice.ai/overview/about-venice"
+      ]
+    }
+  },
+  {
     "id": "yzmao",
     "name": "Yzmao",
     "url": "https://api.yzmao.cn/sign-up?aff=3aO8",
