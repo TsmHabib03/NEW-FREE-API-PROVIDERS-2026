@@ -6,6 +6,8 @@
     return;
   }
   const esc = A.esc;
+  const creditPromotion = p => p.creditPromotion && !A.isOff(p) ?
+    '<div class="omniai-credit-offer" aria-label="OmniAI credit and daily reward offer"><div><strong>'+esc(p.creditPromotion.credits)+'</strong><span>'+esc(p.creditPromotion.creditLabel)+'</span></div><div><strong>'+esc(p.creditPromotion.daily)+'</strong><span>'+esc(p.creditPromotion.dailyLabel)+'</span></div></div>' : '';
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
   const refreshIcons = () => { try { window.lucide?.createIcons(); } catch { /* Icons cannot block discovery. */ } };
@@ -31,6 +33,64 @@
   const NOTICE_VERSION = '2026-11-v1';
   let noticeMemory = null, noticeFocus = null;
   const noticeIsOpen = () => !!community.veil && !community.veil.hidden;
+  const routix = { veil: $('[data-routix-modal]'), panel: $('[data-routix-panel]'), title: $('[data-routix-title]') };
+  const ROUTIX_KEY = 'aip2026.routix-promotion';
+  const ROUTIX_VERSION = '2026-12-v1';
+  let routixMemory = null, routixFocus = null, routixExitTimer = null;
+  const routixIsOpen = () => !!routix.veil && !routix.veil.hidden;
+  function readRoutix() {
+    if (routixMemory) return routixMemory;
+    for (const name of ['localStorage', 'sessionStorage']) {
+      try {
+        const record = JSON.parse(window[name].getItem(ROUTIX_KEY));
+        if (record?.version === ROUTIX_VERSION && ['dismissed', 'started'].includes(record.disposition)) {
+          routixMemory = record;
+          return record;
+        }
+      } catch { /* Storage may be blocked or contain an invalid record. */ }
+    }
+    return null;
+  }
+  function saveRoutix(disposition) {
+    routixMemory = { version: ROUTIX_VERSION, disposition };
+    for (const name of ['localStorage', 'sessionStorage']) {
+      try { window[name].setItem(ROUTIX_KEY, JSON.stringify(routixMemory)); } catch { /* Memory still suppresses a repeat. */ }
+    }
+  }
+  function finishRoutixClose() {
+    if (routixExitTimer !== null) clearTimeout(routixExitTimer);
+    routixExitTimer = null;
+    routix.veil.hidden = true;
+    routix.veil.classList.remove('is-closing');
+    syncDialogBackground();
+    const target = routixFocus;
+    routixFocus = null;
+    restoreFocus(target);
+  }
+  function closeRoutix(disposition = 'dismissed', immediate = false) {
+    if (!routixIsOpen()) return;
+    saveRoutix(disposition);
+    if (immediate || reduceMotion() || !window.setTimeout) { finishRoutixClose(); return; }
+    if (routixExitTimer !== null) return;
+    routix.veil.classList.add('is-closing');
+    routixExitTimer = setTimeout(finishRoutixClose, 180);
+  }
+  function openRoutix(automatic = false, opener = document.activeElement) {
+    if (!automatic) window.GridBotCampaign?.cancelAutomatic?.();
+    if (!routix.veil || !routix.panel || !routix.title || !A.providers.some(p => p.id === 'routixai')) return false;
+    if (routixIsOpen() && routixExitTimer === null) return false;
+    if (automatic && (readRoutix() || noticeIsOpen() || !modal.veil.hidden || !guide.veil.hidden || document.body.classList.contains('filters-open'))) return false;
+    if (routixExitTimer !== null) { clearTimeout(routixExitTimer); routixExitTimer = null; }
+    window.GridBotCampaign?.close?.(); closeNotice(); closeModal(); closeFilters();
+    routixFocus = automatic ? $('#main-content') : opener;
+    routix.panel.scrollTop = 0;
+    routix.veil.classList.remove('is-closing');
+    routix.veil.hidden = false;
+    $$('[data-promo-image][data-src]', routix.veil).forEach(img => { img.src = img.dataset.src; img.removeAttribute('data-src'); });
+    syncDialogBackground();
+    routix.title.focus({ preventScroll: true });
+    return true;
+  }
 
   function validNotice(raw) {
     try {
@@ -58,7 +118,7 @@
     }
   }
   function syncDialogBackground() {
-    const open = noticeIsOpen() || !modal.veil.hidden || !guide.veil.hidden;
+    const open = routixIsOpen() || noticeIsOpen() || !modal.veil.hidden || !guide.veil.hidden;
     shell.inert = open;
     const skip = $('.skip-link');
     if (skip) skip.inert = open || document.body.classList.contains('filters-open');
@@ -70,11 +130,12 @@
     target?.focus({ preventScroll: true });
   }
   function openNotice(automatic = false, opener = document.activeElement) {
+    if (!automatic) window.GridBotCampaign?.cancelAutomatic?.();
     if (!community.veil || !community.panel || !community.title || !community.reading || noticeIsOpen()) return;
-    if (automatic && (readNotice() || !modal.veil.hidden || !guide.veil.hidden || document.body.classList.contains('filters-open'))) return;
+    if (automatic && (readNotice() || routixIsOpen() || !modal.veil.hidden || !guide.veil.hidden || document.body.classList.contains('filters-open'))) return;
     const returnTarget = automatic ? $('#main-content') : opener;
     // The notice is a top-level dialog. Only provider details can nest a guide.
-    closeModal(); closeFilters();
+    closeRoutix('dismissed', true); closeModal(); closeFilters();
     noticeFocus = returnTarget;
     community.panel.scrollTop = 0;
     community.reading.scrollTop = 0;
@@ -113,6 +174,7 @@
   function fillProvider(p) {
     currentId = p.id;
     modal.card.dataset.providerId = p.id;
+    modal.card.classList.toggle('gateway-detail', ['pixrouter','routixai'].includes(p.id));
     modal.logo.src = A.logo(p); modal.logo.alt = p.name + ' logo';
     modal.name.textContent = p.name;
     modal.returned.textContent = A.isReturned(p) ? p.name + ' is back' : '';
@@ -130,7 +192,9 @@
     // Keep repeated warnings prominent without displaying the same paragraph twice.
     modal.blurb.classList.toggle('prov-notice', !!notice && sameText(description, notice));
     modal.credit.textContent = offer;
-    modal.credit.hidden = !offer || sameText(offer, description) || (!!notice && sameText(offer, notice));
+    modal.credit.hidden = !!p.creditPromotion || !offer || sameText(offer, description) || (!!notice && sameText(offer, notice));
+    const promotion = $('[data-prov-promotion]');
+    if (promotion) { promotion.innerHTML = creditPromotion(p); promotion.hidden = !p.creditPromotion || A.isOff(p); }
     const event = $('[data-prov-event]');
     event.hidden = !p.event;
     event.innerHTML = p.event ? '<p class="prov-event-kicker"><i data-lucide="zap"></i>' + esc(p.event.label) + '</p>' +
@@ -178,9 +242,10 @@
     refreshIcons();
   }
   function openProvider(id) {
+    window.GridBotCampaign?.cancelAutomatic?.();
     const p = A.providers.find(x => x.id === id);
     if (!p) return;
-    closeNotice();
+    closeRoutix('dismissed', true); closeNotice();
     closeFilters();
     fillProvider(p);
     if (modal.veil.hidden) lastFocus = document.activeElement;
@@ -275,7 +340,7 @@
 
   function trapFocus(event) {
     if (event.key !== 'Tab') return;
-    const veil = noticeIsOpen() ? community.veil : guide.veil && !guide.veil.hidden ? guide.veil
+    const veil = routixIsOpen() ? routix.veil : noticeIsOpen() ? community.veil : guide.veil && !guide.veil.hidden ? guide.veil
       : modal.veil && !modal.veil.hidden ? modal.veil : null;
     if (!veil) return;
     const focusables = $$('a[href],button:not([disabled]),summary,[tabindex]:not([tabindex="-1"])', veil)
@@ -291,7 +356,8 @@
 
   const track = (event,props) => window.DirectoryAnalytics?.track(event,props);
   const filtering = () => !!state.query || !!state.quick.size || Object.values(state.filters).some(s=>s.size);
-  const matches = p => A.matches(p,state.query,state.quick,state.filters);
+  let matchingProviders = null;
+  const matches = p => matchingProviders ? matchingProviders.has(p) : A.matches(p,state.query,state.quick,state.filters);
   function renderFilters() {
     $('[data-filter-groups]').innerHTML = A.filters.map(group =>
       '<fieldset class="filter-group"><legend>' + esc(group.title) + '</legend>' + group.options.map(option => {
@@ -313,18 +379,20 @@
     const tones = {Back:'return-label', NEW:'new', Referral:'referral', OpenAI:'route', Anthropic:'route',
       'Free chat':'benefit', 'Free tier':'benefit', 'Free credits':'benefit', 'No card':'benefit', Checked:'benefit'};
     const tags = [...badges].map(b=>'<span class="api-tag '+(tones[b]||'')+'">'+esc(b)+'</span>').join('');
-    const logo='<span class="api-logo"><img src="'+esc(A.logo(p))+'" alt="" loading="lazy" width="40" height="40"></span>';
+    const logo='<span class="api-logo"><img src="'+esc(A.logo(p))+'" alt="" loading="'+(placement==='pinned'?'eager':'lazy')+'" decoding="async" width="40" height="40"></span>';
     const kind='<span class="api-date">'+esc(p.serviceType||'Provider')+'</span>';
     const title='<h3 class="api-title"><button type="button" aria-haspopup="dialog" data-prov-open="'+esc(p.id)+'" aria-label="Open details for '+esc(p.name)+'">'+esc(p.name)+'</button></h3>';
     const bonus=p.subscriberBonus;
-    const highlight=bonus && !off ? '<p class="subscriber-bonus"><strong>'+esc(bonus.amount)+' <span>in API credits</span></strong>'+esc(bonus.note)+'</p>' : '';
-    const content='<p class="api-desc">'+esc(p.blurb||'Details not documented.')+'</p>'+highlight+
+    const highlight=bonus && !off ? '<p class="subscriber-bonus"><strong>'+esc(bonus.amount)+' <span>in API credits</span></strong>'+esc(bonus.note)+(p.dailyBonus?'<span class="daily-credit"><b>'+esc(p.dailyBonus.amount)+'</b> '+esc(p.dailyBonus.label)+'</span>':'')+'</p>' : '';
+    const content='<p class="api-desc">'+esc(p.blurb||'Details not documented.')+'</p>'+highlight+creditPromotion(p)+
       (placement==='new'?'<p class="check-label">Not tested for inference</p>':'')+
       '<div class="api-card-meta"><span class="status-dot"></span>'+esc(A.statusLabel(p))+'<span>·</span><span>Research '+esc(p.evidence?.checkedAt?.slice(0,10)||'date unknown')+'</span></div>';
     const actions='<div class="api-actions">'+
       (off||!signup?'<span class="button-secondary is-disabled" aria-disabled="true">Disabled</span>':'<a class="button-primary" data-track-action="'+(p.installNeeded?'install':p.actionLabel==='View resource'?'resource':'signup')+'" href="'+esc(signup)+'" target="_blank" rel="noopener noreferrer" aria-label="Get Started with '+esc(p.name)+'">Get Started<i data-lucide="arrow-up-right"></i></a>')+'</div>';
-    const body='<div class="api-card-top">'+logo+kind+'</div>'+title+'<div class="api-tags">'+tags+'</div>'+content+actions;
-    return '<li class="api-card'+(off?' is-off':A.isCaveat(p)?' is-flagged':'')+'" data-provider-id="'+esc(p.id)+'" data-placement="'+placement+'">'+body+'</li>';
+    const gateway = placement === 'pinned' && ['pixrouter', 'routixai'].includes(p.id);
+    const glass = gateway ? '<span class="gateway-glass-tiles" aria-hidden="true">'+ '<i></i>'.repeat(8) +'</span>' : '';
+    const body=glass+'<div class="api-card-top">'+logo+kind+'</div>'+title+'<div class="api-tags">'+tags+'</div>'+content+actions;
+    return '<li class="api-card'+(gateway?' gateway-card '+(p.id==='routixai'?'gateway-blue':'gateway-red'):'')+(off?' is-off':A.isCaveat(p)?' is-flagged':'')+'" data-provider-id="'+esc(p.id)+'" data-placement="'+placement+'">'+body+'</li>';
   }
   function sorted(items) {
     return state.sort==='name'?[...items].sort((a,b)=>a.name.localeCompare(b.name)):state.sort==='newest'?[...items].sort((a,b)=>A.addedTime(b)-A.addedTime(a)||a.name.localeCompare(b.name)):items;
@@ -405,6 +473,7 @@
     }
   }
   function renderGrid() {
+    matchingProviders = new Set(A.providers.filter(p => A.matches(p,state.query,state.quick,state.filters)));
     const positions = arrivalScrollPositions();
     const focused = document.activeElement?.closest('#new-providers') ? document.activeElement : null;
     const focusKey = focused && ['arrival','arrivalStep','provOpen'].find(key=>key in focused.dataset);
@@ -454,8 +523,9 @@
   function measureSticky() {
     const nav=$('[data-category-nav]');
     if(!nav?.getBoundingClientRect || !shell.style.setProperty) return;
-    shell.style.setProperty('--category-height',nav.getBoundingClientRect().height+'px');
-    shell.classList.toggle('no-sticky',nav.getBoundingClientRect().height>window.innerHeight*.25||window.innerHeight<500);
+    const height=nav.getBoundingClientRect().height;
+    shell.style.setProperty('--category-height',height+'px');
+    shell.classList.toggle('no-sticky',height>window.innerHeight*.25||window.innerHeight<500);
   }
   function resetFilters() { Object.values(state.filters).forEach(set=>set.clear());state.quick.clear();renderFilters();renderGrid(); }
 
@@ -470,7 +540,8 @@
     restoreFocus(filterFocus); filterFocus = null;
   }
   function openFilters() {
-    closeNotice(); closeModal();
+    window.GridBotCampaign?.cancelAutomatic?.();
+    closeRoutix('dismissed', true); closeNotice(); closeModal();
     filterFocus = document.activeElement;
     document.body.classList.add('filters-open');
     $('[data-filter-backdrop]').hidden = false;
@@ -487,11 +558,27 @@
     }
     if (event.target.matches('[data-sort-select]')) { state.sort = event.target.value; renderGrid(); }
   });
-  searchInput.addEventListener('input',() => {state.query = searchInput.value.trim(); renderGrid();});
+  let searchFrame = null;
+  searchInput.addEventListener('input',() => {
+    state.query = searchInput.value.trim();
+    if (!window.requestAnimationFrame) { renderGrid(); return; }
+    if (searchFrame !== null) window.cancelAnimationFrame(searchFrame);
+    searchFrame = window.requestAnimationFrame(() => { searchFrame = null; renderGrid(); });
+  });
   document.addEventListener('click',event => {
     const target = event.target;
+    if (target.closest('.gridbot-campaign')) return;
+    const promoOpener = target.closest('[data-routix-open]');
+    if (promoOpener) { openRoutix(false, promoOpener); return; }
     const noticeOpener = target.closest('[data-community-open]');
     if (noticeOpener) {openNotice(false, noticeOpener);return;}
+    if (routixIsOpen()) {
+      const action = target.closest('[data-track-action]');
+      if (action) track('provider_click', { providerId: 'routixai', action: action.dataset.trackAction, placement: 'modal' });
+      if (target.closest('[data-routix-cta]')) closeRoutix('started');
+      else if (target.closest('[data-routix-close]') || target === routix.veil) closeRoutix();
+      return;
+    }
     if (noticeIsOpen()) {
       if (target.closest('[data-community-acknowledge]')) closeNotice('acknowledged');
       else if (target.closest('[data-community-close]') || target === community.veil) closeNotice();
@@ -504,7 +591,7 @@
     const disclosure=target.closest('[data-section-expand], [data-archive-toggle]');
     if(disclosure) {if(filtering()) return;const archive=!!disclosure.dataset.archiveToggle,key=disclosure.dataset.archiveToggle||disclosure.dataset.sectionExpand,set=archive?state.archives:state.expanded;set.has(key)?set.delete(key):set.add(key);track('category_expand',{category:key,expanded:set.has(key)});renderGrid();$(archive?'[data-archive-toggle="'+key+'"]':'[data-section-expand="'+key+'"]')?.focus({preventScroll:true});return;}
     const category=target.closest('[data-category-link]');
-    if(category) {track('category_nav',{category:category.dataset.categoryLink});if(['review','disabled'].includes(category.dataset.categoryLink)&&!state.archives.has(category.dataset.categoryLink)) {state.archives.add(category.dataset.categoryLink);renderGrid();}return;}
+    if(category) {shell.classList.add('categories-revealed');track('category_nav',{category:category.dataset.categoryLink});if(['review','disabled'].includes(category.dataset.categoryLink)&&!state.archives.has(category.dataset.categoryLink)) {state.archives.add(category.dataset.categoryLink);renderGrid();}return;}
     const step=target.closest('[data-arrival-step]');
     if(step){selectArrival(arrivalModel().entries.findIndex(p=>p.id===state.arrival.selectedId)+Number(step.dataset.arrivalStep),true,event.detail!==0);return;}
     const choice=target.closest('[data-arrival]');
@@ -534,6 +621,12 @@
     if (card && !target.closest('a,button,input,[aria-disabled="true"]')) {track('provider_click',{providerId:card.dataset.providerId,action:'details',placement:card.dataset.placement||'category'});openProvider(card.dataset.providerId);}
   });
   document.addEventListener('keydown',event => {
+    if (routixIsOpen()) {
+      if (event.key === 'Escape') { event.preventDefault(); closeRoutix(); }
+      else if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') event.preventDefault();
+      else trapFocus(event);
+      return;
+    }
     if(event.target.matches('[data-category-link]') && ['ArrowLeft','ArrowRight','Home','End'].includes(event.key)) {const links=$$('[data-category-link]'),i=links.indexOf(event.target),n=event.key==='Home'?0:event.key==='End'?links.length-1:(i+(event.key==='ArrowRight'?1:-1)+links.length)%links.length;event.preventDefault();links[n].focus();return;}
     if((event.target.matches('[data-arrival]') || event.target.matches('[data-arrival-step]')) && ['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(event.key)) {
       event.preventDefault();
@@ -565,34 +658,43 @@
     trapFocus(event);
   });
   document.addEventListener('focusin', () => {
+    if (routixIsOpen() && !routix.veil.contains(document.activeElement)) routix.title.focus({ preventScroll: true });
     if (noticeIsOpen() && !community.veil.contains(document.activeElement)) community.title.focus({ preventScroll: true });
   });
   document.addEventListener('error',event => {
     const img=event.target;
-    if(img instanceof HTMLImageElement && !img.src.includes('gorouterlogo.png')) img.src='assets/gorouterlogo.png';
+    if (img.matches?.('[data-gridbot-art]')) return;
+    if(img instanceof HTMLImageElement && !img.matches('[data-promo-image]') && !img.src.includes('gorouterlogo.png')) img.src='assets/gorouterlogo.png';
   },true);
   window.addEventListener('resize',() => {if(window.innerWidth>730) closeFilters();measureSticky();});
   let timer;
+  let nextRefreshAt = Infinity;
   function scheduleRefresh() {
     if(!window.setTimeout) return;
     window.clearTimeout(timer);
     const now=Date.now(), boundaries=[A.weekStart(now)+7*864e5,...A.providers.map(p=>Date.parse(p.verification?.verifiedAt)+30*864e5)].filter(t=>t>now);
-    timer=window.setTimeout(()=>{renderGrid();scheduleRefresh();},Math.min(2147483647,Math.max(1000,Math.min(...boundaries)-now+50)));
+    nextRefreshAt=Math.min(...boundaries);
+    timer=window.setTimeout(()=>{renderGrid();scheduleRefresh();},Math.min(2147483647,Math.max(1000,nextRefreshAt-now+50)));
   }
-  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){renderGrid();scheduleRefresh();}});
+  document.addEventListener('visibilitychange',()=>{
+    if(document.visibilityState==='visible'){if(Date.now()>=nextRefreshAt)renderGrid();scheduleRefresh();}
+  });
   scheduleRefresh();
   window.addEventListener('pageshow',()=>{
     const query=searchInput.value.trim();
     if (state.query!==query) {state.query=query;renderGrid();}
   });
-  window.Views={openProvider,closeModal,openNotice,state,renderGrid,cardMarkup,ready:false};
-  renderFilters();renderGrid();refreshIcons();
+  window.Views={openProvider,closeModal,openNotice,closeNotice,closeFilters,openRoutix,closeRoutix,state,renderGrid,cardMarkup,ready:false};
+  renderFilters();renderGrid();
   window.Views.ready=true;
   // Keep the hidden markup fail-open: a notice error cannot lock the directory.
   try {
     $$('[data-community-open]').forEach(opener => { opener.hidden = false; });
-    openNotice(true);
+    $$('[data-routix-open]').forEach(opener => { opener.hidden = false; });
+    // One automatic campaign owns arrival; never chain another popup on dismissal.
+    if (!window.GridBotCampaign?.ready && !openRoutix(true)) openNotice(true);
   } catch {
+    if (routix.veil) routix.veil.hidden = true;
     if (community.veil) community.veil.hidden = true;
     syncDialogBackground();
   }

@@ -129,7 +129,7 @@ Dark theme changes the canvas to #302951, surfaces to #191923, ink to #f0eff7 an
 
 ## Typography
 
-DM Sans is the display and body face, with system-ui as the loading fallback. JetBrains Mono is reserved for model IDs and invitation codes. The page loads fonts from Google Fonts.
+DM Sans is the display and body face, with system-ui as the loading fallback. JetBrains Mono is reserved for model IDs and invitation codes. The directory self-hosts licensed Latin subsets with font-display swap; setup documentation retains its existing font loading.
 
 The directory heading is 34px/1.25 at weight 600, card titles 18px/1.35 at weight 700, descriptions 13px/1.7, body text 14px/1.6, and metadata generally 11–12px. Modal headings are 32px/1.25; modal body copy is 14px/1.75. Small screens reduce the page heading and retain card titles at 18px. Descriptions clamp to two lines; full copy is available in details.
 
@@ -185,6 +185,16 @@ Motion is bounded: a 280ms modal arrival, 300ms warm overlay fade, and 220ms fil
 - Don't treat old screenshots or code tests as current rendered verification.
 
 ## Community notice
+
+## December 16 offer refinement
+
+The final pinned layout has six providers: PixRouter and RoutixAI, then XingChiAPI and OmniAI, then FreeGG and AgentRouter. OmniAI's pinned card uses a full-width violet offer strip with a 24px primary amount and a separated 16px daily-reward line, matching the placement and readability of XingChiAPI's mint strip. Narrow grids stack in that DOM order. OmniAI's details dialog retains its two-column offer. Both themes use existing violet tokens; no new motion is added.
+
+FreeGG is the fifth pin, using the shared provider card. Its model tag names the owner-supplied `gpt-6.1-sol`. Token Forge moves to More gateways. XingChiAPI's existing mint subscription strip adds a separated daily-credit line. OmniAI's distinct violet offer uses two columns: $1,000 Astra & Sol credits and $288 daily rewards, separated by a 1px rule. The same treatment appears in details. Its amounts use 28px/1.2 at weight 700, reducing to 24px on very narrow screens; captions use 12px/1.5 at weight 600. Both themes use existing violet tokens. This intentionally preserves the requested offer emphasis without adding a decorative icon or an earnings claim beyond supplied copy.
+
+Directory scripts defer without losing their dependency order. Offscreen category sections use content visibility; activating category navigation reveals those sections before native anchor scrolling to preserve accurate destinations. Hidden promotional screenshots receive sources when the dialog opens. The directory self-hosts licensed DM Sans and JetBrains Mono Latin subsets. These changes do not replace the incumbent visual world.
+
+The offer release passed the existing 38 automated tests and rendered checks at 1380, 768, 390 and 320px in both themes. Detector observations include intentional source-less hidden promotional images populated on open, alongside incumbent tight typography, search-wrapper spacing and design-document drift. Browser checks verify the hidden images download successfully when opened.
 
 The latest approved notice reference uses its own scoped card geometry while the directory and provider dialogs keep their existing styles. The card is at most 410px wide with 16px corners, 26px body insets and an off-white #f7f7f5 reading surface. Primary copy uses #191a19 at 23px/1.18, weight 600; secondary copy uses #62645f at 19px/1.25; tertiary copy uses 13px/1.4. This deliberately dense hierarchy follows the supplied vertical reference. At narrow widths the type scales to 22px and 18px, body insets become 22px, and safe-area padding surrounds the viewport-bounded scrolling card.
 

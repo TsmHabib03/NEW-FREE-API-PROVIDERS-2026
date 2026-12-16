@@ -3,6 +3,12 @@
 .vercel/
 .env*
 node_modules/
+dist/
+.cloudflare/
+.wrangler/
+cloudflare/
+scripts/
+wrangler.jsonc
 design/
 .impeccable/
 .kilo/
@@ -11,3 +17,6 @@ tests/
 *.csv
 *.log
 package-lock.json
+assets/gridbot/*.json
+
+CLOUDFLARE-MIGRATION-PLAN.md

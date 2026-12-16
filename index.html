@@ -3,9 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Free API providers | API Hub</title>
+  <title>API-HUB</title>
   <meta name="description" content="Discover free and free-credit AI API providers. Filter by category, authentication and availability, explore documented models, and find your next API.">
-  <meta property="og:title" content="Find your next API | API Hub">
+  <meta property="og:title" content="API-HUB">
+  <meta property="og:site_name" content="API-HUB">
+  <meta property="og:url" content="https://api-hub-2026.tsmhabib03.workers.dev/">
+  <link rel="canonical" href="https://api-hub-2026.tsmhabib03.workers.dev/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="API-HUB">
   <meta property="og:description" content="Free API providers, documented models, honest availability and direct sign-up links in one place.">
   <meta property="og:type" content="website">
   <meta name="theme-color" content="#a49aeb">
@@ -13,10 +18,10 @@
   <link rel="icon" type="image/svg+xml" href="assets/api-hub/favicon.svg">
   <link rel="apple-touch-icon" href="assets/api-hub/apple-touch-icon.png">
   <script>try { document.documentElement.dataset.theme = localStorage.getItem('aip2026.theme') === 'dark' ? 'dark' : 'light'; } catch {}</script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/directory.css">
+  <link rel="preload" href="assets/fonts/dm-sans-latin-v17.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/directory.css?v=e6a03c8adccb">
+  <link rel="stylesheet" href="css/gateway-promotion.css?v=ac4b0ab7d678">
+  <link rel="stylesheet" href="css/gridbot-campaign.css?v=e6213e47e769">
 </head>
 <body class="page-list" id="top">
   <a href="#main-content" class="skip-link">Skip to providers</a>
@@ -33,7 +38,7 @@
       <button type="button" class="theme-toggle icon-button" data-theme-toggle aria-pressed="false" aria-label="Switch to dark mode"><i data-lucide="moon"></i></button>
     </header>
     <section class="directory-intro" aria-labelledby="directory-title">
-      <div><h1 id="directory-title">Find your next <span>API.</span></h1><p>Compare documented offers, coding tools, and API gateways.</p><div class="intro-links"><a href="#new-providers" class="new-jump" data-new-jump hidden><i data-lucide="sparkles"></i><span data-new-label></span></a><button type="button" class="community-reopen" data-community-open aria-haspopup="dialog" aria-controls="community-notice" hidden>Community notice <i data-lucide="arrow-up-right"></i></button></div></div>
+      <div><h1 id="directory-title">Find your next <span>API.</span></h1><p>Compare documented offers, coding tools, and API gateways.</p><div class="intro-links"><a href="#new-providers" class="new-jump" data-new-jump hidden><i data-lucide="sparkles"></i><span data-new-label></span></a><button type="button" class="community-reopen" data-routix-open aria-haspopup="dialog" aria-controls="routix-title" hidden>Meet RoutixAI <i data-lucide="arrow-up-right"></i></button><button type="button" class="community-reopen" data-community-open aria-haspopup="dialog" aria-controls="community-notice" hidden>Community notice <i data-lucide="arrow-up-right"></i></button></div></div>
       <div class="directory-health"><span class="status-dot"></span><span><strong data-live-count></strong> providers live<span class="health-caption">Public pages checked; inference not tested</span></span></div>
     </section>
     <div class="directory-layout">
@@ -44,6 +49,7 @@
         <button type="button" class="mobile-filter-done button-primary" data-filters-close>Show providers</button>
       </div>
       <main id="main-content" class="directory-main" tabindex="-1">
+        <div data-gridbot-banner></div>
         <div class="discovery-controls">
           <div class="quick-filters" role="group" aria-label="Quick filters">
             <button type="button" data-quick-filter="noCard" aria-pressed="false"><i data-lucide="card-off"></i><i data-lucide="check"></i>No card</button>
@@ -60,6 +66,7 @@
         <div class="prov-empty" data-search-empty hidden><span class="empty-icon"><i data-lucide="search"></i></span><h3>No APIs found this time.</h3><p>Try another provider or model, or clear a filter to explore more.</p><button type="button" class="button-primary" data-reset-all>Clear search &amp; filters</button></div>
         <noscript><style>[data-directory-loading]{display:none}</style><p>Enable JavaScript to browse the provider directory.</p></noscript>
         <p class="list-note">Offers and availability can change. Check the provider’s dashboard for current terms. “Not documented” means the provider hasn’t published that detail.</p>
+        <div data-gridbot-feature></div>
       </main>
     </div>
     <footer class="footer">
@@ -102,11 +109,13 @@
               <ul>
                 <li><a class="footer-link" href="https://github.com/TsmHabib03/NEW-FREE-API-PROVIDERS-2026" target="_blank" rel="noopener noreferrer" aria-label="Source code (opens in a new tab)">Source code<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a></li>
                 <li><button class="footer-link" type="button" data-community-open aria-haspopup="dialog" aria-controls="community-notice" hidden>Community notice</button></li>
+                <li><button class="footer-link" type="button" data-routix-open aria-haspopup="dialog" aria-controls="routix-title" hidden>Meet RoutixAI</button></li>
               </ul>
             </div>
           </nav>
         </div>
         <div class="footer-meta">
+          <p class="hosting-links">Primary site: <a href="https://api-hub-2026.tsmhabib03.workers.dev/">Cloudflare Workers</a> <span aria-hidden="true">·</span> <a href="https://new-free-api-providers-2026.vercel.app/">Alternative: Vercel</a></p>
           <p>© 2026 Habib Jaudian. All rights reserved.</p>
           <a class="footer-link" href="mailto:jaudianhabib879@gmail.com">Email Habib</a>
         </div>
@@ -117,12 +126,13 @@
   <div class="prov-veil" data-prov-modal hidden role="dialog" aria-modal="true" aria-labelledby="prov-name" aria-describedby="prov-description">
     <div class="prov-card" data-prov-card>
       <button type="button" class="prov-close icon-button" data-prov-close aria-label="Close details"><i data-lucide="x"></i></button>
-      <div class="prov-hero"><span class="prov-hero-logo"><img src="assets/gorouterlogo.png" data-prov-modal-logo alt="" width="76" height="76"></span></div>
+      <div class="prov-hero"><span class="gateway-glass-tiles" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="prov-hero-logo"><img src="assets/gorouterlogo.png" data-prov-modal-logo alt="" width="76" height="76"></span></div>
       <div class="prov-body">
         <h2 id="prov-name" data-prov-modal-name></h2>
         <span class="api-tag return-label prov-return" data-prov-modal-return hidden></span>
         <p class="prov-kind" data-prov-modal-kind></p>
         <p class="prov-blurb" id="prov-description" data-prov-modal-blurb></p>
+        <div data-prov-promotion hidden></div>
         <p class="prov-credit" data-prov-modal-credit hidden></p>
         <section class="prov-event" data-prov-event hidden aria-label="Provider event"></section>
         <p class="prov-route" data-prov-modal-route></p>
@@ -141,6 +151,16 @@
       </div>
     </div>
   </div>
+  <template id="provider-overview-routixai">
+    <h3>One integration, multiple providers</h3>
+    <p>RoutixAI is a pay-as-you-go AI API gateway offering OpenAI- and Anthropic-compatible APIs. Access models from OpenAI, Anthropic, Google, DeepSeek and xAI with transparent per-model pricing, usage history and balance-based billing.</p>
+    <h3>Plans and flexible billing</h3>
+    <p>The provider displays Free, Go ($4/month), Plus ($10/month), Pro ($20/month) and Enterprise ($50/month). The free tier includes daily token allowances. Users can also top up and pay per request. Model availability, allowances and limits vary by plan.</p>
+    <h3>Built for your tools</h3>
+    <p>Use Claude Code, Cursor, Cline, OpenCode or OpenAI SDK integrations. The model catalog lists pricing per 1M tokens, context windows and limits.</p>
+    <pre tabindex="0"><code>API Base URL: https://routixai.online/v1</code></pre>
+    <p><a class="text-button" href="https://routixai.online/models" target="_blank" rel="noopener noreferrer">Explore RoutixAI models</a></p>
+  </template>
   <template id="provider-overview-venice">
     <h3>Privacy by model</h3>
     <p>Venice routes requests through a proxy that removes identifying metadata. Private models run on Venice hardware or with partners that agree to zero data retention. With Anonymous models, the upstream provider may retain your prompts.</p>
@@ -297,6 +317,39 @@ resp = client.chat.completions.create(
     </section>
   </div>
 
+  <div class="routix-veil" data-routix-modal hidden role="dialog" aria-modal="true" aria-labelledby="routix-title" aria-describedby="routix-description">
+    <section class="routix-panel" data-routix-panel>
+      <span class="gateway-glass-tiles" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+      <header class="routix-header">
+        <a class="routix-brand" href="https://routixai.online" target="_blank" rel="noopener noreferrer" aria-label="RoutixAI official website (opens in a new tab)"><span class="routix-brand-mark" role="img" aria-label="RoutixAI logo"></span><span>RoutixAI<span class="routix-brand-caption">AI API Gateway</span></span></a>
+        <button type="button" class="icon-button routix-close" data-routix-close aria-label="Close RoutixAI promotion"><i data-lucide="x"></i></button>
+      </header>
+      <div class="routix-story">
+        <p class="routix-eyebrow">NEW AI GATEWAY</p>
+        <h2 id="routix-title" tabindex="-1" data-routix-title>One API. Multiple AI Providers. Flexible Pricing.</h2>
+        <p class="routix-description" id="routix-description">Meet RoutixAI — a unified AI API gateway with OpenAI and Anthropic compatibility. Access multiple AI models, explore transparent pricing, and pay for what you use.</p>
+        <dl class="routix-benefits">
+          <div><dt><i data-lucide="layers"></i>Unified API</dt><dd>Access multiple AI providers through one integration.</dd></div>
+          <div><dt><i data-lucide="wallet"></i>Flexible Billing</dt><dd>Choose a plan or top up and pay per request.</dd></div>
+          <div><dt><i data-lucide="code"></i>Developer Friendly</dt><dd>Compatible with popular AI coding tools and SDKs.</dd></div>
+        </dl>
+      </div>
+      <section class="routix-showcase" aria-labelledby="routix-showcase-title">
+        <div class="routix-showcase-heading"><h3 id="routix-showcase-title">A closer look</h3><span>Open an image to inspect</span></div>
+        <div class="routix-images">
+          <figure><a href="assets/routixai-gpt-6-3-astra.png" target="_blank" rel="noopener noreferrer" aria-label="Inspect the supplied GPT 6.3 Astra result screenshot (opens in a new tab)"><img data-promo-image data-src="assets/routixai-gpt-6-3-astra.png" alt="Supplied model-result screenshot naming gpt-6.3-astra as the top library candidate." width="1752" height="876" decoding="async"></a><figcaption><strong>GPT 6.3 Astra</strong><span>Supplied model-result example</span></figcaption></figure>
+          <figure><a href="assets/routixai-deepseek-v4-1-flash-1214.png" target="_blank" rel="noopener noreferrer" aria-label="Inspect the supplied DeepSeek V4.1 Flash 1214 result screenshot (opens in a new tab)"><img data-promo-image data-src="assets/routixai-deepseek-v4-1-flash-1214.png" alt="Supplied model-result screenshot naming deepseek-v4.1-flash-1214 as the top library candidate." width="1755" height="867" decoding="async"></a><figcaption><strong>DeepSeek V4.1 Flash 1214</strong><span>Supplied model-result example</span></figcaption></figure>
+        </div>
+        <p class="routix-catalog-note">Check the catalog for current model availability, pricing and plan limits.</p>
+      </section>
+      <footer class="routix-footer">
+        <div class="routix-cta"><a class="button-primary" data-routix-cta data-track-action="signup" data-track-provider="routixai" href="https://routixai.online/login?ref=vlTlJevJHVqZWJZB" target="_blank" rel="noopener noreferrer">Get Started<i data-lucide="arrow-up-right"></i></a><a class="routix-models" data-track-action="docs" data-track-provider="routixai" href="https://routixai.online/models" target="_blank" rel="noopener noreferrer">Explore Models<i data-lucide="arrow-right"></i></a></div>
+        <p>Free daily allowances · Plans from $4/month · Balance top-ups</p>
+        <button type="button" class="routix-dismiss" data-routix-close>Continue browsing API Hub</button>
+      </footer>
+    </section>
+  </div>
+
   <script>
     // A failed script must not be presented as a successful empty search.
     function directoryLoadFailed() {
@@ -307,7 +360,7 @@ resp = client.chat.completions.create(
     }
     document.querySelector('[data-directory-retry]').addEventListener('click', function () { location.reload(); });
   </script>
-  <script src="js/icons.js"></script><script src="js/providers.js" onerror="directoryLoadFailed()"></script><script src="js/adapters.js" onerror="directoryLoadFailed()"></script><script src="js/analytics.js"></script><script src="js/views.js" onerror="directoryLoadFailed()"></script><script src="js/theme.js"></script>
-  <script>if (!window.Views?.ready) directoryLoadFailed();</script>
+  <script defer src="js/icons.js?v=c9d8c57c96a1"></script><script defer src="js/providers.js?v=90ff57c9e7b9" onerror="directoryLoadFailed()"></script><script defer src="js/adapters.js?v=6f8657bb9add" onerror="directoryLoadFailed()"></script><script defer src="js/analytics.js?v=2a835addc22c"></script><script defer src="js/gridbot-campaign.js?v=8916edb73500"></script><script defer src="js/views.js?v=99cc566dc9bf" onerror="directoryLoadFailed()"></script><script defer src="js/theme.js?v=f0832cc3f0cf"></script>
+  <script>document.addEventListener('DOMContentLoaded', function () { if (!window.Views?.ready) directoryLoadFailed(); });</script>
 </body>
 </html>

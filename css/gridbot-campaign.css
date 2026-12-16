@@ -1,0 +1,129 @@
+/* Scoped campaign palette and replaceable artwork. */
+.gridbot-campaign { --gb-blue:#2563eb; --gb-royal:#1d4ed8; --gb-indigo:#4338ca; --gb-cyan:#a5f3fc; --gb-paper:#fff; --gb-ink:#151827; --gb-muted:#565b70; --gb-line:#d8dbe8; font-family:var(--font-body,'DM Sans',system-ui,sans-serif); box-sizing:border-box; }
+.gridbot-campaign *, .gridbot-campaign *::before, .gridbot-campaign *::after { box-sizing:border-box; }
+.gridbot-campaign h2, .gridbot-campaign h3, .gridbot-campaign p { margin:0; }
+.gridbot-campaign button, .gridbot-campaign a { font:inherit; cursor:pointer; }
+.gridbot-campaign svg { width:18px; height:18px; flex-shrink:0; }
+.gridbot-campaign a { text-decoration:none; }
+.gridbot-campaign :focus-visible { outline:3px solid #2563eb; outline-offset:4px; }
+.gridbot-campaign [hidden] { display:none!important; }
+.gridbot-label { display:inline-flex; align-items:center; width:fit-content; font-size:10px; font-weight:700; letter-spacing:.09em; line-height:1.5; }
+.gridbot-art { display:block; width:100%; height:auto; object-fit:contain; aspect-ratio:1; }
+[data-gridbot-banner] { margin-bottom:24px; }
+.gridbot-banner { position:relative; isolation:isolate; display:flex; align-items:center; justify-content:space-between; min-height:130px; padding:16px 24px; overflow:hidden; border-radius:16px; color:#fff; background:linear-gradient(115deg,#153baf 0%,#2563eb 58%,#4338ca 100%); }
+.gridbot-banner::before { content:''; position:absolute; inset:0; pointer-events:none; border:1px solid rgb(255 255 255 / .22); border-radius:inherit; }
+.gridbot-banner-copy { position:relative; z-index:1; min-width:0; max-width:calc(100% - 145px); }
+.gridbot-banner .gridbot-label { color:#cffafe; }
+.gridbot-banner h2 { font-size:23px; font-weight:700; line-height:1.25; letter-spacing:-.025em; margin:3px 0 10px; }
+.gridbot-banner-actions, .gridbot-feature-actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px 16px; }
+.gridbot-explore { display:inline-flex; align-items:center; justify-content:center; gap:10px; font-weight:600!important; transition:background-color .18s ease,transform .18s ease; }
+.gridbot-banner-cta { min-height:38px; padding:7px 16px; border-radius:30px; background:#102e89; border:1px solid rgb(165 243 252 / .45); color:#fff; font-size:12px!important; }
+.gridbot-banner-cta:hover { background:#0c246c; }
+.gridbot-banner-actions button, .gridbot-feature-actions button { display:inline-flex; align-items:center; gap:6px; min-height:44px; padding:0; background:transparent; border:0; color:inherit; font-size:12px; font-weight:600; }
+.gridbot-banner-actions button:hover, .gridbot-feature-actions button:hover { text-decoration:underline; text-underline-offset:4px; }
+.gridbot-banner :focus-visible, .gridbot-feature :focus-visible { outline-color:#fef08a; }
+.gridbot-banner-visual { position:absolute; right:24px; top:50%; width:118px; transform:translateY(-50%); }
+.gridbot-banner-visual::before { content:''; position:absolute; inset:-28px; border-radius:50%; background:rgb(165 243 252 / .09); }
+.gridbot-art-banner { position:relative; transform:rotate(-9deg); filter:drop-shadow(5px 9px 9px rgb(12 26 89 / .3)); }
+.gridbot-glint { position:absolute; top:2px; left:-18px; width:7px; height:7px; background:#facc15; transform:rotate(35deg); border-radius:1px; }
+.gridbot-banner-note { color:var(--muted,#9aa8c2); font-size:11px; line-height:1.6; margin:8px 2px 0!important; }
+[data-gridbot-feature] { margin:32px 0 8px; }
+.gridbot-feature { display:flex; align-items:center; gap:clamp(24px,4vw,40px); padding:30px; border-radius:16px; background:linear-gradient(130deg,#142c78,#22225e); color:#fff; }
+.gridbot-feature-visual { width:138px; flex:0 0 138px; }
+.gridbot-art-feature { transform:rotate(-6deg); filter:drop-shadow(5px 12px 12px rgb(4 10 34 / .3)); }
+.gridbot-feature-copy { flex:1; min-width:0; }
+.gridbot-feature .gridbot-label { color:#a5f3fc; font-size:10px; }
+.gridbot-feature h2 { font-size:clamp(22px,2.5vw,28px); line-height:1.25; font-weight:700; letter-spacing:-.025em; margin:8px 0 10px; }
+.gridbot-feature-copy>p { color:#e0e7ff; font-size:13px; line-height:1.65; max-width:65ch; }
+.gridbot-feature-category { font-size:11px!important; margin-top:8px!important; color:#c7d2fe!important; }
+.gridbot-feature-actions { margin-top:16px; }
+.gridbot-feature-cta { background:#fff; color:#182555; padding:10px 18px; min-height:44px; border-radius:30px; font-size:13px!important; }
+.gridbot-feature-cta:hover { background:#cffafe; }
+.gridbot-feature-disclosure { margin-top:16px; color:#e0e7ff; font-size:11px; line-height:1.7; }
+.gridbot-feature-disclosure summary { cursor:pointer; padding:6px 0; min-height:32px; width:fit-content; }
+.gridbot-feature-disclosure p { padding-top:8px; max-width:72ch; }
+.gridbot-dialog { position:fixed; inset:0; width:min(420px,calc(100% - 32px)); height:fit-content; max-height:calc(100dvh - 40px); margin:auto; padding:0; border:0; overflow-x:hidden; overflow-y:auto; background:transparent; color:var(--gb-ink); scrollbar-width:thin; scrollbar-color:#9ba9cf transparent; overscroll-behavior:contain; }
+.gridbot-dialog:not([open]) { display:none; }
+.gridbot-dialog::backdrop { background:rgb(0 0 0 / .45); backdrop-filter:blur(4px); }
+.gridbot-ticket { position:relative; filter:drop-shadow(0 14px 24px rgb(12 20 58 / .22)); }
+.gridbot-ticket-main { background:linear-gradient(180deg,#f3e8ff 0%,#fce7f3 18%,var(--gb-paper) 58%); border-radius:24px 24px 0 0; padding:18px 24px 16px; }
+.gridbot-ticket-header { display:flex; justify-content:space-between; align-items:center; gap:12px; }
+.gridbot-ticket-header .gridbot-label { color:#fff; background:linear-gradient(115deg,#b91cca,#a21caf); padding:6px 12px; border-radius:30px; font-size:10px; letter-spacing:.07em; }
+.gridbot-close { display:grid; place-items:center; flex-shrink:0; width:36px; height:36px; border:1px solid rgb(86 72 118 / .15); background:rgb(255 255 255 / .7); border-radius:50%; color:#3d3357; padding:0; }
+.gridbot-close:hover { background:#fff; }
+.gridbot-ticket-visual { position:relative; display:grid; place-items:center; height:190px; margin:8px 0 16px; }
+.gridbot-art-modal { width:166px; transform:rotate(-9deg); filter:drop-shadow(4px 12px 12px rgb(47 55 159 / .22)); z-index:1; }
+.gridbot-confetti { position:absolute; width:7px; height:7px; border-radius:1px; background:#b9a3ea; transform:rotate(25deg); }
+.confetti-one { left:22px; top:40px; opacity:.6; }
+.confetti-two { right:24px; top:64px; background:#7dd3fc; transform:rotate(-20deg); }
+.confetti-three { left:48px; bottom:30px; width:5px; height:5px; opacity:.45; }
+.confetti-four { right:44px; bottom:24px; width:9px; height:9px; opacity:.5; }
+.gridbot-platform-label { font-size:11px; line-height:1.5; color:var(--gb-muted); margin-bottom:5px!important; }
+.gridbot-ticket-copy h2 { font-size:26px; line-height:1.25; font-weight:700; letter-spacing:-.03em; }
+.gridbot-ticket-copy h2:focus { outline:none; }
+.gridbot-ticket-copy>#gridbot-description { color:var(--gb-muted); font-size:14px; line-height:1.6; margin:10px 0 18px; }
+.gridbot-modal-cta { width:100%; min-height:52px; border-radius:30px; background:#0a0a0a; color:#fff; padding:12px 20px; font-size:14px!important; }
+.gridbot-modal-cta:hover { background:#242437; }
+.gridbot-learn { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; min-height:40px; margin-top:6px; padding:4px 12px; border:0; background:transparent; color:var(--gb-royal); font-size:12px!important; font-weight:600!important; }
+.gridbot-learn:hover { text-decoration:underline; text-underline-offset:4px; }
+.gridbot-learn[aria-expanded=true] svg { transform:rotate(-90deg); }
+.gridbot-perforation { position:relative; height:24px; background:var(--gb-paper); mask:radial-gradient(circle 12px at left center,transparent 98%,#000 100%) left / 51% 100% no-repeat,radial-gradient(circle 12px at right center,transparent 98%,#000 100%) right / 51% 100% no-repeat; }
+.gridbot-perforation::after { content:''; position:absolute; top:50%; left:24px; right:24px; border-top:1.5px dashed var(--gb-line); }
+.gridbot-ticket-stub { padding:12px 24px 24px; background:var(--gb-paper); border-radius:0 0 24px 24px; }
+.gridbot-stub-title { font-size:13px; font-weight:700; line-height:1.5; margin-bottom:5px!important; }
+#gridbot-risk { color:var(--gb-muted); font-size:12px; line-height:1.6; }
+.gridbot-referral-note { color:var(--gb-muted); font-size:11px; line-height:1.5; margin-top:7px!important; }
+.gridbot-details { padding-top:20px; margin-top:16px; border-top:1px solid var(--gb-line); color:var(--gb-muted); font-size:12px; line-height:1.7; }
+.gridbot-details h3 { color:var(--gb-ink); font-size:14px; font-weight:700; line-height:1.5; margin:0 0 8px; }
+.gridbot-details p+p { margin-top:8px; }
+.gridbot-details ul { padding-left:18px; margin:12px 0 20px; }
+.gridbot-details li { padding-left:2px; margin:5px 0; }
+.gridbot-dialog[open] .gridbot-ticket { animation:gridbot-arrive .28s cubic-bezier(.16,1,.3,1); }
+@keyframes gridbot-arrive { from { opacity:.75; transform:translateY(12px) scale(.98); } to { opacity:1; transform:none; } }
+:root[data-theme=dark] .gridbot-dialog, .page-docs .gridbot-dialog { --gb-paper:#181c30; --gb-ink:#f5f6ff; --gb-muted:#c3c9e0; --gb-line:#454b68; --gb-royal:#a5baff; }
+:root[data-theme=dark] .gridbot-ticket-main, .page-docs .gridbot-ticket-main { background:linear-gradient(180deg,#302448,#28253f 25%,var(--gb-paper) 58%); }
+:root[data-theme=dark] .gridbot-close, .page-docs .gridbot-close { background:#37324f; color:#f5f6ff; border-color:#67627e; }
+:root[data-theme=dark] .gridbot-close:hover, .page-docs .gridbot-close:hover { background:#484261; }
+.page-docs [data-gridbot-banner] { margin-bottom:32px; }
+.page-docs .gridbot-banner h2, .page-docs .gridbot-feature h2 { color:#fff; }
+@media (max-width:600px) {
+  .gridbot-banner { min-height:134px; padding:16px; }
+  .gridbot-banner h2 { font-size:20px; }
+  .gridbot-banner-visual { width:90px; right:16px; }
+  .gridbot-banner-copy { max-width:calc(100% - 102px); }
+  .gridbot-banner-actions { gap:0 10px; }
+  .gridbot-banner-cta { padding:7px 12px; }
+  .gridbot-banner-actions button { min-height:32px; font-size:11px; }
+  .gridbot-feature { padding:24px; gap:20px; align-items:flex-start; }
+  .gridbot-feature-visual { width:84px; flex-basis:84px; margin-top:12px; }
+  .gridbot-feature h2 { font-size:22px; }
+}
+@media (max-width:420px) {
+  .gridbot-feature { flex-direction:column; }
+  .gridbot-feature-visual { width:92px; flex-basis:auto; margin:0; }
+  .gridbot-dialog { width:calc(100% - 24px); max-height:calc(100dvh - 24px); }
+  .gridbot-ticket-main { padding:14px 20px 12px; }
+  .gridbot-ticket-visual { height:166px; margin:6px 0 12px; }
+  .gridbot-art-modal { width:146px; }
+  .gridbot-ticket-stub { padding:10px 20px 20px; }
+}
+@media (max-height:720px) {
+  .gridbot-ticket-visual { height:138px; margin-bottom:10px; }
+  .gridbot-art-modal { width:122px; }
+}
+@media (max-height:600px) {
+  .gridbot-ticket-main { padding:12px 20px 8px; }
+  .gridbot-ticket-visual { height:108px; margin:4px 0 8px; }
+  .gridbot-art-modal { width:96px; }
+  .gridbot-ticket-copy h2 { font-size:24px; }
+  .gridbot-ticket-copy>#gridbot-description { margin:6px 0 12px; }
+  .gridbot-ticket-stub { padding:8px 20px 16px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .gridbot-dialog[open] .gridbot-ticket { animation:none; }
+  .gridbot-campaign *, .gridbot-campaign *::before, .gridbot-campaign *::after { transition:none!important; scroll-behavior:auto!important; }
+}
+@media (forced-colors:active) {
+  .gridbot-banner, .gridbot-feature, .gridbot-ticket-main, .gridbot-ticket-stub, .gridbot-perforation { background:Canvas; color:CanvasText; border:1px solid CanvasText; }
+  .gridbot-label, .gridbot-explore, .gridbot-close { forced-color-adjust:auto; background:ButtonFace; color:ButtonText; border:1px solid ButtonText; }
+}

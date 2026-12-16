@@ -1,4 +1,8 @@
-# Free API Providers 2026
+# API-HUB
+
+Primary public address: **https://api-hub-2026.tsmhabib03.workers.dev/**.
+
+Alternative mirror: **https://new-free-api-providers-2026.vercel.app/**. Keep Vercel available if the primary address becomes inaccessible. Use the Workers address when sharing the site; both deployments identify it as the canonical location. Browser and social-preview titles use **API-HUB** (and **API-HUB | Setup guides** on the guides page).
 
 A static API directory for developers using Claude Code, Codex CLI, and compatible clients. Search providers or documented models, combine checkbox filters, and inspect a provider before following its sign-up link.
 
@@ -29,15 +33,17 @@ Visit http://localhost:8080. No backend or API key is required to browse. The si
 
 Existing provider records remain the source of truth. Optional fields can add new categories, documented auth methods, feature data, and published metrics:
 
-The directory contains 81 providers. The first pinned row pairs PixRouter with XingChiAPI. AgentRouter and Token Forge follow. On narrow screens the cards stack in that order. A single card in the last row of a grid spans the available width. ArtBloom and HCNsec are in the Disabled archive. Click a card or activate its title with the keyboard to open its details. The single **Get Started** link opens the provider directly. PixRouter carries **Image Generation**, with no confirmed free-credit claim. Token Forge carries **Starter credit (amount not confirmed)**. AgentRouter lists exactly `gpt-6-astra`, `gpt-6.1-sol`, and `gpt-5.6-sol`.
+The directory contains 82 providers. The first pinned row pairs PixRouter with RoutixAI, with matching card dimensions and red/crimson versus blue/cyan edge lighting. XingChiAPI and OmniAI share the next row for comparing bonuses; FreeGG and AgentRouter sit on the bottom row. OmniAI uses a full-width violet strip with $1,000 Astra & Sol credits and a separated $288 daily rewards line. Token Forge remains searchable in More gateways. On narrow screens the cards stack in that order. A single card in the last row of a grid spans the available width. ArtBloom and HCNsec are in the Disabled archive. Click a card or activate its title with the keyboard to open its details. The single **Get Started** link opens the provider directly. PixRouter carries **Image Generation**, with no confirmed free-credit claim. Token Forge carries **Starter credit (amount not confirmed)**. AgentRouter lists exactly `gpt-6-astra`, `gpt-6.1-sol`, and `gpt-5.6-sol`.
 
 Non-pinned providers follow dated public evidence and service categories. **Install needed** shows seven cards by default. Other sections show up to six before **Show all (N)**. **Needs review** and **Disabled** start collapsed. Search covers every record, including section tails and archives; search and quick filters expand matching sections. Installed tools appear as **Utim -> Qoder -> ZCode -> FREE-PI -> OmniRush (Unverified) -> MarsAI -> Qronos**. Helyx remains archived with signup disabled; ThreeRouter was removed at the owner's request.
 
-**Recently Added** opens from the shortcut near the page heading. Select a provider or use the previous and next buttons to update its featured card. The browser keeps the original ten curated picks in **This week** and **Earlier**, with complete counts and original addition dates; the week begins Monday in Manila. When fewer than five priority picks qualify, eligible records fill the remaining places newest first. Other providers stay accessible through category browsing and search. Venice leads with a free chat allowance and a credit-based developer API. Ordinary listings require a dated **Checked** record with evidence of a live site, signup, and public terms. Patchbay, OpenMinds 公益站, WindFlow API, TurboRouter, OmniAi and FreeGG qualify through dated research on their public account paths. Each featured card states **Not tested for inference**. The weekly Manila-time **Spotlight** requires recent successful account and inference evidence and appears when a provider qualifies. Same-software observations appear only in details and do not affect ranking.
+**Recently Added** opens from the shortcut near the page heading. Select a provider or use the previous and next buttons to update its featured card. RoutixAI leads the original ten curated picks in **This week** and **Earlier**, with complete counts and original addition dates; the week begins Monday in Manila. When fewer than five priority picks qualify, eligible records fill the remaining places newest first. Other providers stay accessible through category browsing and search. Venice retains its free chat allowance and credit-based developer API listing. Ordinary listings require a dated **Checked** record with evidence of a live site, signup, and public terms. RoutixAI, Patchbay, OpenMinds 公益站, WindFlow API, TurboRouter, OmniAi and FreeGG qualify through dated research on their public account paths. Each featured card states **Not tested for inference**. The weekly Manila-time **Spotlight** requires recent successful account and inference evidence and appears when a provider qualifies. Same-software observations appear only in details and do not affect ranking.
+
+**Meet RoutixAI** near the directory heading and in the footer opens its promotional dialog. GridBot keeps first-arrival priority when its campaign is present. RoutixAI's own first-visit behavior remains available when that campaign is absent. Its versioned `aip2026.routix-promotion` preference uses guarded local/session storage and memory fallback; it never changes the community notice preference. The dialog includes exactly two owner-supplied model-result PNGs, uncropped with full-size inspection links, the exact referral `https://routixai.online/login?ref=vlTlJevJHVqZWJZB`, and `https://routixai.online/models`. Model access and limits vary by plan. The brand logo is resized to 160px (32KB); the two screenshots total about 229KB. No runtime dependency was added. CSS is scoped in `css/gateway-promotion.css`; decorative loops pause offscreen/behind dialogs and respect reduced motion.
 
 AetherAI and Byesu API retain their exact referral links `https://aether.cesiummc.space/sign-up?aff=XfVv` and `https://byesu.com/sign-up?aff=CCci`, with **Referral** badges. FreeGG and XingChiAPI also disclose referral destinations. AetherAI reuses the GoRouter logo; Byesu uses `assets/byesu-logo.jpg`. EMTF's destination now uses the `.site` migration explicitly published by its old domain, preserving `aff=EAWX`.
 
-The November 17 recheck leaves **Needs review: 2** (GeminiAPI's unfinished-service announcement and fxqidian's conflicting signup evidence). FreeGG moves to More gateways, EMTF and FreeModel.dev to Paid / unconfirmed, and Buds AI to Disabled following HTTP 530 tunnel failures. Current provider-listed catalogs contain 8 AetherAI, 17 EMTF and 18 fxqidian IDs; no inference or model authenticity is claimed.
+The November 17 recheck leaves **Needs review: 2** (GeminiAPI's unfinished-service announcement and fxqidian's conflicting signup evidence). FreeGG is now pinned; EMTF and FreeModel.dev to Paid / unconfirmed, and Buds AI to Disabled following HTTP 530 tunnel failures. Current provider-listed catalogs contain 8 AetherAI, 17 EMTF and 18 fxqidian IDs; no inference or model authenticity is claimed.
 
 Directory and setup controls use at least 44px touch areas. Category columns follow usable width, New cards fit narrow strips, long labels wrap, and dialogs/drawers scroll within safe-area-aware viewport bounds.
 
@@ -101,6 +107,28 @@ The approved preview passed real-browser ordering, complete-search, expansion, q
 
 ## Hosting and anonymous click events
 
-Vercel serves the directory and `api/events.js`. The receiver accepts only allowlisted event properties, validates same-origin requests, and writes basic events to Vercel logs. The client adds no cookies, identifiers, raw searches, URLs or referral codes, and honors DNT/GPC. No analytics dashboard or database is included. Platform access logs are separate from application event payloads.
+Vercel serves the directory and `api/events.js`. Cloudflare Workers serves the same public site through `wrangler.jsonc`, with a native event receiver in `cloudflare/worker.mjs`. Both receivers accept only allowlisted event properties, validate same-origin requests, and write basic events to platform logs. The client adds no cookies, identifiers, raw searches, URLs or referral codes, and honors DNT/GPC. No analytics dashboard or database is included. Platform access logs are separate from application event payloads.
 
 GitHub Pages can serve the static directory but cannot run the Vercel event receiver. Local static browsing also works without analytics. Deployment protection remains a Vercel project setting.
+
+### Cloudflare Workers
+
+Production: https://api-hub-2026.tsmhabib03.workers.dev/
+
+Run `npm run build:static` to copy only the public website into `dist/`, and `npm run test:cloudflare` to verify public-file isolation and the Worker receiver. `npm run deploy:cloudflare` rebuilds and deploys to the `api-hub-2026` Worker. Its account subdomain is `tsmhabib03`; other account Workers retain their names. The previous `new-free-api-providers-2026` address redirects to the new hostname through `cloudflare/redirect.jsonc`.
+
+In Cloudflare's Git-connected build settings, leave the optional build command blank because Wrangler runs `build:static` itself. Set deploy command to `npm run deploy:cloudflare`, root to the repository root and Worker name to `api-hub-2026`. Commit/push the configuration and public website first; CLI deployment alone does not update GitHub. Keep production publicly accessible and optionally protect previews. Vercel remains available during migration.
+
+Public assets include neither `.env*` nor local screenshots/tests/research files. The generated provider-category map stays outside `dist/` and is bundled into the Worker. Asset caching lives in `cloudflare/_headers`. The build creates content-hashed `/static/` URLs for CSS, JavaScript, images and fonts and rewrites their references. Those URLs cache for one year with `immutable`; HTML and compatibility CSS/JS paths revalidate. New content gets a new URL. The Worker maps `/` to `index.html`, preserves `/setup.html`, and routes only `/api/events` through the anonymous event receiver. Search filters are evaluated once per render, SVG icon templates are reused, and returning to a tab no longer rebuilds the directory unless time-dependent data expired.
+
+## December 16 provider and loading update
+
+FreeGG replaces Token Forge in the fifth pin and lists owner-supplied `gpt-6.1-sol` availability. Its description covers the unified gateway/admin dashboard and password/GitHub login. Public settings disable password registration and daily check-in. Exact referral links remain unchanged.
+
+XingChiAPI displays 300 daily bonus API credits alongside its existing $1,000 subscriber offer. OmniAI displays the owner-supplied “Get $1,000 in Astra & Sol credits, plus $288 in daily rewards!” in a violet two-column offer treatment on cards and in details. No account, reward-redemption or inference verification is implied.
+
+The directory self-hosts licensed DM Sans and JetBrains Mono fonts, downloads hidden RoutixAI screenshots when opened, uses compact WebP logos, and defers offscreen category rendering. Search reuses normalized provider text and batches typing updates. CSS/JS references use content hashes with bounded caching. Local static browsing remains supported.
+
+## Six pinned providers
+
+Curated pins are PixRouter → RoutixAI → XingChiAPI → OmniAI → FreeGG → AgentRouter. Desktop pairs XingChiAPI and OmniAI for bonus comparison, with FreeGG and AgentRouter on the bottom row. At narrower widths the same DOM order stacks. OmniAI keeps its referral URL and dated listing evidence, and remains in Recently Added. Its pinned card uses a violet full-width strip with $1,000 Astra & Sol credits and a separated $288 daily rewards line; the details dialog retains its two-column offer.

@@ -1,0 +1,6 @@
+{
+  "name": "new-free-api-providers-2026",
+  "main": "redirect.mjs",
+  "compatibility_date": "2026-12-16",
+  "workers_dev": true
+}

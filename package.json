@@ -5,7 +5,10 @@
   "main": "index.js",
   "scripts": {
     "test": "node --test tests/directory.test.cjs tests/analytics-receiver.test.cjs",
-    "build:css": "tailwindcss -i ./css/src/tailwind.css -o ./css/tailwind.css --minify"
+    "build:css": "tailwindcss -i ./css/src/tailwind.css -o ./css/tailwind.css --minify",
+    "build:static": "node scripts/build-static.cjs",
+    "deploy:cloudflare": "wrangler deploy",
+    "test:cloudflare": "npm run build:static && node --test tests/cloudflare.test.cjs"
   },
   "repository": {
     "type": "git",
@@ -20,6 +23,7 @@
   },
   "homepage": "https://github.com/TsmHabib03/NEW-FREE-API-PROVIDERS-2026#readme",
   "devDependencies": {
-    "tailwindcss": "^3.4.17"
+    "tailwindcss": "^3.4.17",
+    "wrangler": "^4.173.1"
   }
 }

@@ -1,8 +1,8 @@
 ﻿/* Evidence-derived directory ordering. Similar software never affects rank. */
 (() => {
   const providers = Array.isArray(window.PROVIDERS) ? window.PROVIDERS : [];
-  const PINNED = ['pixrouter', 'xingchiapi', 'agentrouter', 'tokenforge'];
-  const NEW_PRIORITY = ['venice', 'patchbay', 'openminds', 'windflow', 'nous', 'fujcloud', 'turborouter', 'omniai', 'freegg', 'aetherai'];
+  const PINNED = ['pixrouter', 'routixai', 'xingchiapi', 'omniai', 'freegg', 'agentrouter'];
+  const NEW_PRIORITY = ['routixai', 'venice', 'patchbay', 'openminds', 'windflow', 'nous', 'fujcloud', 'turborouter', 'omniai', 'freegg', 'aetherai'];
   const NEW_RESEARCH = ['patchbay', 'openminds', 'windflow', 'turborouter', 'omniai', 'freegg'];
   const definitions = [
     ['installed', 'Installed coding tools', 'Install needed', 'Coding apps and terminal agents that need installation.'],
@@ -29,8 +29,8 @@
   const addedTime = p => Date.parse(p.addedAt && `${p.addedAt}T00:00:00+08:00`);
   const checked = p => p.check?.level === 'checked' && p.check.siteLive === true && p.check.signupExists === true && p.check.termsDocumented === true && !!p.check.terms && !!p.check.sources?.length && Number.isFinite(Date.parse(p.check.checkedAt));
   // Selected research listings disclose uncertain signup/terms without a Checked badge.
-  const researchedNew = p => NEW_RESEARCH.includes(p.id) && p.newListing?.siteLive === true && !!p.newListing.accountPath && !!p.newListing.sources?.length && Number.isFinite(Date.parse(p.newListing.checkedAt));
-  const isNew = (p, now=Date.now()) => isLive(p) && !PINNED.includes(p.id) && addedTime(p) <= now &&
+  const researchedNew = p => (NEW_RESEARCH.includes(p.id) || p.recentListing === true) && p.newListing?.siteLive === true && !!p.newListing.accountPath && !!p.newListing.sources?.length && Number.isFinite(Date.parse(p.newListing.checkedAt));
+  const isNew = (p, now=Date.now()) => isLive(p) && (!PINNED.includes(p.id) || p.recentListing === true) && addedTime(p) <= now &&
     ((checked(p) && Date.parse(p.check.checkedAt) <= now) ||
      (researchedNew(p) && Date.parse(p.newListing.checkedAt) <= now));
   const newRank = p => { const i=NEW_PRIORITY.indexOf(p.id); return i<0 ? NEW_PRIORITY.length : i; };
@@ -55,8 +55,12 @@
     {key:'status',title:'Status',options:['live','auth','review','off'].map(value=>({value,label:statusLabel({status:value})}))},
     {key:'protocol',title:'Client routes',options:[{value:'anthropic',label:'Anthropic / Claude Code'},{value:'openai',label:'OpenAI / Codex'}]}
   ];
-  const haystack = p => [p.name,p.id,p.blurb,p.offer,p.serviceType,p.directorySection,...(p.models || []),...(p.badges || [])].join(' ').toLowerCase();
+  const searchIndex = new WeakMap();
+  const haystack = p => {
+    if (!searchIndex.has(p)) searchIndex.set(p, [p.name,p.id,p.blurb,p.offer,p.serviceType,p.directorySection,...(p.models || []),...(p.badges || [])].join(' ').toLowerCase());
+    return searchIndex.get(p);
+  };
   const matches = (p,query='',quick=new Set(),filters={}) => query.toLowerCase().trim().split(/\s+/).filter(Boolean).every(t=>haystack(p).includes(t)) && [...quick].every(key=>quickMatch(p,key)) && Object.entries(filters).every(([key,values])=>!values.size || filterValues(p,key).some(v=>values.has(v)));
   const metrics = p => [['requestsPerMinute','Req/Min','',Infinity],['latencyMs','Latency',' ms',Infinity],['uptimePercent','Uptime %','%',100]].map(([key,label,unit,max])=>{const n=p.metrics?.[key]; const value=typeof n==='number' && Number.isFinite(n) && n>=0 && n<=max ? n : null; return {key,label,value,display:value===null?'Not listed':value.toLocaleString('en-US')+unit};});
-  window.Adapters = {providers,PINNED,pins,sections,canonical,orderVersion:'2026-12-15-v10',esc,isOff,isLive,isCaveat,isRestricted:p=>p.status==='restricted',isAuth:p=>p.status==='auth',statusLabel,isReturned:p=>isLive(p)&&!!p.returnedAt,checked,verified,isNew,newItems,spotlight,weekStart,addedTime,quickMatch,matches,filters,filterValues,categories,authTypes,authLabel,docsUrl:p=>p.docsUrl||p.guide||null,kindLabel:p=>p.serviceType||'',logo:p=>p.logo||'assets/gorouterlogo.png',metrics,features:p=>[['Data format',p.dataFormat||'Not documented'],['Rate limit',p.rateLimit||'Not documented']],stats:{live:providers.filter(isLive).length,total:providers.length},hasProto:(p,k)=>(p.protocol||[]).includes(k),hasFlag:(p,k)=>(p.flags||[]).includes(k)};
+  window.Adapters = {providers,PINNED,pins,sections,canonical,orderVersion:'2026-12-16-v12',esc,isOff,isLive,isCaveat,isRestricted:p=>p.status==='restricted',isAuth:p=>p.status==='auth',statusLabel,isReturned:p=>isLive(p)&&!!p.returnedAt,checked,verified,isNew,newItems,spotlight,weekStart,addedTime,quickMatch,matches,filters,filterValues,categories,authTypes,authLabel,docsUrl:p=>p.docsUrl||p.guide||null,kindLabel:p=>p.serviceType||'',logo:p=>p.logo||'assets/gorouterlogo.png',metrics,features:p=>[['Data format',p.dataFormat||'Not documented'],['Rate limit',p.rateLimit||'Not documented']],stats:{live:providers.filter(isLive).length,total:providers.length},hasProto:(p,k)=>(p.protocol||[]).includes(k),hasFlag:(p,k)=>(p.flags||[]).includes(k)};
 })();

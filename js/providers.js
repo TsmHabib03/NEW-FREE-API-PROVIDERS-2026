@@ -2280,7 +2280,7 @@ window.PROVIDERS = [
     "status": "live",
     "flags": [],
     "addedAt": "2026-09-29",
-    "rank": null,
+    "rank": 11,
     "kind": "gateway",
     "protocol": [
       "anthropic"
@@ -2307,7 +2307,7 @@ window.PROVIDERS = [
     "offer": "Starter credit; amount, eligibility and expiry not confirmed.",
     "guide": "setup.html#tokenforge",
     "featured": false,
-    "directorySection": "Pinned",
+    "directorySection": "More API gateways: terms need evidence",
     "badges": [
       "Starter credit (amount not confirmed)"
     ],
@@ -3084,31 +3084,33 @@ window.PROVIDERS = [
       "newapi"
     ],
     "addedAt": "2026-11-14",
-    "rank": 11,
+    "rank": null,
     "kind": "newapi-gateway",
     "protocol": [],
     "freeShape": "unknown",
     "noCard": false,
     "signupCredit": false,
     "inviteOnly": false,
-    "models": [],
-    "modelsNote": "Catalog requires login (HTTP 401); public model IDs unavailable.",
-    "blurb": "GitHub signup configured. Catalog requires login; free allowance unconfirmed.",
-    "offer": "No public free grant documented. Password signup and daily check-in are disabled.",
+    "models": [
+      "gpt-6.1-sol"
+    ],
+    "modelsNote": "gpt-6.1-sol availability supplied by the directory owner. The public catalog requires login; inference has not been tested.",
+    "blurb": "A unified AI API gateway and admin dashboard with gpt-6.1-sol. Sign in with email or username and password, or use GitHub.",
+    "offer": "GitHub registration is enabled for accounts at least 30 days old. A free allowance is not publicly confirmed.",
     "guide": null,
     "featured": false,
-    "directorySection": "More API gateways: terms need evidence",
+    "directorySection": "Pinned",
     "badges": [
       "Referral",
-      "Catalog requires login",
+      "gpt-6.1-sol",
       "Free allowance unconfirmed"
     ],
     "serviceType": "Hosted API gateway",
     "installNeeded": false,
     "actionLabel": "Get started",
     "evidence": {
-      "checkedAt": "2026-11-17T12:31:53.458Z",
-      "summary": "Home and signup shell reachable; registration and GitHub OAuth enabled, password signup disabled. Pricing returns HTTP 401 and navigation requires authentication. No quantified free grant published.",
+      "checkedAt": "2026-12-16T08:00:00Z",
+      "summary": "Public status settings enable password login, GitHub OAuth and registration; password registration and daily check-in are disabled. The public announcement requires a GitHub account at least 30 days old. gpt-6.1-sol availability was supplied by the directory owner; the pricing catalog requires authentication.",
       "sources": [
         "https://freegg.app/",
         "https://freegg.app/sign-up?aff=JkOS",
@@ -3118,9 +3120,9 @@ window.PROVIDERS = [
       ],
       "inference": "Not tested for inference"
     },
-    "statusNote": "GitHub signup configured; account creation and inference not tested.",
+    "statusNote": "Password login is enabled; password registration and daily check-in are disabled. Account creation and inference have not been tested.",
     "softwareNote": "Same software: New API / One API",
-    "updatedAt": "2026-11-17",
+    "updatedAt": "2026-12-16",
     "newListing": {
       "siteLive": true,
       "accountPath": "GitHub OAuth configured on public signup",
@@ -3136,9 +3138,9 @@ window.PROVIDERS = [
     "check": {
       "level": "research",
       "siteLive": true,
-      "signupExists": false,
+      "signupExists": true,
       "termsDocumented": false,
-      "checkedAt": "2026-11-17T12:31:53.458Z",
+      "checkedAt": "2026-12-16T08:00:00Z",
       "sources": [
         "https://freegg.app/",
         "https://freegg.app/sign-up?aff=JkOS",
@@ -3146,7 +3148,13 @@ window.PROVIDERS = [
         "https://freegg.app/api/pricing",
         "https://freegg.app/api/notice"
       ]
-    }
+    },
+    "recentListing": true,
+    "officialUrl": "https://freegg.app/",
+    "gatewayFeatures": [
+      "Unified AI API gateway and admin dashboard.",
+      "Email/username and password login, plus GitHub sign-in."
+    ]
   },
   {
     "id": "xingchiapi",
@@ -3173,7 +3181,7 @@ window.PROVIDERS = [
     ],
     "modelsNote": "XingChiAPI lists these model families without individual model IDs.",
     "blurb": "This community gateway routes requests to Claude, GPT, Gemini and Antigravity through one API key with session persistence.",
-    "offer": "Subscribe to XingChiAPI and get $1,000 in bonus API credits.",
+    "offer": "Get 300 daily bonus API credits. Subscribe to XingChiAPI and get $1,000 in bonus API credits.",
     "guide": null,
     "featured": false,
     "directorySection": "More API gateways: terms need evidence",
@@ -3185,7 +3193,7 @@ window.PROVIDERS = [
     "actionLabel": "Get started",
     "evidence": {
       "checkedAt": "2026-12-15T05:41:00Z",
-      "summary": "The homepage lists four model families, session persistence and usage-based billing. The directory maintainer confirmed the $1,000 subscriber bonus.",
+      "summary": "The homepage lists four model families, session persistence and usage-based billing. The directory maintainer confirmed the $1,000 subscriber bonus. The directory owner supplied the 300 daily bonus API-credit offer on December 16.",
       "sources": [
         "https://xingchiapi.com/home",
         "https://xingchiapi.com/register?aff=UYPXP6PBYD4X"
@@ -3204,7 +3212,7 @@ window.PROVIDERS = [
         "https://xingchiapi.com/register?aff=UYPXP6PBYD4X"
       ]
     },
-    "updatedAt": "2026-12-15",
+    "updatedAt": "2026-12-16",
     "authType": "api-key",
     "subscriberBonus": {
       "amount": "$1,000",
@@ -3213,7 +3221,11 @@ window.PROVIDERS = [
     "gatewayFeatures": [
       "星驰API公益站 is a community gateway with session persistence and automatic failover.",
       "The homepage shows a POST request to /v1/messages."
-    ]
+    ],
+    "dailyBonus": {
+      "amount": "300",
+      "label": "daily bonus API credits"
+    }
   },
   {
     "id": "patchbay",
@@ -3589,13 +3601,14 @@ window.PROVIDERS = [
   },
   {
     "id": "omniai",
-    "name": "OmniAi",
+    "name": "OmniAI",
     "url": "https://sub.omniai.cc/register?aff=cf09c5d384f2",
-    "logo": "assets/omniai-logo.png",
+    "logo": "assets/omniai-logo-160.webp",
     "status": "live",
     "flags": [],
     "addedAt": "2026-12-09",
-    "rank": 13,
+    "rank": null,
+    "recentListing": true,
     "kind": "gateway",
     "protocol": [
       "anthropic"
@@ -3606,24 +3619,25 @@ window.PROVIDERS = [
     "models": [],
     "modelsNote": "Exact model IDs are undocumented.",
     "blurb": "One AI gateway for Claude, GPT, Gemini, and Antigravity with session persistence.",
-    "offer": "Pricing, free allowance, and usage limits are undocumented.",
+    "offer": "Get $1,000 in Astra & Sol credits, plus $288 in daily rewards!",
     "officialUrl": "https://sub.omniai.cc/",
     "gatewayFeatures": [
       "The provider’s API example uses POST /v1/messages."
     ],
     "guide": null,
     "featured": false,
-    "directorySection": "More API gateways: terms need evidence",
+    "directorySection": "Pinned",
     "badges": [
       "Referral",
-      "Free allowance unconfirmed"
+      "Astra & Sol credits",
+      "Daily rewards"
     ],
     "serviceType": "Hosted API gateway",
     "installNeeded": false,
     "actionLabel": "Get started",
     "evidence": {
       "checkedAt": "2026-12-09T07:03:27.937Z",
-      "summary": "The registration page is reachable. Public settings enable registration and invitation codes, and the dashboard route is available.",
+      "summary": "The registration page is reachable. Public settings enable registration and invitation codes, and the dashboard route is available. The directory owner supplied the $1,000 Astra & Sol credit offer and $288 daily rewards on December 16; account access, reward redemption and inference have not been tested.",
       "sources": [
         "https://sub.omniai.cc/",
         "https://sub.omniai.cc/register?aff=cf09c5d384f2",
@@ -3640,13 +3654,20 @@ window.PROVIDERS = [
         "https://sub.omniai.cc/register?aff=cf09c5d384f2",
         "https://sub.omniai.cc/api/v1/settings/public"
       ]
-    }
+    },
+    "creditPromotion": {
+      "credits": "$1,000",
+      "creditLabel": "Astra & Sol credits",
+      "daily": "$288",
+      "dailyLabel": "Daily rewards"
+    },
+    "updatedAt": "2026-12-16"
   },
   {
     "id": "pixrouter",
     "name": "PixRouter",
     "url": "https://pixrouter.com/sign-up?aff=gzbr",
-    "logo": "assets/pixrouter-logo.png",
+    "logo": "assets/pixrouter-logo-160.webp",
     "status": "live",
     "flags": [],
     "addedAt": "2026-10-25",
@@ -3699,6 +3720,58 @@ window.PROVIDERS = [
         "https://pixrouter.com/docs.html",
         "https://pixrouter.com/static/js/vendor-ui-primitives.d5a7f3402d.js"
       ]
+    }
+  },
+  {
+    "id": "routixai",
+    "name": "RoutixAI",
+    "url": "https://routixai.online/login?ref=vlTlJevJHVqZWJZB",
+    "officialUrl": "https://routixai.online",
+    "docsUrl": "https://routixai.online/models",
+    "logo": "assets/routixai-logo-small-160.webp",
+    "status": "live",
+    "flags": [],
+    "addedAt": "2026-12-15",
+    "rank": null,
+    "kind": "gateway",
+    "protocol": ["openai", "anthropic"],
+    "authType": "api-key",
+    "freeShape": "free-tier",
+    "noCard": false,
+    "signupCredit": false,
+    "inviteOnly": false,
+    "models": [],
+    "modelsNote": "Provider-listed models span OpenAI, Anthropic, Google, DeepSeek and xAI. Model access and limits vary by plan; consult the current catalog. Supplied GPT 6.3 Astra and DeepSeek V4.1 Flash 1214 screenshots are model-result examples, not independent verification.",
+    "blurb": "A pay-as-you-go AI API gateway with OpenAI and Anthropic compatibility, multiple providers, transparent pricing and flexible balance-based billing.",
+    "offer": "Free tier with daily token allowances. Plans: Free, Go $4/month, Plus $10/month, Pro $20/month, Enterprise $50/month. You can also top up and pay per request. Model access and limits vary by plan.",
+    "guide": null,
+    "featured": true,
+    "recentListing": true,
+    "directorySection": "Pinned",
+    "badges": ["AI API Gateway", "Free tier", "Pay per use", "Referral"],
+    "serviceType": "AI API Gateway",
+    "installNeeded": false,
+    "actionLabel": "Get Started",
+    "dataFormat": "OpenAI- and Anthropic-compatible APIs",
+    "rateLimit": "Daily allowances and per-model limits vary by plan; check the catalog.",
+    "gatewayFeatures": [
+      "One integration for models from OpenAI, Anthropic, Google, DeepSeek and xAI.",
+      "Per-1M token pricing, context windows and limits in the model catalog.",
+      "Pay-per-use billing, balance top-ups and usage history.",
+      "Compatible with Claude Code, Cursor, Cline, OpenCode and OpenAI SDK integrations.",
+      "API Base URL: https://routixai.online/v1"
+    ],
+    "evidence": {
+      "checkedAt": "2026-12-15T08:00:00Z",
+      "summary": "Public homepage and catalog reachable. Provider description and plan amounts supplied by the directory owner; availability and plan eligibility should be checked in the current catalog. No account or inference test performed.",
+      "sources": ["https://routixai.online", "https://routixai.online/models"],
+      "inference": "Not tested for inference"
+    },
+    "newListing": {
+      "siteLive": true,
+      "accountPath": "https://routixai.online/login?ref=vlTlJevJHVqZWJZB",
+      "checkedAt": "2026-12-15T08:00:00Z",
+      "sources": ["https://routixai.online", "https://routixai.online/models"]
     }
   },
   {

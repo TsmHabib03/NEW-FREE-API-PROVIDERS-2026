@@ -1,4 +1,7 @@
 node_modules/
+dist/
+.cloudflare/
+.wrangler/
 .vercel/
 .env*
 !.env.example

@@ -1,3 +1,5 @@
+@font-face{font-family:'DM Sans';font-style:normal;font-weight:100 1000;font-display:swap;src:url('../assets/fonts/dm-sans-latin-v17.woff2') format('woff2')}
+@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:100 800;font-display:swap;src:url('../assets/fonts/jetbrains-mono-latin-v24.woff2') format('woff2')}
 :root {
   --canvas:#a49aeb; --surface:#fff; --surface-soft:#f8f9fc; --surface-hover:#f1f3fa;
   --ink:#222331; --muted:#626274; --line:#eeeef4; --accent:#395ed1; --accent-hover:#3154c4;
@@ -93,6 +95,8 @@ h1,h2,h3,p{margin:0} h1{font-size:34px;font-weight:600;letter-spacing:-.035em;li
   color: var(--muted);
   text-wrap: pretty;
 }
+.hosting-links{flex:1 1 100%;margin:0;line-height:1.6;overflow-wrap:anywhere}
+.hosting-links a{text-decoration:underline;text-underline-offset:3px}
 .footer-socials {
   display: flex;
   flex-wrap: wrap;
@@ -455,6 +459,10 @@ input{caret-color:var(--accent)}.category-nav{scrollbar-color:var(--violet-ink) 
   gap:16px;
 }
 .directory-section>.pinned-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+/* Long category lists render as they approach the viewport; native search and anchors remain available. */
+.directory-section[data-section]:not(.archive-section){content-visibility:auto;contain-intrinsic-size:auto 900px}
+.categories-revealed .directory-section[data-section]{content-visibility:visible}
+@media(max-width:730px){.directory-section[data-section]:not(.archive-section){contain-intrinsic-size:auto 2200px}}
 .pinned-grid>.api-card{container-type:inline-size}
 .pinned-grid>.api-card:last-child:nth-child(odd){grid-column:1/-1}
 @container provider-grid (516px <= width < 782px){
@@ -476,6 +484,24 @@ input{caret-color:var(--accent)}.category-nav{scrollbar-color:var(--violet-ink) 
 }
 .subscriber-bonus strong{display:block;font-size:24px;line-height:1.3;letter-spacing:-.025em;margin-bottom:4px}
 .subscriber-bonus strong span{font-size:15px;letter-spacing:0}
+.daily-credit{display:block;margin-top:8px;padding-top:8px;border-top:1px solid color-mix(in srgb,var(--mint-ink) 25%,transparent)}
+.daily-credit b{font-size:16px;font-variant-numeric:tabular-nums}
+/* OmniAI keeps the offer hierarchy with a distinct two-part violet treatment. */
+.omniai-credit-offer{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.85fr);gap:16px;margin:0 0 18px;padding:16px 0;border-block:1px solid color-mix(in srgb,var(--violet-ink) 30%,transparent);color:var(--violet-ink);background:linear-gradient(90deg,var(--violet-soft),transparent);font-variant-numeric:tabular-nums}
+.pinned-grid>[data-provider-id=omniai] .omniai-credit-offer{grid-template-columns:minmax(0,1fr);gap:0;margin:0 -22px 16px;padding:12px 22px;border:0;background:var(--violet-soft)}
+.pinned-grid>[data-provider-id=omniai] .omniai-credit-offer>div{padding:0}
+.pinned-grid>[data-provider-id=omniai] .omniai-credit-offer>div+div{border-left:0;border-top:1px solid color-mix(in srgb,var(--violet-ink) 25%,transparent);margin-top:8px;padding-top:8px}
+.pinned-grid>[data-provider-id=omniai] .omniai-credit-offer strong{font-size:24px;line-height:1.3}
+.pinned-grid>[data-provider-id=omniai] .omniai-credit-offer span{margin-top:3px}
+.pinned-grid>[data-provider-id=omniai] .omniai-credit-offer>div+div{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 6px}
+.pinned-grid>[data-provider-id=omniai] .omniai-credit-offer>div+div strong{font-size:16px}
+.omniai-credit-offer>div{min-width:0;padding-inline:12px}
+.omniai-credit-offer>div+div{border-left:1px solid color-mix(in srgb,var(--violet-ink) 25%,transparent)}
+.omniai-credit-offer strong{display:block;font-size:28px;font-weight:700;line-height:1.2;letter-spacing:-.025em}
+.omniai-credit-offer span{display:block;margin-top:6px;font-size:12px;font-weight:600;line-height:1.5;overflow-wrap:anywhere}
+.prov-card .omniai-credit-offer{margin:20px 0;text-align:left}
+@media(max-width:360px){.omniai-credit-offer{gap:8px}.omniai-credit-offer>div{padding-inline:8px}.omniai-credit-offer strong{font-size:24px}}
+@media(forced-colors:active){.omniai-credit-offer{background:Canvas;color:CanvasText;border-color:CanvasText}.omniai-credit-offer>div+div{border-color:CanvasText}}
 @container (width < 344px){
   .subscriber-bonus{padding-right:22px;background-size:56px auto;background-position:right 4px top 2px}
   .subscriber-bonus strong{padding-right:44px}
