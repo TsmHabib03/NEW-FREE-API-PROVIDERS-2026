@@ -21,7 +21,8 @@
   <link rel="preload" href="assets/fonts/dm-sans-latin-v17.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/directory.css?v=e6a03c8adccb">
   <link rel="stylesheet" href="css/gateway-promotion.css?v=ac4b0ab7d678">
-  <link rel="stylesheet" href="css/gridbot-campaign.css?v=e6213e47e769">
+  <link rel="stylesheet" href="css/gridbot-campaign.css?v=dual-promo-20261217-2">
+  <link rel="stylesheet" href="css/promo-banners.css?v=dual-promo-20261217-2">
 </head>
 <body class="page-list" id="top">
   <a href="#main-content" class="skip-link">Skip to providers</a>
@@ -66,11 +67,11 @@
         <div class="prov-empty" data-search-empty hidden><span class="empty-icon"><i data-lucide="search"></i></span><h3>No APIs found this time.</h3><p>Try another provider or model, or clear a filter to explore more.</p><button type="button" class="button-primary" data-reset-all>Clear search &amp; filters</button></div>
         <noscript><style>[data-directory-loading]{display:none}</style><p>Enable JavaScript to browse the provider directory.</p></noscript>
         <p class="list-note">Offers and availability can change. Check the provider’s dashboard for current terms. “Not documented” means the provider hasn’t published that detail.</p>
-        <div data-gridbot-feature></div>
       </main>
     </div>
     <footer class="footer">
       <div class="footer-shell">
+        <div data-gridbot-feature></div>
         <div class="footer-card">
           <div>
             <div class="brand">
@@ -360,7 +361,7 @@ resp = client.chat.completions.create(
     }
     document.querySelector('[data-directory-retry]').addEventListener('click', function () { location.reload(); });
   </script>
-  <script defer src="js/icons.js?v=c9d8c57c96a1"></script><script defer src="js/providers.js?v=90ff57c9e7b9" onerror="directoryLoadFailed()"></script><script defer src="js/adapters.js?v=6f8657bb9add" onerror="directoryLoadFailed()"></script><script defer src="js/analytics.js?v=2a835addc22c"></script><script defer src="js/gridbot-campaign.js?v=8916edb73500"></script><script defer src="js/views.js?v=99cc566dc9bf" onerror="directoryLoadFailed()"></script><script defer src="js/theme.js?v=f0832cc3f0cf"></script>
+  <script defer src="js/icons.js?v=c9d8c57c96a1"></script><script defer src="js/providers.js?v=90ff57c9e7b9" onerror="directoryLoadFailed()"></script><script defer src="js/adapters.js?v=6f8657bb9add" onerror="directoryLoadFailed()"></script><script defer src="js/analytics.js?v=2a835addc22c"></script><script defer src="js/gridbot-campaign.js?v=dual-promo-20261217-3"></script><script defer src="js/promo-banners.js?v=dual-promo-20261217-2"></script><script defer src="js/views.js?v=99cc566dc9bf" onerror="directoryLoadFailed()"></script><script defer src="js/theme.js?v=f0832cc3f0cf"></script>
   <script>document.addEventListener('DOMContentLoaded', function () { if (!window.Views?.ready) directoryLoadFailed(); });</script>
 </body>
 </html>
