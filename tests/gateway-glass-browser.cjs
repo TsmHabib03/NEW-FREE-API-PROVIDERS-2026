@@ -26,9 +26,7 @@ const server = http.createServer((req,res)=>{
       const page=await context.newPage(),errors=[];
       page.on('pageerror',error=>errors.push(error.message));
       await page.goto(url,{waitUntil:'domcontentloaded'});
-      await page.waitForFunction(()=>window.Views?.ready&&window.GridBotCampaign?.isOpen());
-      await page.keyboard.press('Escape');
-      await page.waitForFunction(()=>!window.GridBotCampaign.isOpen());
+      await page.waitForFunction(()=>window.Views?.ready);
       const slug=(process.argv[3]?'live-':'')+width+'-'+theme;
       const cards=page.locator('.pinned-grid>.gateway-card');
       assert.equal(await cards.count(),2);

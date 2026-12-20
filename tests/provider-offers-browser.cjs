@@ -15,7 +15,7 @@ const server=http.createServer((req,res)=>{const pathname=new URL(req.url,'http:
    const context=await browser.newContext({viewport:{width,height:900},reducedMotion:width===320?'reduce':'no-preference'});
    await context.addInitScript(theme=>localStorage.setItem('aip2026.theme',theme),theme);
    const page=await context.newPage(),errors=[],bad=[];page.on('pageerror',e=>errors.push(e.message));page.on('response',r=>{if(r.status()>=400&&new URL(r.url()).origin===new URL(url).origin)bad.push(r.url());});
-   await page.goto(url,{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>window.Views?.ready&&window.GridBotCampaign?.isOpen());await page.keyboard.press('Escape');
+   await page.goto(url,{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>window.Views?.ready);
    assert.deepEqual(await page.locator('.pinned-grid>[data-provider-id]').evaluateAll(es=>es.map(e=>e.dataset.providerId)),['pixrouter','routixai','xingchiapi','omniai','freegg','agentrouter']);
    if(width>850){
     const positions=await page.locator('.pinned-grid>[data-provider-id]').evaluateAll(es=>es.map(el=>({id:el.dataset.providerId,x:el.getBoundingClientRect().x,y:el.getBoundingClientRect().y})));

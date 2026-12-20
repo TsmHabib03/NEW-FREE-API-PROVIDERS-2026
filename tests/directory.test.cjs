@@ -153,6 +153,29 @@ function harness(fixtures, options = {}) {
   return { context, get, emit, target, change, search, ids, document, windowEvents, storage, session, animations };
 }
 
+test('GridBot and EmotradeX promotions are removed from pages and assets', () => {
+  for (const page of ['index.html', 'setup.html']) {
+    assert.doesNotMatch(source(page), /gridbot|emotradex|promo-banners|featured promos/i);
+  }
+  assert.doesNotMatch(source('js/views.js'), /gridbot|emotradex/i);
+  assert.doesNotMatch(source('README.md'), /gridbot|emotradex|featured promos/i);
+  assert.doesNotMatch(source('tests/gateway-glass-browser.cjs'), /GridBotCampaign/);
+  assert.doesNotMatch(source('tests/provider-offers-browser.cjs'), /GridBotCampaign/);
+  for (const file of [
+    'assets/gridbot/gridbot-original.png',
+    'assets/promos/emotradex-logo.webp',
+    'assets/promos/emotradex-qr.png',
+    'assets/promos/gridbot-qr.png',
+    'css/gridbot-campaign.css',
+    'css/promo-banners.css',
+    'js/gridbot-campaign.js',
+    'js/promo-banners.js',
+    'tests/gridbot-browser.cjs',
+    'design/gridbot-campaign/ARTWORK-BRIEF.md',
+    'design/gridbot-campaign/IMPLEMENTATION.md'
+  ]) assert.equal(fs.existsSync(path.join(root, file)), false, file);
+});
+
 test('canonical order covers all records once and preserves approved pins and installed order', () => {
   const h=harness(), A=h.context.window.Adapters;
   assert.equal(A.providers.length,86);
@@ -949,7 +972,10 @@ test('RoutixAI is a single canonical gateway in pins and Recently Added with exa
 });
 
 test('RoutixAI arrival owns focus, traps keyboard and does not alter community preferences', () => {
-  const h=harness(null,{promo:true,fresh:true,now:DEC15_RELEASE_TIME}),V=h.context.window.Views;
+  const communityPreference=noticeRecord('dismissed');
+  const h=harness(null,{promo:true,storage:new Map([[NOTICE_KEY,communityPreference]]),now:DEC15_RELEASE_TIME}),V=h.context.window.Views;
+  assert.equal(h.get('[data-routix-modal]').hidden,true);
+  V.openRoutix(false,h.get('#main-content'));
   assert.equal(h.get('[data-routix-modal]').hidden,false);
   assert.equal(h.get('[data-community-modal]').hidden,true);
   assert.equal(h.document.activeElement,h.get('[data-routix-title]'));
@@ -971,7 +997,7 @@ test('RoutixAI arrival owns focus, traps keyboard and does not alter community p
   assert.equal(h.get('[data-directory-shell]').inert,false);
   assert.equal(h.get('[data-community-modal]').hidden,true);
   assert.equal(h.storage.get(ROUTIX_KEY),routixRecord('dismissed'));
-  assert.equal(h.storage.has(NOTICE_KEY),false);
+  assert.equal(h.storage.get(NOTICE_KEY),communityPreference);
   V.openRoutix(true);assert.equal(h.get('[data-routix-modal]').hidden,true);
   const opener=h.target('[data-routix-open]');opener.focus();h.emit('click',opener);
   assert.equal(h.get('[data-routix-modal]').hidden,false);
@@ -982,20 +1008,22 @@ test('RoutixAI arrival owns focus, traps keyboard and does not alter community p
 
 test('RoutixAI exits persist independently and storage failures retain session or memory suppression', () => {
   for (const selector of ['[data-routix-close]','[data-routix-modal]']) {
-    const h=harness(null,{promo:true,fresh:true});h.emit('click',h.get(selector));
+    const session=new Map([[NOTICE_KEY,noticeRecord('dismissed')]]);
+    const h=harness(null,{promo:true,session});h.context.window.Views.openRoutix();h.emit('click',h.get(selector));
     assert.equal(h.get('[data-routix-modal]').hidden,true);
     const reload=harness(null,{promo:true,storage:h.storage,session:h.session});
     assert.equal(reload.get('[data-routix-modal]').hidden,true);
-    assert.equal(reload.get('[data-community-modal]').hidden,false);
+    assert.equal(reload.get('[data-community-modal]').hidden,true);
   }
   for (const failure of ['localGetterFails','localReadFails','localWriteFails']) {
-    const h=harness(null,{promo:true,fresh:true,[failure]:true});h.emit('click',h.get('[data-routix-close]'));
+    const session=new Map([[NOTICE_KEY,noticeRecord('dismissed')]]);
+    const h=harness(null,{promo:true,session,[failure]:true});h.context.window.Views.openRoutix();h.emit('click',h.get('[data-routix-close]'));
     assert.equal(h.session.get(ROUTIX_KEY),routixRecord('dismissed'));
     const reload=harness(null,{promo:true,session:h.session,[failure]:true});
     assert.equal(reload.get('[data-routix-modal]').hidden,true);
   }
   const h=harness(null,{promo:true,fresh:true,localGetterFails:true,sessionGetterFails:true});
-  h.emit('click',h.get('[data-routix-close]'));h.context.window.Views.openRoutix(true);
+  h.context.window.Views.openRoutix();h.emit('click',h.get('[data-routix-close]'));h.context.window.Views.openRoutix(true);
   assert.equal(h.get('[data-routix-modal]').hidden,true);
   h.context.window.Views.openRoutix();assert.equal(h.get('[data-routix-modal]').hidden,false);
   h.context.window.Views.openProvider('pixrouter');

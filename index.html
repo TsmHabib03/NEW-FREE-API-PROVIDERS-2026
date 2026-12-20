@@ -21,8 +21,6 @@
   <link rel="preload" href="assets/fonts/dm-sans-latin-v17.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/directory.css?v=e6a03c8adccb">
   <link rel="stylesheet" href="css/gateway-promotion.css?v=ac4b0ab7d678">
-  <link rel="stylesheet" href="css/gridbot-campaign.css?v=dual-promo-20261217-2">
-  <link rel="stylesheet" href="css/promo-banners.css?v=dual-promo-20261217-2">
 </head>
 <body class="page-list" id="top">
   <a href="#main-content" class="skip-link">Skip to providers</a>
@@ -50,7 +48,6 @@
         <button type="button" class="mobile-filter-done button-primary" data-filters-close>Show providers</button>
       </div>
       <main id="main-content" class="directory-main" tabindex="-1">
-        <div data-gridbot-banner></div>
         <div class="discovery-controls">
           <div class="quick-filters" role="group" aria-label="Quick filters">
             <button type="button" data-quick-filter="noCard" aria-pressed="false"><i data-lucide="card-off"></i><i data-lucide="check"></i>No card</button>
@@ -71,7 +68,6 @@
     </div>
     <footer class="footer">
       <div class="footer-shell">
-        <div data-gridbot-feature></div>
         <div class="footer-card">
           <div>
             <div class="brand">
@@ -361,7 +357,7 @@ resp = client.chat.completions.create(
     }
     document.querySelector('[data-directory-retry]').addEventListener('click', function () { location.reload(); });
   </script>
-  <script defer src="js/icons.js?v=c9d8c57c96a1"></script><script defer src="js/providers.js?v=90ff57c9e7b9" onerror="directoryLoadFailed()"></script><script defer src="js/adapters.js?v=6f8657bb9add" onerror="directoryLoadFailed()"></script><script defer src="js/analytics.js?v=2a835addc22c"></script><script defer src="js/gridbot-campaign.js?v=dual-promo-20261217-3"></script><script defer src="js/promo-banners.js?v=dual-promo-20261217-2"></script><script defer src="js/views.js?v=99cc566dc9bf" onerror="directoryLoadFailed()"></script><script defer src="js/theme.js?v=f0832cc3f0cf"></script>
+  <script defer src="js/icons.js?v=c9d8c57c96a1"></script><script defer src="js/providers.js?v=90ff57c9e7b9" onerror="directoryLoadFailed()"></script><script defer src="js/adapters.js?v=6f8657bb9add" onerror="directoryLoadFailed()"></script><script defer src="js/analytics.js?v=2a835addc22c"></script><script defer src="js/views.js?v=99cc566dc9bf" onerror="directoryLoadFailed()"></script><script defer src="js/theme.js?v=f0832cc3f0cf"></script>
   <script>document.addEventListener('DOMContentLoaded', function () { if (!window.Views?.ready) directoryLoadFailed(); });</script>
 </body>
 </html>

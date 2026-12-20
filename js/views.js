@@ -76,12 +76,11 @@
     routixExitTimer = setTimeout(finishRoutixClose, 180);
   }
   function openRoutix(automatic = false, opener = document.activeElement) {
-    if (!automatic) window.GridBotCampaign?.cancelAutomatic?.();
     if (!routix.veil || !routix.panel || !routix.title || !A.providers.some(p => p.id === 'routixai')) return false;
     if (routixIsOpen() && routixExitTimer === null) return false;
     if (automatic && (readRoutix() || noticeIsOpen() || !modal.veil.hidden || !guide.veil.hidden || document.body.classList.contains('filters-open'))) return false;
     if (routixExitTimer !== null) { clearTimeout(routixExitTimer); routixExitTimer = null; }
-    window.GridBotCampaign?.close?.(); closeNotice(); closeModal(); closeFilters();
+    closeNotice(); closeModal(); closeFilters();
     routixFocus = automatic ? $('#main-content') : opener;
     routix.panel.scrollTop = 0;
     routix.veil.classList.remove('is-closing');
@@ -130,7 +129,6 @@
     target?.focus({ preventScroll: true });
   }
   function openNotice(automatic = false, opener = document.activeElement) {
-    if (!automatic) window.GridBotCampaign?.cancelAutomatic?.();
     if (!community.veil || !community.panel || !community.title || !community.reading || noticeIsOpen()) return;
     if (automatic && (readNotice() || routixIsOpen() || !modal.veil.hidden || !guide.veil.hidden || document.body.classList.contains('filters-open'))) return;
     const returnTarget = automatic ? $('#main-content') : opener;
@@ -242,7 +240,6 @@
     refreshIcons();
   }
   function openProvider(id) {
-    window.GridBotCampaign?.cancelAutomatic?.();
     const p = A.providers.find(x => x.id === id);
     if (!p) return;
     closeRoutix('dismissed', true); closeNotice();
@@ -540,7 +537,6 @@
     restoreFocus(filterFocus); filterFocus = null;
   }
   function openFilters() {
-    window.GridBotCampaign?.cancelAutomatic?.();
     closeRoutix('dismissed', true); closeNotice(); closeModal();
     filterFocus = document.activeElement;
     document.body.classList.add('filters-open');
@@ -567,7 +563,6 @@
   });
   document.addEventListener('click',event => {
     const target = event.target;
-    if (target.closest('.gridbot-campaign')) return;
     const promoOpener = target.closest('[data-routix-open]');
     if (promoOpener) { openRoutix(false, promoOpener); return; }
     const noticeOpener = target.closest('[data-community-open]');
@@ -663,7 +658,6 @@
   });
   document.addEventListener('error',event => {
     const img=event.target;
-    if (img.matches?.('[data-gridbot-art]')) return;
     if(img instanceof HTMLImageElement && !img.matches('[data-promo-image]') && !img.src.includes('gorouterlogo.png')) img.src='assets/gorouterlogo.png';
   },true);
   window.addEventListener('resize',() => {if(window.innerWidth>730) closeFilters();measureSticky();});
@@ -691,8 +685,7 @@
   try {
     $$('[data-community-open]').forEach(opener => { opener.hidden = false; });
     $$('[data-routix-open]').forEach(opener => { opener.hidden = false; });
-    // One automatic campaign owns arrival; never chain another popup on dismissal.
-    if (!window.GridBotCampaign?.ready && !openRoutix(true)) openNotice(true);
+    openNotice(true);
   } catch {
     if (routix.veil) routix.veil.hidden = true;
     if (community.veil) community.veil.hidden = true;
