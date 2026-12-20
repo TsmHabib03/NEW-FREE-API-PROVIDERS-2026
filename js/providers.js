@@ -4535,6 +4535,56 @@ window.PROVIDERS = [
     "statusNote": "No provider URL captured; current provider identity/offer cannot be sourced safely."
   },
   {
+    "id": "chatflowsai",
+    "name": "ChatflowsAI",
+    "url": "https://ai.chatflowsai.com/register?aff=RN8XTRA48QJH",
+    "logo": "assets/chatflowsai.jpg",
+    "status": "live",
+    "flags": [],
+    "addedAt": "2026-12-20",
+    "rank": null,
+    "recentListing": true,
+    "kind": "gateway",
+    "protocol": [],
+    "freeShape": "unknown",
+    "noCard": false,
+    "signupCredit": false,
+    "inviteOnly": false,
+    "models": ["Claude", "GPT", "Gemini", "Antigravity"],
+    "modelsNote": "The supplied homepage lists Claude, GPT, Gemini and Antigravity; exact model IDs and current availability are not independently verified. More providers are described as planned.",
+    "blurb": "ChatflowsAI is presented as a unified API for upstream AI models, with session persistence highlighted. The live page title and frontend identify this hostname as Sub2API.",
+    "offer": "The supplied homepage excerpt does not describe pricing, free allowances, rate limits or session-persistence mechanics. Inference has not been tested.",
+    "featured": false,
+    "directorySection": "More API gateways: terms need evidence",
+    "badges": ["Referral"],
+    "serviceType": "Subscription-to-API platform",
+    "installNeeded": false,
+    "actionLabel": "Get Started",
+    "gatewayFeatures": [
+      "Converts subscription-based AI access into a unified API for upstream providers.",
+      "The supplied terminal example shows a POST to /v1/messages routed upstream and returning 200 OK.",
+      "Session persistence is highlighted; its behavior is not described."
+    ],
+    "evidence": {
+      "checkedAt": "2026-12-20T11:25:40Z",
+      "summary": "The provided feature details are owner-supplied. The live page title and frontend identify this hostname as Sub2API; pricing, account access, availability and inference have not been independently verified.",
+      "sources": [
+        "https://ai.chatflowsai.com/home",
+        "https://ai.chatflowsai.com/register?aff=RN8XTRA48QJH"
+      ],
+      "inference": "Not tested for inference"
+    },
+    "newListing": {
+      "siteLive": true,
+      "accountPath": "https://ai.chatflowsai.com/register?aff=RN8XTRA48QJH",
+      "checkedAt": "2026-12-20T11:25:40Z",
+      "sources": [
+        "https://ai.chatflowsai.com/home",
+        "https://ai.chatflowsai.com/register?aff=RN8XTRA48QJH"
+      ]
+    }
+  },
+  {
     "id": "jarvisai",
     "name": "Jarvis AI",
     "url": "https://jarvisai.to/register?aff=NLL9L43WK4EY",
