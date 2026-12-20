@@ -4533,5 +4533,52 @@ window.PROVIDERS = [
       "inference": "Not tested for inference"
     },
     "statusNote": "No provider URL captured; current provider identity/offer cannot be sourced safely."
+  },
+  {
+    "id": "jarvisai",
+    "name": "Jarvis AI",
+    "url": "https://jarvisai.to/register?aff=NLL9L43WK4EY",
+    "logo": "assets/jarvisai.png",
+    "status": "live",
+    "flags": [],
+    "addedAt": "2026-12-20",
+    "rank": null,
+    "recentListing": true,
+    "kind": "coding-service",
+    "protocol": [],
+    "freeShape": "unknown",
+    "noCard": false,
+    "signupCredit": false,
+    "inviteOnly": false,
+    "models": [],
+    "modelsNote": null,
+    "blurb": "Jarvis AI offers developer-focused programming credits and quotas, with integration for the Codex CLI and desktop app, based on the supplied description.",
+    "offer": "The supplied promotion describes daily check-in credits with larger rewards for consecutive streaks, supply boxes worth up to $2,000 for heavy daily users, and $200 per invited friend. Terms and availability are not independently verified.",
+    "featured": false,
+    "directorySection": "Cloud AI apps / resources",
+    "badges": [
+      "Referral",
+      "Daily rewards",
+      "Codex integration"
+    ],
+    "serviceType": "Developer AI service",
+    "installNeeded": false,
+    "actionLabel": "Get Started",
+    "evidence": {
+      "checkedAt": "2026-12-20T11:16:52Z",
+      "summary": "The provider details and promotion were supplied by the directory owner; account access, reward terms, and service availability have not been independently verified.",
+      "sources": [
+        "https://jarvisai.to/register?aff=NLL9L43WK4EY"
+      ],
+      "inference": "Not tested for inference"
+    },
+    "newListing": {
+      "siteLive": true,
+      "accountPath": "https://jarvisai.to/register?aff=NLL9L43WK4EY",
+      "checkedAt": "2026-12-20T11:16:52Z",
+      "sources": [
+        "https://jarvisai.to/register?aff=NLL9L43WK4EY"
+      ]
+    }
   }
 ];
