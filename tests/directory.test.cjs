@@ -241,7 +241,14 @@ test('Anytoken and LarperRouter are searchable, filterable, honest and use their
   assert.equal(larper.earlyLaunch,true);
   assert.ok(A.matches(larper,'GPT 6.3 Astra'));
   assert.ok(larper.models.every(model=>model.includes('(expected)')));
-  assert.match(larper.modelsNote,/models only/i);
+  assert.deepEqual(Array.from(larper.models),['Frontier Claude models (expected)','Top Gemini models (expected)','GPT 6.3 Astra (expected)']);
+  assert.match(larper.blurb,/currently in its pre-launch phase/);
+  assert.match(larper.blurb,/within 1–2 hours of the announcement/);
+  assert.match(larper.blurb,/official launch has not yet been confirmed/);
+  assert.match(larper.modelsNote,/Expected lineup only/);
+  assert.match(larper.offer,/official launch updates and model access/);
+  assert.match(larper.offer,/Each approved invite adds 3,000,000 tokens/);
+  assert.match(larper.offer,/Stay tuned for further announcements/);
   assert.ok(fs.existsSync(path.join(root,anytoken.logo)));
   assert.ok(fs.existsSync(path.join(root,larper.logo)));
   assert.ok(fs.existsSync(path.join(root,'assets/discord.ico')));
