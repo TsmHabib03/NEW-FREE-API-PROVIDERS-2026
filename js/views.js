@@ -224,7 +224,7 @@
       (docs ? '<a class="prov-docs" data-track-action="docs" data-track-provider="' + esc(p.id) + '" href="' + esc(docs) + '"' + external(docs) + '><i data-lucide="book-open"></i>View Documentation</a>' : '') +
       (A.isOff(p) || !signup ? '<span class="prov-offline" aria-disabled="true"><i data-lucide="circle-off"></i>' +
       (A.isOff(p) ? 'Disabled in this directory' : 'Sign-up link not available') + '</span>' :
-      '<a class="prov-signin" data-track-action="' + (p.installNeeded ? 'install' : p.actionLabel === 'View resource' ? 'resource' : 'signup') + '" data-track-provider="' + esc(p.id) + '" href="' + esc(signup) + '" target="_blank" rel="noopener noreferrer">' + esc(p.actionLabel || 'Get API') + '<i data-lucide="arrow-right"></i></a>');
+      '<a class="prov-signin" data-track-action="' + (p.installNeeded ? 'install' : ['View resource', 'Join Discord'].includes(p.actionLabel) ? 'resource' : 'signup') + '" data-track-provider="' + esc(p.id) + '" href="' + esc(signup) + '" target="_blank" rel="noopener noreferrer">' + esc(p.actionLabel || 'Get API') + (p.actionLabel === 'Join Discord' ? '<img class="discord-action-icon" src="assets/discord.ico" alt="">' : '<i data-lucide="arrow-right"></i>') + '</a>');
     const evidence = $('[data-prov-evidence]');
     const sources = (p.evidence?.sources || []).filter(url => safeUrl(url) && !(A.isOff(p) && url === signup));
     evidence.innerHTML = '<strong>' + (A.checked(p) ? 'Checked' : 'Public research') + '</strong><span>Not tested for inference · ' + esc(p.evidence?.checkedAt?.slice(0,10) || 'Date unknown') + '</span>' + (sources.length ? '<details><summary>Evidence sources</summary><ul>' + sources.map((url,i)=> '<li><a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">Source ' + (i+1) + ' · ' + esc(new URL(url).hostname) + '</a></li>').join('') + '</ul></details>' : '');
@@ -367,6 +367,7 @@
   function cardMarkup(p,placement='category') {
     const off=A.isOff(p), signup=safeUrl(p.url);
     const badges = new Set([
+      ...(p.earlyLaunch ? ['Early launch'] : []),
       ...(placement==='new' && thisWeek(p) ? ['NEW'] : []), ...(p.badges||[]),
       ...(placement==='new' && A.checked(p) ? ['Checked'] : []),
       ...(p.installNeeded && !p.badges?.includes('Unverified') ? ['Install needed'] : []),
@@ -384,12 +385,17 @@
     const content='<p class="api-desc">'+esc(p.blurb||'Details not documented.')+'</p>'+highlight+creditPromotion(p)+
       (placement==='new'?'<p class="check-label">Not tested for inference</p>':'')+
       '<div class="api-card-meta"><span class="status-dot"></span>'+esc(A.statusLabel(p))+'<span>·</span><span>Research '+esc(p.evidence?.checkedAt?.slice(0,10)||'date unknown')+'</span></div>';
+    const actionLabel = p.actionLabel === 'Join Discord' ? p.actionLabel : 'Get Started';
+    const actionType = p.installNeeded ? 'install' : ['View resource', 'Join Discord'].includes(p.actionLabel) ? 'resource' : 'signup';
+    const actionIcon = p.actionLabel === 'Join Discord'
+      ? '<img class="discord-action-icon" src="assets/discord.ico" alt="">'
+      : '<i data-lucide="arrow-up-right"></i>';
     const actions='<div class="api-actions">'+
-      (off||!signup?'<span class="button-secondary is-disabled" aria-disabled="true">Disabled</span>':'<a class="button-primary" data-track-action="'+(p.installNeeded?'install':p.actionLabel==='View resource'?'resource':'signup')+'" href="'+esc(signup)+'" target="_blank" rel="noopener noreferrer" aria-label="Get Started with '+esc(p.name)+'">Get Started<i data-lucide="arrow-up-right"></i></a>')+'</div>';
+      (off||!signup?'<span class="button-secondary is-disabled" aria-disabled="true">Disabled</span>':'<a class="button-primary" data-track-action="'+actionType+'" href="'+esc(signup)+'" target="_blank" rel="noopener noreferrer" aria-label="'+(p.actionLabel === 'Join Discord' ? esc(actionLabel)+' for '+esc(p.name) : 'Get Started with '+esc(p.name))+'">'+esc(actionLabel)+actionIcon+'</a>')+'</div>';
     const gateway = placement === 'pinned' && ['pixrouter', 'routixai'].includes(p.id);
     const glass = gateway ? '<span class="gateway-glass-tiles" aria-hidden="true">'+ '<i></i>'.repeat(8) +'</span>' : '';
     const body=glass+'<div class="api-card-top">'+logo+kind+'</div>'+title+'<div class="api-tags">'+tags+'</div>'+content+actions;
-    return '<li class="api-card'+(gateway?' gateway-card '+(p.id==='routixai'?'gateway-blue':'gateway-red'):'')+(off?' is-off':A.isCaveat(p)?' is-flagged':'')+'" data-provider-id="'+esc(p.id)+'" data-placement="'+placement+'">'+body+'</li>';
+    return '<li class="api-card'+(gateway?' gateway-card '+(p.id==='routixai'?'gateway-blue':'gateway-red'):'')+(p.earlyLaunch?' api-featured':'')+(off?' is-off':A.isCaveat(p)?' is-flagged':'')+'" data-provider-id="'+esc(p.id)+'" data-placement="'+placement+'">'+body+'</li>';
   }
   function sorted(items) {
     return state.sort==='name'?[...items].sort((a,b)=>a.name.localeCompare(b.name)):state.sort==='newest'?[...items].sort((a,b)=>A.addedTime(b)-A.addedTime(a)||a.name.localeCompare(b.name)):items;

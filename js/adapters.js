@@ -1,7 +1,7 @@
 ﻿/* Evidence-derived directory ordering. Similar software never affects rank. */
 (() => {
   const providers = Array.isArray(window.PROVIDERS) ? window.PROVIDERS : [];
-  const PINNED = ['pixrouter', 'routixai', 'xingchiapi', 'omniai', 'freegg', 'agentrouter'];
+  const PINNED = ['pixrouter', 'routixai', 'larperrouter', 'xingchiapi', 'omniai', 'freegg', 'agentrouter'];
   const NEW_PRIORITY = ['chatflowsai', 'jarvisai', 'routixai', '12zx', 'adaptionlabs', 'venice', 'patchbay', 'openminds', 'windflow', 'nous', 'fujcloud', 'turborouter', 'omniai', 'freegg', 'aetherai'];
   const NEW_RESEARCH = ['patchbay', 'openminds', 'windflow', 'turborouter', 'omniai', 'freegg'];
   const definitions = [
@@ -21,8 +21,8 @@
   const esc = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
   const isOff = p => p.status === 'off';
   const isLive = p => p.status === 'live';
-  const isCaveat = p => ['review', 'auth', 'restricted'].includes(p.status);
-  const statusLabel = p => ({off:'Disabled', review:'Needs review', auth:'Login issue', restricted:'Restricted', live:'Site live'}[p.status] || 'Unverified');
+  const isCaveat = p => ['review', 'auth', 'restricted', 'upcoming'].includes(p.status);
+  const statusLabel = p => ({off:'Disabled', review:'Needs review', auth:'Login issue', restricted:'Restricted', upcoming:'Launching soon', live:'Site live'}[p.status] || 'Unverified');
   const pins = PINNED.map(id => providers.find(p => p.id === id)).filter(Boolean);
   const sections = definitions.map(([key, sourceTitle, title, description]) => ({key, sourceTitle, title, description, archived:['review','disabled'].includes(key), items:providers.filter(p => !PINNED.includes(p.id) && p.directorySection === sourceTitle).sort((a,b) => a.rank-b.rank || a.name.localeCompare(b.name))}));
   const canonical = [...pins, ...sections.flatMap(s => s.items)];
@@ -52,7 +52,7 @@
   const filterValues = (p,key) => key==='category' ? categories(p) : key==='status' ? [p.status] : key==='auth' ? authTypes(p) : p.protocol || [];
   const filters = [
     {key:'category',title:'Service type',options:[...new Set(providers.flatMap(categories))].sort().map(value=>({value,label:value}))},
-    {key:'status',title:'Status',options:['live','auth','review','off'].map(value=>({value,label:statusLabel({status:value})}))},
+    {key:'status',title:'Status',options:['live','upcoming','auth','review','off'].map(value=>({value,label:statusLabel({status:value})}))},
     {key:'protocol',title:'Client routes',options:[{value:'anthropic',label:'Anthropic / Claude Code'},{value:'openai',label:'OpenAI / Codex'}]}
   ];
   const searchIndex = new WeakMap();

@@ -178,10 +178,10 @@ test('GridBot and EmotradeX promotions are removed from pages and assets', () =>
 
 test('canonical order covers all records once and preserves approved pins and installed order', () => {
   const h=harness(), A=h.context.window.Adapters;
-  assert.equal(A.providers.length,86);
-  assert.equal(A.canonical.length,86);
-  assert.equal(new Set(A.canonical.map(p=>p.id)).size,86);
-  assert.deepEqual(Array.from(A.pins,p=>p.id),['pixrouter','routixai','xingchiapi','omniai','freegg','agentrouter']);
+  assert.equal(A.providers.length,88);
+  assert.equal(A.canonical.length,88);
+  assert.equal(new Set(A.canonical.map(p=>p.id)).size,88);
+  assert.deepEqual(Array.from(A.pins,p=>p.id),['pixrouter','routixai','larperrouter','xingchiapi','omniai','freegg','agentrouter']);
   assert.ok(A.sections.find(s=>s.key==='gateways').items.some(p=>p.id==='tokenforge'));
   assert.equal(A.sections[0].key,'installed');
   assert.deepEqual(Array.from(A.sections.find(s=>s.key==='installed').items,p=>p.id),['utim','qoder','zcode','freepi','omnirush','marsai','qronos']);
@@ -215,6 +215,47 @@ test('approved badges, exact referral URLs, current models and logo reuse remain
   assert.equal(by('aetherai').logo,by('gorouter').logo);
   assert.deepEqual(Array.from(by('agentrouter').models),['gpt-6-astra','gpt-6.1-sol','gpt-5.6-sol']);
   assert.equal(by('tokenforge').models.length,11);
+});
+
+test('Anytoken and LarperRouter are searchable, filterable, honest and use their supplied actions', () => {
+  const h=harness(), {Adapters:A,Views:V}=h.context.window;
+  const anytoken=A.providers.find(p=>p.id==='anytoken');
+  const larper=A.providers.find(p=>p.id==='larperrouter');
+  assert.ok(anytoken && larper);
+  assert.equal(anytoken.url,'https://anytoken.us.ci/sign-up?aff=TCe0');
+  assert.equal(anytoken.officialUrl,'https://anytoken.us.ci/');
+  assert.equal(anytoken.logo,'assets/gorouterlogo.png');
+  assert.equal(anytoken.status,'review');
+  assert.equal(anytoken.serviceType,'AI API Gateway');
+  assert.deepEqual(Array.from(anytoken.models),['OpenAI','Claude','Gemini','DeepSeek','Qwen','Llama']);
+  assert.equal(anytoken.metrics,undefined);
+  assert.ok(A.matches(anytoken,'Anytoken'));
+  assert.ok(A.filters.find(group=>group.key==='category').options.some(option=>option.value==='AI API Gateway'));
+  assert.equal(larper.url,'https://discord.gg/faGNwzWpWh');
+  assert.equal(larper.officialUrl,undefined);
+  assert.equal(larper.status,'upcoming');
+  assert.equal(A.statusLabel(larper),'Launching soon');
+  assert.ok(A.filters.find(group=>group.key==='status').options.some(option=>option.value==='upcoming'));
+  assert.ok(A.isCaveat(larper));
+  assert.equal(A.pins[2],larper);
+  assert.equal(larper.earlyLaunch,true);
+  assert.ok(A.matches(larper,'GPT 6.3 Astra'));
+  assert.ok(larper.models.every(model=>model.includes('(expected)')));
+  assert.match(larper.modelsNote,/models only/i);
+  assert.ok(fs.existsSync(path.join(root,anytoken.logo)));
+  assert.ok(fs.existsSync(path.join(root,larper.logo)));
+  assert.ok(fs.existsSync(path.join(root,'assets/discord.ico')));
+  const card=V.cardMarkup(larper,'pinned');
+  assert.match(card,/api-featured/);
+  assert.match(card,/>Early launch</);
+  assert.match(card,/href="https:\/\/discord\.gg\/faGNwzWpWh"/);
+  assert.match(card,/Join Discord for LarperRouter/);
+  assert.match(card,/assets\/discord\.ico/);
+  V.openProvider('larperrouter');
+  assert.match(h.get('.prov-act').innerHTML,/Join Discord/);
+  assert.match(h.get('.prov-act').innerHTML,/https:\/\/discord\.gg\/faGNwzWpWh/);
+  assert.doesNotMatch(h.get('.prov-act').innerHTML,/Use its official website/);
+  assert.match(h.get('[data-prov-modal-route]').textContent,/expected/i);
 });
 
 test('ordinary New entries require dated Checked evidence and have no automatic expiry', () => {
@@ -430,9 +471,9 @@ test('search reaches hidden category tails and archives, filters auto-expand, pi
   assert.deepEqual([...installed.matchAll(/data-provider-id="([^"]+)"/g)].map(m=>m[1]),['utim','qoder','zcode','freepi','omnirush','marsai','qronos']);
   h.emit('click',h.target('[data-quick-filter]',{quickFilter:'install'}));
   const sort=h.target('[data-sort-select]');sort.value='name';h.emit('change',sort);
-  assert.deepEqual(h.ids().slice(0,6),['pixrouter','routixai','xingchiapi','omniai','freegg','agentrouter']);
+  assert.deepEqual(h.ids().slice(0,7),['pixrouter','routixai','larperrouter','xingchiapi','omniai','freegg','agentrouter']);
   h.change('status','off');h.change('status','review');
-  assert.equal(Number(h.get('[data-results-count]').textContent),22);
+  assert.equal(Number(h.get('[data-results-count]').textContent),23);
 });
 
 test('all card and modal actions retain exact destinations; archived actions are disabled', () => {
@@ -452,7 +493,8 @@ test('all card and modal actions retain exact destinations; archived actions are
       assert.doesNotMatch(actions,/class="prov-signin"/);
     } else {
       assert.equal((card.match(/href=/g)||[]).length,1);
-      assert.match(card,/>Get Started</);
+      if(p.id==='larperrouter') assert.match(card,/>Join Discord/);
+      else assert.match(card,/>Get Started</);
       assert.ok(card.includes('href="'+A.esc(p.url)+'"'),p.id+' card');
       assert.ok(actions.includes('href="'+A.esc(p.url)+'"'),p.id+' modal');
       assert.match(actions,/data-track-provider=/);
@@ -606,14 +648,14 @@ test('initial rendering finishes loading with providers and genuine no-results c
   assert.equal(h.get('[data-directory-error]').hidden,true);
   assert.equal(h.get('[data-provider-grid]').attributes['aria-busy'],'false');
   assert.equal(h.get('[data-search-empty]').hidden,true);
-  assert.equal(h.get('[data-results-count]').textContent,86);
+  assert.equal(h.get('[data-results-count]').textContent,88);
   assert.ok(h.ids().length>0);
   h.emit('click',h.target('[data-community-close]'));
   h.search('no-provider-with-this-name-xyz');
   assert.equal(h.get('[data-search-empty]').hidden,false);
   h.emit('click',h.target('[data-reset-all]'));
   assert.equal(h.get('[data-search-empty]').hidden,true);
-  assert.equal(h.get('[data-results-count]').textContent,86);
+  assert.equal(h.get('[data-results-count]').textContent,88);
   assert.equal(h.context.window.Views.state.arrival.selectedId,'routixai');
 });
 
@@ -629,7 +671,7 @@ test('missing provider data reports a load failure and optional icon failures do
   assert.deepEqual(h.ids(),['venice']);
   h.get('[data-search-input]').value='';h.windowEvents.pageshow();
   assert.equal(h.context.window.Views.state.query,'');
-  assert.equal(h.get('[data-results-count]').textContent,86);
+  assert.equal(h.get('[data-results-count]').textContent,88);
 });
 
 test('ArtBloom and HCNsec remain searchable only in Disabled with no signup links', () => {
@@ -737,7 +779,7 @@ test('fresh visit opens notice after rendering directory and locks background in
   assert.equal(h.get('[data-directory-shell]').inert, true);
   assert.equal(h.get('.skip-link').inert, true);
   assert.equal(h.document.body.classList.contains('modal-open'), true);
-  assert.equal(h.context.window.Adapters.canonical.length,86); assert.ok(h.ids().includes('pixrouter'));
+  assert.equal(h.context.window.Adapters.canonical.length,88); assert.ok(h.ids().includes('pixrouter'));
   assert.equal(h.storage.has(NOTICE_KEY), false);
   h.emit('click', h.target('[data-prov-open]', { provOpen: 'museai' }));
   assert.equal(h.get('[data-prov-modal]').hidden, true);
@@ -895,7 +937,7 @@ test('notice initialization error leaves directory interactive', () => {
   assert.equal(h.get('[data-community-modal]').hidden, true);
   assert.equal(h.get('[data-directory-shell]').inert, false);
   assert.equal(h.document.body.classList.contains('modal-open'), false);
-  assert.equal(h.context.window.Adapters.canonical.length,86); assert.ok(h.ids().includes('pixrouter'));
+  assert.equal(h.context.window.Adapters.canonical.length,88); assert.ok(h.ids().includes('pixrouter'));
 });
 
 test('Jarvis AI is the newest listing and uses only its supplied referral link', () => {
