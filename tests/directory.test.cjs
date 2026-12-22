@@ -21,7 +21,7 @@ const SUB2API_RELEASE_TIME = Date.parse('2026-12-18T13:33:43Z');
 const JARVIS_RELEASE_TIME = Date.parse('2026-12-20T11:16:52Z');
 const NEW_PROVIDERS = ['venice', 'routixai', 'openminds', 'patchbay', 'windflow', 'nous', 'fujcloud', 'omniai', 'turborouter', 'aetherai', 'byesu'];
 const ROUTIX_NEW_PROVIDERS = NEW_PROVIDERS;
-const CURRENT_NEW_PROVIDERS = ['anytoken', 'larperrouter', 'jarvisai', 'sub2api', '12zx', 'adaptionlabs', ...NEW_PROVIDERS];
+const CURRENT_NEW_PROVIDERS = ['a6api', 'tokenfuture', 'anytoken', 'larperrouter', 'jarvisai', 'sub2api', '12zx', 'adaptionlabs', ...NEW_PROVIDERS];
 const ROUTIX_KEY = 'aip2026.routix-promotion';
 const routixRecord = disposition => JSON.stringify({ version: '2026-12-v1', disposition });
 const NOTICE_KEY = 'aip2026.community-notice';
@@ -255,6 +255,8 @@ test('TokenFuture and A6API use only supplied referral actions and their intende
   assert.equal(a6api.logo,'assets/a6api-logo.png');
   assert.ok(a6api.models.includes('GPT 6.3 Astra'));
   assert.match(a6api.offer,/unverified/i);
+  assert.equal(A.newItems(Date.parse('2026-12-22T12:00:00Z')).slice(0,2).map(p=>p.id).sort().join(','),'a6api,tokenfuture');
+  assert.ok(tokenfuture.newListing.siteLive && a6api.newListing.siteLive);
   for(const provider of [tokenfuture,a6api]) {
     assert.ok(fs.existsSync(path.join(root,provider.logo)));
     const card=V.cardMarkup(provider);
@@ -402,7 +404,7 @@ test('New keeps the approved order past day 15 and identifies research listings'
   }
   for (const days of [15,60]) {
     assert.deepEqual(Array.from(A.newItems(now+days*864e5),p=>p.id),CURRENT_NEW_PROVIDERS);
-    assert.equal(A.newItems(now+days*864e5).length,17);
+    assert.equal(A.newItems(now+days*864e5).length,19);
   }
   const beforeTurbo=Date.parse('2026-12-09T07:03:27Z');
   assert.equal(A.newItems(beforeTurbo).some(p=>['turborouter','omniai'].includes(p.id)),false);
@@ -642,7 +644,7 @@ test('search reaches hidden category tails and archives, filters auto-expand, pi
   assert.deepEqual([...installed.matchAll(/data-provider-id="([^"]+)"/g)].map(m=>m[1]),['utim','qoder','zcode','freepi','omnirush','marsai','qronos']);
   h.emit('click',h.target('[data-quick-filter]',{quickFilter:'install'}));
   const sort=h.target('[data-sort-select]');sort.value='name';h.emit('change',sort);
-  assert.deepEqual(h.ids().slice(0,7),['routixai','jarvisai','pixrouter','xingchiapi','omniai','agentrouter','anytoken']);
+  assert.deepEqual(h.ids().slice(0,7),['routixai','jarvisai','pixrouter','xingchiapi','omniai','agentrouter','a6api']);
   h.change('status','off');h.change('status','review');
   assert.equal(Number(h.get('[data-results-count]').textContent),23);
 });
@@ -808,7 +810,7 @@ test('Recently Added keeps its dated picks and no bookmark controls', () => {
   assert.match(markup,/data-arrival-scroll="week" role="region" aria-labelledby="arrival-week-title" tabindex="0"/);
   assert.match(markup,/data-arrival-scroll="earlier" role="region" aria-labelledby="arrival-earlier-title" tabindex="0"/);
   const weekLater=harness(null,{now:DEC15_RELEASE_TIME+7*864e5});
-  assert.match(weekLater.get('[data-provider-grid]').innerHTML,/This week <span>2/);
+  assert.match(weekLater.get('[data-provider-grid]').innerHTML,/This week <span>4/);
   assert.match(weekLater.get('[data-provider-grid]').innerHTML,/data-arrival="anytoken"/);
   assert.match(weekLater.get('[data-provider-grid]').innerHTML,/data-arrival="larperrouter"/);
   assert.match(weekLater.get('[data-provider-grid]').innerHTML,/Earlier <span>15/);
@@ -912,7 +914,7 @@ test('CSS parses and dynamic category controls expose native navigation and disc
   const postcss=require('postcss');postcss.parse(source('css/directory.css'));postcss.parse(source('css/style.css'));postcss.parse(source('css/gateway-promotion.css'));
   const h=harness(null,{now:RELEASE_TIME+30*864e5}),markup=h.get('[data-provider-grid]').innerHTML;
   const order=[...markup.matchAll(/data-arrival="([^"]+)"/g)].map(match=>match[1]);
-  assert.deepEqual(order.slice(0,17),CURRENT_NEW_PROVIDERS);
+  assert.deepEqual(order.slice(0,CURRENT_NEW_PROVIDERS.length),CURRENT_NEW_PROVIDERS);
   assert.equal(order.length,h.context.window.Adapters.newItems(RELEASE_TIME+30*864e5).length);
   assert.doesNotMatch(markup,/shown for 14 days|added within 14 days/);
   assert.match(markup,/aria-label="Provider categories"/);

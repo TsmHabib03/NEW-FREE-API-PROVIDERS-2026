@@ -2,7 +2,7 @@
 (() => {
   const providers = Array.isArray(window.PROVIDERS) ? window.PROVIDERS : [];
   const PINNED = ['routixai', 'jarvisai', 'pixrouter', 'xingchiapi', 'omniai', 'agentrouter'];
-  const NEW_LISTINGS = ['anytoken', 'larperrouter', 'jarvisai', 'sub2api', 'routixai', '12zx', 'adaptionlabs', 'venice', 'patchbay', 'openminds', 'windflow', 'nous', 'fujcloud', 'turborouter', 'omniai', 'freegg', 'aetherai'];
+  const NEW_LISTINGS = ['tokenfuture', 'a6api', 'anytoken', 'larperrouter', 'jarvisai', 'sub2api', 'routixai', '12zx', 'adaptionlabs', 'venice', 'patchbay', 'openminds', 'windflow', 'nous', 'fujcloud', 'turborouter', 'omniai', 'freegg', 'aetherai'];
   const NEW_RESEARCH = ['patchbay', 'openminds', 'windflow', 'turborouter', 'omniai', 'freegg'];
   const definitions = [
     ['installed', 'Installed coding tools', 'Install needed', 'Coding apps and terminal agents that need installation.'],

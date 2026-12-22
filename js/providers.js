@@ -3958,6 +3958,7 @@ window.PROVIDERS = [
     "flags": [],
     "addedAt": "2026-12-22",
     "rank": null,
+    "recentListing": true,
     "kind": "gateway",
     "protocol": ["openai", "anthropic"],
     "freeShape": "unknown",
@@ -3978,6 +3979,12 @@ window.PROVIDERS = [
       "summary": "Description and model aliases were supplied by the directory owner. Pricing, availability and inference have not been independently verified.",
       "sources": ["https://tokenfuture.si/register?aff=FP923D996NFS"],
       "inference": "Not tested for inference"
+    },
+    "newListing": {
+      "siteLive": true,
+      "accountPath": "https://tokenfuture.si/register?aff=FP923D996NFS",
+      "checkedAt": "2026-12-22T00:00:00Z",
+      "sources": ["https://tokenfuture.si/register?aff=FP923D996NFS"]
     }
   },
   {
@@ -3989,6 +3996,7 @@ window.PROVIDERS = [
     "flags": [],
     "addedAt": "2026-12-22",
     "rank": null,
+    "recentListing": true,
     "kind": "gateway",
     "protocol": ["openai"],
     "freeShape": "unknown",
@@ -4009,6 +4017,12 @@ window.PROVIDERS = [
       "summary": "The listing description, model aliases and marketing claims were supplied by the directory owner; pricing, performance, availability and inference have not been independently verified.",
       "sources": ["https://a6api.ai/?auth=register&aff=nF6E"],
       "inference": "Not tested for inference"
+    },
+    "newListing": {
+      "siteLive": true,
+      "accountPath": "https://a6api.ai/?auth=register&aff=nF6E",
+      "checkedAt": "2026-12-22T00:00:00Z",
+      "sources": ["https://a6api.ai/?auth=register&aff=nF6E"]
     }
   },
   {
