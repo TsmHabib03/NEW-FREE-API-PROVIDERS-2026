@@ -205,7 +205,8 @@ test('canonical order covers all records once and preserves approved pins and in
   assert.equal(A.providers.length,90);
   assert.equal(A.canonical.length,90);
   assert.equal(new Set(A.canonical.map(p=>p.id)).size,90);
-  assert.deepEqual(Array.from(A.pins,p=>p.id),['pixrouter','routixai','xingchiapi','omniai','freegg','agentrouter']);
+  assert.deepEqual(Array.from(A.pins,p=>p.id),['routixai','jarvisai','pixrouter','xingchiapi','omniai','agentrouter']);
+  assert.ok(A.sections.find(s=>s.key==='paid').items.some(p=>p.id==='freegg'));
   assert.ok(A.sections.find(s=>s.key==='gateways').items.some(p=>p.id==='tokenforge'));
   assert.equal(A.sections[0].key,'installed');
   assert.deepEqual(Array.from(A.sections.find(s=>s.key==='installed').items,p=>p.id),['utim','qoder','zcode','freepi','omnirush','marsai','qronos']);
@@ -505,6 +506,10 @@ test('Jarvis AI appears first in Recently Added with only its supplied referral 
   assert.equal(provider.url,url);
   assert.equal(provider.logo,'assets/jarvisai.png');
   assert.equal(provider.addedAt,'2026-12-20');
+  assert.deepEqual(Array.from(provider.models),['gpt-6.1-sol']);
+  assert.equal(provider.modelSpotlight,'gpt-6.1-sol');
+  assert.ok(A.pins.includes(provider));
+  assert.ok(A.newItems(now).includes(provider));
   assert.equal(A.checked(provider),false);
   assert.equal(provider.newListing.accountPath,url);
   assert.deepEqual(Array.from(provider.newListing.sources),[url]);
@@ -515,6 +520,13 @@ test('Jarvis AI appears first in Recently Added with only its supplied referral 
   assert.ok(fs.existsSync(path.join(root,provider.logo)));
   const card=V.cardMarkup(provider,'new');
   assert.ok(card.includes('href="'+url+'"'));
+  assert.doesNotMatch(card,/jarvis-live-highlight/);
+  const pinnedCard=V.cardMarkup(provider,'pinned');
+  assert.match(pinnedCard,/jarvis-highlight-card/);
+  assert.match(pinnedCard,/Currently working/);
+  assert.match(pinnedCard,/<code>gpt-6\.1-sol<\/code>/);
+  assert.match(h.get('[data-provider-grid]').innerHTML,/data-provider-id="jarvisai" data-placement="pinned"/);
+  assert.doesNotMatch(h.get('[data-provider-grid]').innerHTML,/data-provider-id="freegg" data-placement="pinned"/);
   V.openProvider(provider.id);
   const markup=card+h.get('.prov-act').innerHTML+h.get('[data-prov-evidence]').innerHTML;
   assert.deepEqual([...markup.matchAll(/href="([^"]+)"/g)].map(match=>match[1]),[url,url,url]);
@@ -630,7 +642,7 @@ test('search reaches hidden category tails and archives, filters auto-expand, pi
   assert.deepEqual([...installed.matchAll(/data-provider-id="([^"]+)"/g)].map(m=>m[1]),['utim','qoder','zcode','freepi','omnirush','marsai','qronos']);
   h.emit('click',h.target('[data-quick-filter]',{quickFilter:'install'}));
   const sort=h.target('[data-sort-select]');sort.value='name';h.emit('change',sort);
-  assert.deepEqual(h.ids().slice(0,7),['pixrouter','routixai','xingchiapi','omniai','freegg','agentrouter','anytoken']);
+  assert.deepEqual(h.ids().slice(0,7),['routixai','jarvisai','pixrouter','xingchiapi','omniai','agentrouter','anytoken']);
   h.change('status','off');h.change('status','review');
   assert.equal(Number(h.get('[data-results-count]').textContent),23);
 });
@@ -1106,7 +1118,10 @@ test('RoutixAI is a single canonical gateway in pins and Recently Added with exa
   const provider=A.providers.find(p=>p.id==='routixai');
   assert.equal(A.providers.filter(p=>p.id==='routixai').length,1);
   assert.equal(A.canonical.filter(p=>p.id==='routixai').length,1);
-  assert.equal(A.pins[1],provider);
+  assert.equal(A.pins.includes(provider),true);
+  assert.equal(A.pins[0].id,'routixai');
+  assert.equal(A.pins[1].id,'jarvisai');
+  assert.ok(A.newItems(DEC15_RELEASE_TIME).includes(provider));
   assert.notEqual(A.newItems(DEC15_RELEASE_TIME)[0],provider);
   assert.equal(A.newItems(DEC17_RELEASE_TIME)[0].id,'12zx');
   assert.ok(A.addedTime(A.newItems(DEC17_RELEASE_TIME)[0]) > A.addedTime(provider));

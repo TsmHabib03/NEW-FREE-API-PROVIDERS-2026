@@ -1,7 +1,7 @@
 ﻿/* Evidence-derived directory ordering. Similar software never affects rank. */
 (() => {
   const providers = Array.isArray(window.PROVIDERS) ? window.PROVIDERS : [];
-  const PINNED = ['pixrouter', 'routixai', 'xingchiapi', 'omniai', 'freegg', 'agentrouter'];
+  const PINNED = ['routixai', 'jarvisai', 'pixrouter', 'xingchiapi', 'omniai', 'agentrouter'];
   const NEW_LISTINGS = ['anytoken', 'larperrouter', 'jarvisai', 'sub2api', 'routixai', '12zx', 'adaptionlabs', 'venice', 'patchbay', 'openminds', 'windflow', 'nous', 'fujcloud', 'turborouter', 'omniai', 'freegg', 'aetherai'];
   const NEW_RESEARCH = ['patchbay', 'openminds', 'windflow', 'turborouter', 'omniai', 'freegg'];
   const definitions = [

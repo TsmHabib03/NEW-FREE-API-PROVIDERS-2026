@@ -3099,7 +3099,7 @@ window.PROVIDERS = [
     "offer": "GitHub registration is enabled for accounts at least 30 days old. A free allowance is not publicly confirmed.",
     "guide": null,
     "featured": false,
-    "directorySection": "Pinned",
+    "directorySection": "Paid / free allowance unconfirmed",
     "badges": [
       "Referral",
       "gpt-6.1-sol",
@@ -3790,8 +3790,9 @@ window.PROVIDERS = [
     "noCard": false,
     "signupCredit": false,
     "inviteOnly": false,
-    "models": [],
-    "modelsNote": null,
+    "models": ["gpt-6.1-sol"],
+    "modelsNote": "The directory owner reports gpt-6.1-sol is currently working; inference has not been independently tested.",
+    "modelSpotlight": "gpt-6.1-sol",
     "blurb": "Jarvis AI offers developer-focused programming credits and quotas, with integration for the Codex CLI and desktop app, based on the supplied description.",
     "offer": "The supplied promotion describes daily check-in credits with larger rewards for consecutive streaks, supply boxes worth up to $2,000 for heavy daily users, and $200 per invited friend. Terms and availability are not independently verified.",
     "featured": false,
@@ -3806,7 +3807,7 @@ window.PROVIDERS = [
     "actionLabel": "Get Started",
     "evidence": {
       "checkedAt": "2026-12-20T11:16:52Z",
-      "summary": "The provider details and promotion were supplied by the directory owner; account access, reward terms, and service availability have not been independently verified.",
+      "summary": "The provider details and promotion were supplied by the directory owner. The owner reports gpt-6.1-sol is currently working; inference has not been independently tested.",
       "sources": [
         "https://jarvisai.to/register?aff=NLL9L43WK4EY"
       ],

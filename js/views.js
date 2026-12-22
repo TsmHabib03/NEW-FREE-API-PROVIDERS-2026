@@ -441,6 +441,7 @@
     const content='<p class="api-desc">'+esc(p.blurb||'Details not documented.')+'</p>'+highlight+creditPromotion(p)+
       (placement==='new'?'<p class="check-label">Not tested for inference</p>':'')+
       '<div class="api-card-meta"><span class="status-dot"></span>'+esc(A.statusLabel(p))+'<span>·</span><span>'+esc(listingMeta)+'</span></div>';
+    const modelSpotlight=placement==='pinned'&&p.modelSpotlight?'<div class="jarvis-live-highlight" aria-label="Currently working model reported by the directory owner"><span class="jarvis-live-label"><span class="jarvis-live-dot" aria-hidden="true"></span>Currently working</span><code>'+esc(p.modelSpotlight)+'</code></div>':'';
     const actionLabel = p.actionLabel === 'Join Discord' ? p.actionLabel : 'Get Started';
     const actionType = p.installNeeded ? 'install' : ['View resource', 'Join Discord'].includes(p.actionLabel) ? 'resource' : 'signup';
     const actionIcon = p.actionLabel === 'Join Discord'
@@ -450,8 +451,8 @@
       (off||!signup?'<span class="button-secondary is-disabled" aria-disabled="true">Disabled</span>':'<a class="button-primary" data-track-action="'+actionType+'" href="'+esc(signup)+'" target="_blank" rel="noopener noreferrer" aria-label="'+(p.actionLabel === 'Join Discord' ? esc(actionLabel)+' for '+esc(p.name) : 'Get Started with '+esc(p.name))+'">'+esc(actionLabel)+actionIcon+'</a>')+'</div>';
     const gateway = placement === 'pinned' && ['pixrouter', 'routixai'].includes(p.id);
     const glass = gateway ? '<span class="gateway-glass-tiles" aria-hidden="true">'+ '<i></i>'.repeat(8) +'</span>' : '';
-    const body=glass+'<div class="api-card-top">'+logo+kind+'</div>'+title+'<div class="api-tags">'+tags+'</div>'+content+actions;
-    return '<li class="api-card'+(gateway?' gateway-card '+(p.id==='routixai'?'gateway-blue':'gateway-red'):'')+(p.earlyLaunch?' api-featured':'')+(off?' is-off':A.isCaveat(p)?' is-flagged':'')+'" data-provider-id="'+esc(p.id)+'" data-placement="'+placement+'">'+body+'</li>';
+    const body=glass+'<div class="api-card-top">'+logo+kind+'</div>'+title+'<div class="api-tags">'+tags+'</div>'+modelSpotlight+content+actions;
+    return '<li class="api-card'+(gateway?' gateway-card '+(p.id==='routixai'?'gateway-blue':'gateway-red'):'')+(placement==='pinned'&&p.modelSpotlight?' jarvis-highlight-card':'')+(p.earlyLaunch?' api-featured':'')+(off?' is-off':A.isCaveat(p)?' is-flagged':'')+'" data-provider-id="'+esc(p.id)+'" data-placement="'+placement+'">'+body+'</li>';
   }
   function sorted(items) {
     return state.sort==='name'?[...items].sort((a,b)=>a.name.localeCompare(b.name)):state.sort==='newest'?[...items].sort((a,b)=>A.addedTime(b)-A.addedTime(a)||a.name.localeCompare(b.name)):items;
