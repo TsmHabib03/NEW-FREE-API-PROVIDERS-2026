@@ -3775,6 +3775,98 @@ window.PROVIDERS = [
     }
   },
   {
+    "id": "jarvisai",
+    "name": "Jarvis AI",
+    "url": "https://jarvisai.to/register?aff=NLL9L43WK4EY",
+    "logo": "assets/jarvisai.png",
+    "status": "live",
+    "flags": [],
+    "addedAt": "2026-12-20",
+    "rank": null,
+    "recentListing": true,
+    "kind": "coding-service",
+    "protocol": [],
+    "freeShape": "unknown",
+    "noCard": false,
+    "signupCredit": false,
+    "inviteOnly": false,
+    "models": [],
+    "modelsNote": null,
+    "blurb": "Jarvis AI offers developer-focused programming credits and quotas, with integration for the Codex CLI and desktop app, based on the supplied description.",
+    "offer": "The supplied promotion describes daily check-in credits with larger rewards for consecutive streaks, supply boxes worth up to $2,000 for heavy daily users, and $200 per invited friend. Terms and availability are not independently verified.",
+    "featured": false,
+    "directorySection": "Cloud AI apps / resources",
+    "badges": [
+      "Referral",
+      "Daily rewards",
+      "Codex integration"
+    ],
+    "serviceType": "Developer AI service",
+    "installNeeded": false,
+    "actionLabel": "Get Started",
+    "evidence": {
+      "checkedAt": "2026-12-20T11:16:52Z",
+      "summary": "The provider details and promotion were supplied by the directory owner; account access, reward terms, and service availability have not been independently verified.",
+      "sources": [
+        "https://jarvisai.to/register?aff=NLL9L43WK4EY"
+      ],
+      "inference": "Not tested for inference"
+    },
+    "newListing": {
+      "siteLive": true,
+      "accountPath": "https://jarvisai.to/register?aff=NLL9L43WK4EY",
+      "checkedAt": "2026-12-20T11:16:52Z",
+      "sources": [
+        "https://jarvisai.to/register?aff=NLL9L43WK4EY"
+      ]
+    }
+  },
+  {
+    "id": "sub2api",
+    "name": "Sub2API",
+    "url": "https://api.ai868.top/register?aff=9VDLQD3GS7SA",
+    "logo": "assets/xingchiapi-logo.svg",
+    "status": "live",
+    "flags": [],
+    "addedAt": "2026-12-18",
+    "rank": null,
+    "recentListing": true,
+    "kind": "gateway",
+    "protocol": [],
+    "freeShape": "unknown",
+    "noCard": false,
+    "signupCredit": false,
+    "inviteOnly": false,
+    "models": ["Claude", "GPT", "Gemini", "Antigravity"],
+    "modelsNote": "The supplied overview lists these model families; exact model IDs and availability are not documented.",
+    "blurb": "Sub2API presents subscription-based AI access through one API endpoint, routing requests to upstream providers. Its supplied overview highlights session persistence across requests.",
+    "offer": "The supplied overview does not establish a free API allowance or pricing terms. Inference has not been tested.",
+    "featured": false,
+    "directorySection": "More API gateways: terms need evidence",
+    "badges": ["Referral"],
+    "serviceType": "Subscription-to-API platform",
+    "installNeeded": false,
+    "actionLabel": "Get Started",
+    "softwareNote": "Same software: XingChiAPI",
+    "gatewayFeatures": [
+      "Converts subscription-based AI access to a unified API interface.",
+      "The supplied example shows a request routed to an upstream provider and a successful 200 OK response.",
+      "Session persistence is highlighted for conversations across requests."
+    ],
+    "evidence": {
+      "checkedAt": "2026-12-18T13:33:42.407Z",
+      "summary": "Listing details are based on the overview supplied by the directory owner. Account access, pricing, model availability and inference have not been independently verified.",
+      "sources": ["https://api.ai868.top/register?aff=9VDLQD3GS7SA"],
+      "inference": "Not tested for inference"
+    },
+    "newListing": {
+      "siteLive": true,
+      "accountPath": "https://api.ai868.top/register?aff=9VDLQD3GS7SA",
+      "checkedAt": "2026-12-18T13:33:42.407Z",
+      "sources": ["https://api.ai868.top/register?aff=9VDLQD3GS7SA"]
+    }
+  },
+  {
     "id": "anytoken",
     "name": "Anytoken",
     "url": "https://anytoken.us.ci/sign-up?aff=TCe0",
@@ -3785,6 +3877,7 @@ window.PROVIDERS = [
     "flags": [],
     "addedAt": "2026-12-21",
     "rank": 1,
+    "recentListing": true,
     "kind": "gateway",
     "protocol": [],
     "freeShape": "unknown",
@@ -3813,6 +3906,12 @@ window.PROVIDERS = [
       "summary": "Listing details were supplied by the directory owner; website reachability, feature availability, pricing, and inference have not been independently checked.",
       "sources": ["https://anytoken.us.ci/", "https://anytoken.us.ci/sign-up?aff=TCe0"],
       "inference": "Not tested for inference"
+    },
+    "newListing": {
+      "ownerSubmitted": true,
+      "submittedAt": "2026-12-21",
+      "accountPath": "https://anytoken.us.ci/sign-up?aff=TCe0",
+      "sources": ["https://anytoken.us.ci/", "https://anytoken.us.ci/sign-up?aff=TCe0"]
     }
   },
   {
@@ -3836,6 +3935,8 @@ window.PROVIDERS = [
     "blurb": "LarperRouter is currently in its pre-launch phase. Expected model lineup: Frontier Claude models, top Gemini models, and GPT 6.3 Astra. The website and models are expected within 1–2 hours of the announcement, but the official launch has not yet been confirmed.",
     "offer": "Join the Discord server for official launch updates and model access. Each approved invite adds 3,000,000 tokens. Stay tuned for further announcements. Website and model availability are expected but not confirmed.",
     "earlyLaunch": true,
+    "launchPreview": true,
+    "recentListing": true,
     "directorySection": "More API gateways: terms need evidence",
     "badges": ["Early launch", "Expected models", "Referral"],
     "serviceType": "AI API Gateway",
@@ -3844,6 +3945,68 @@ window.PROVIDERS = [
     "evidence": {
       "summary": "Launch information and expected models were supplied by the directory owner; website, model availability, and inference are not confirmed.",
       "sources": ["https://discord.gg/faGNwzWpWh"],
+      "inference": "Not tested for inference"
+    }
+  },
+  {
+    "id": "tokenfuture",
+    "name": "TokenFuture.si",
+    "url": "https://tokenfuture.si/register?aff=FP923D996NFS",
+    "logo": "assets/xingchiapi-logo.svg",
+    "status": "live",
+    "flags": [],
+    "addedAt": "2026-12-22",
+    "rank": null,
+    "kind": "gateway",
+    "protocol": ["openai", "anthropic"],
+    "freeShape": "unknown",
+    "noCard": false,
+    "signupCredit": false,
+    "inviteOnly": false,
+    "models": ["Claude", "Gemini", "Antigravity", "GPT 6.3 Astra", "GPT 6.2 Astra", "GPT 6.2 Sol"],
+    "modelsNote": "Model names are platform-listed aliases supplied by the directory owner; availability and names may change.",
+    "blurb": "TokenFuture.si is described as a unified AI API gateway for Claude, Gemini, Antigravity and GPT model aliases, with one API key, usage-based billing, and routing across upstream accounts.",
+    "offer": "The supplied overview describes automatic failover, load balancing, quotas and usage analytics. Pricing, model availability and service behavior have not been independently verified.",
+    "featured": false,
+    "directorySection": "More API gateways: terms need evidence",
+    "badges": ["Referral", "OpenAI-compatible", "Anthropic-compatible"],
+    "serviceType": "AI API gateway",
+    "installNeeded": false,
+    "actionLabel": "Get started",
+    "evidence": {
+      "summary": "Description and model aliases were supplied by the directory owner. Pricing, availability and inference have not been independently verified.",
+      "sources": ["https://tokenfuture.si/register?aff=FP923D996NFS"],
+      "inference": "Not tested for inference"
+    }
+  },
+  {
+    "id": "a6api",
+    "name": "A6API",
+    "url": "https://a6api.ai/?auth=register&aff=nF6E",
+    "logo": "assets/a6api-logo.png",
+    "status": "live",
+    "flags": [],
+    "addedAt": "2026-12-22",
+    "rank": null,
+    "kind": "gateway",
+    "protocol": ["openai"],
+    "freeShape": "unknown",
+    "noCard": false,
+    "signupCredit": false,
+    "inviteOnly": false,
+    "models": ["GPT 6.3 Astra", "GPT 6.2 Sol", "GPT 6 Luna", "DeepSeek v4.1 Flash", "Claude", "Gemini"],
+    "modelsNote": "Names and model aliases come from the supplied marketplace summary and are not independently verified.",
+    "blurb": "A6API is described as a unified OpenAI-compatible AI gateway and token marketplace, with smart routing across model channels and support for chat, coding and multimodal workloads.",
+    "offer": "The supplied marketing summary claims price and latency optimization, prompt caching and automatic failover. Listed prices, channel counts and performance figures are unverified.",
+    "featured": false,
+    "directorySection": "More API gateways: terms need evidence",
+    "badges": ["Referral", "OpenAI-compatible", "Marketplace"],
+    "serviceType": "AI API marketplace and gateway",
+    "installNeeded": false,
+    "actionLabel": "Get started",
+    "evidence": {
+      "summary": "The listing description, model aliases and marketing claims were supplied by the directory owner; pricing, performance, availability and inference have not been independently verified.",
+      "sources": ["https://a6api.ai/?auth=register&aff=nF6E"],
       "inference": "Not tested for inference"
     }
   },
@@ -4606,102 +4769,5 @@ window.PROVIDERS = [
       "inference": "Not tested for inference"
     },
     "statusNote": "No provider URL captured; current provider identity/offer cannot be sourced safely."
-  },
-  {
-    "id": "chatflowsai",
-    "name": "ChatflowsAI",
-    "url": "https://ai.chatflowsai.com/register?aff=RN8XTRA48QJH",
-    "logo": "assets/chatflowsai.jpg",
-    "status": "live",
-    "flags": [],
-    "addedAt": "2026-12-20",
-    "rank": null,
-    "recentListing": true,
-    "kind": "gateway",
-    "protocol": [],
-    "freeShape": "unknown",
-    "noCard": false,
-    "signupCredit": false,
-    "inviteOnly": false,
-    "models": ["Claude", "GPT", "Gemini", "Antigravity"],
-    "modelsNote": "The supplied homepage lists Claude, GPT, Gemini and Antigravity; exact model IDs and current availability are not independently verified. More providers are described as planned.",
-    "blurb": "ChatflowsAI is presented as a unified API for upstream AI models, with session persistence highlighted. The live page title and frontend identify this hostname as Sub2API.",
-    "offer": "The supplied homepage excerpt does not describe pricing, free allowances, rate limits or session-persistence mechanics. Inference has not been tested.",
-    "featured": false,
-    "directorySection": "More API gateways: terms need evidence",
-    "badges": ["Referral"],
-    "serviceType": "Subscription-to-API platform",
-    "installNeeded": false,
-    "actionLabel": "Get Started",
-    "gatewayFeatures": [
-      "Converts subscription-based AI access into a unified API for upstream providers.",
-      "The supplied terminal example shows a POST to /v1/messages routed upstream and returning 200 OK.",
-      "Session persistence is highlighted; its behavior is not described."
-    ],
-    "evidence": {
-      "checkedAt": "2026-12-20T11:25:40Z",
-      "summary": "The provided feature details are owner-supplied. The live page title and frontend identify this hostname as Sub2API; pricing, account access, availability and inference have not been independently verified.",
-      "sources": [
-        "https://ai.chatflowsai.com/home",
-        "https://ai.chatflowsai.com/register?aff=RN8XTRA48QJH"
-      ],
-      "inference": "Not tested for inference"
-    },
-    "newListing": {
-      "siteLive": true,
-      "accountPath": "https://ai.chatflowsai.com/register?aff=RN8XTRA48QJH",
-      "checkedAt": "2026-12-20T11:25:40Z",
-      "sources": [
-        "https://ai.chatflowsai.com/home",
-        "https://ai.chatflowsai.com/register?aff=RN8XTRA48QJH"
-      ]
-    }
-  },
-  {
-    "id": "jarvisai",
-    "name": "Jarvis AI",
-    "url": "https://jarvisai.to/register?aff=NLL9L43WK4EY",
-    "logo": "assets/jarvisai.png",
-    "status": "live",
-    "flags": [],
-    "addedAt": "2026-12-20",
-    "rank": null,
-    "recentListing": true,
-    "kind": "coding-service",
-    "protocol": [],
-    "freeShape": "unknown",
-    "noCard": false,
-    "signupCredit": false,
-    "inviteOnly": false,
-    "models": [],
-    "modelsNote": null,
-    "blurb": "Jarvis AI offers developer-focused programming credits and quotas, with integration for the Codex CLI and desktop app, based on the supplied description.",
-    "offer": "The supplied promotion describes daily check-in credits with larger rewards for consecutive streaks, supply boxes worth up to $2,000 for heavy daily users, and $200 per invited friend. Terms and availability are not independently verified.",
-    "featured": false,
-    "directorySection": "Cloud AI apps / resources",
-    "badges": [
-      "Referral",
-      "Daily rewards",
-      "Codex integration"
-    ],
-    "serviceType": "Developer AI service",
-    "installNeeded": false,
-    "actionLabel": "Get Started",
-    "evidence": {
-      "checkedAt": "2026-12-20T11:16:52Z",
-      "summary": "The provider details and promotion were supplied by the directory owner; account access, reward terms, and service availability have not been independently verified.",
-      "sources": [
-        "https://jarvisai.to/register?aff=NLL9L43WK4EY"
-      ],
-      "inference": "Not tested for inference"
-    },
-    "newListing": {
-      "siteLive": true,
-      "accountPath": "https://jarvisai.to/register?aff=NLL9L43WK4EY",
-      "checkedAt": "2026-12-20T11:16:52Z",
-      "sources": [
-        "https://jarvisai.to/register?aff=NLL9L43WK4EY"
-      ]
-    }
   }
 ];

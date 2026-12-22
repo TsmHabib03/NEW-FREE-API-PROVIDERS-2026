@@ -38,6 +38,14 @@
   const ROUTIX_VERSION = '2026-12-v1';
   let routixMemory = null, routixFocus = null, routixExitTimer = null;
   const routixIsOpen = () => !!routix.veil && !routix.veil.hidden;
+  const larper = {
+    veil: $('[data-larper-modal]'), panel: $('[data-larper-panel]'), title: $('[data-larper-title]'),
+    logo: $('[data-larper-logo]'), status: $('[data-larper-status]'), description: $('[data-larper-description]'),
+    badges: $('[data-larper-badges]'), models: $('[data-larper-models]'), cta: $('[data-larper-cta]'),
+    ctaLabel: $('[data-larper-cta-label]')
+  };
+  let larperFocus = null, larperExitTimer = null;
+  const larperIsOpen = () => !!larper.veil && !larper.veil.hidden;
   function readRoutix() {
     if (routixMemory) return routixMemory;
     for (const name of ['localStorage', 'sessionStorage']) {
@@ -78,9 +86,9 @@
   function openRoutix(automatic = false, opener = document.activeElement) {
     if (!routix.veil || !routix.panel || !routix.title || !A.providers.some(p => p.id === 'routixai')) return false;
     if (routixIsOpen() && routixExitTimer === null) return false;
-    if (automatic && (readRoutix() || noticeIsOpen() || !modal.veil.hidden || !guide.veil.hidden || document.body.classList.contains('filters-open'))) return false;
+    if (automatic && (readRoutix() || larperIsOpen() || noticeIsOpen() || !modal.veil.hidden || !guide.veil.hidden || document.body.classList.contains('filters-open'))) return false;
     if (routixExitTimer !== null) { clearTimeout(routixExitTimer); routixExitTimer = null; }
-    closeNotice(); closeModal(); closeFilters();
+    closeLarper(true); closeNotice(); closeModal(); closeFilters();
     routixFocus = automatic ? $('#main-content') : opener;
     routix.panel.scrollTop = 0;
     routix.veil.classList.remove('is-closing');
@@ -88,6 +96,53 @@
     $$('[data-promo-image][data-src]', routix.veil).forEach(img => { img.src = img.dataset.src; img.removeAttribute('data-src'); });
     syncDialogBackground();
     routix.title.focus({ preventScroll: true });
+    return true;
+  }
+  function finishLarperClose() {
+    if (larperExitTimer !== null) clearTimeout(larperExitTimer);
+    larperExitTimer = null;
+    larper.veil.hidden = true;
+    larper.veil.classList.remove('is-closing');
+    syncDialogBackground();
+    const target = larperFocus;
+    larperFocus = null;
+    restoreFocus(target);
+  }
+  function closeLarper(immediate = false) {
+    if (!larperIsOpen()) return;
+    if (immediate || reduceMotion() || !window.setTimeout) { finishLarperClose(); return; }
+    if (larperExitTimer !== null) return;
+    larper.veil.classList.add('is-closing');
+    larperExitTimer = setTimeout(finishLarperClose, 180);
+  }
+  function fillLarper(p) {
+    larper.panel.dataset.providerId = p.id;
+    larper.logo.src = A.logo(p);
+    larper.logo.alt = p.name + ' logo';
+    larper.title.textContent = p.name;
+    larper.status.textContent = A.statusLabel(p);
+    larper.status.classList.toggle('is-live', A.isLive(p));
+    larper.badges.innerHTML = (p.badges || []).map(b => '<span class="larper-badge">' + esc(b) + '</span>').join('');
+    larper.description.textContent = p.blurb || p.offer || 'Provider details have not been published.';
+    larper.models.innerHTML = (p.models || []).map(model => '<span class="larper-model">' + esc(model) + '</span>').join('');
+    larper.cta.href = safeUrl(p.url) || p.url || '#';
+    larper.cta.setAttribute('href', larper.cta.href);
+    larper.ctaLabel.textContent = p.actionLabel || 'Open provider';
+    refreshIcons();
+  }
+  function openLarper(automatic = false, opener = document.activeElement) {
+    const p = A.providers.find(item => item.id === 'larperrouter');
+    if (!larper.veil || !larper.panel || !larper.title || !p) return false;
+    if (larperIsOpen() && larperExitTimer === null) return false;
+    if (larperExitTimer !== null) { clearTimeout(larperExitTimer); larperExitTimer = null; }
+    closeRoutix('dismissed', true); closeNotice(); closeModal(); closeFilters();
+    fillLarper(p);
+    larperFocus = automatic ? $('#main-content') : opener;
+    larper.panel.scrollTop = 0;
+    larper.veil.classList.remove('is-closing');
+    larper.veil.hidden = false;
+    syncDialogBackground();
+    larper.title.focus({ preventScroll: true });
     return true;
   }
 
@@ -117,7 +172,7 @@
     }
   }
   function syncDialogBackground() {
-    const open = routixIsOpen() || noticeIsOpen() || !modal.veil.hidden || !guide.veil.hidden;
+    const open = larperIsOpen() || routixIsOpen() || noticeIsOpen() || !modal.veil.hidden || !guide.veil.hidden;
     shell.inert = open;
     const skip = $('.skip-link');
     if (skip) skip.inert = open || document.body.classList.contains('filters-open');
@@ -130,10 +185,10 @@
   }
   function openNotice(automatic = false, opener = document.activeElement) {
     if (!community.veil || !community.panel || !community.title || !community.reading || noticeIsOpen()) return;
-    if (automatic && (readNotice() || routixIsOpen() || !modal.veil.hidden || !guide.veil.hidden || document.body.classList.contains('filters-open'))) return;
+    if (automatic && (readNotice() || larperIsOpen() || routixIsOpen() || !modal.veil.hidden || !guide.veil.hidden || document.body.classList.contains('filters-open'))) return;
     const returnTarget = automatic ? $('#main-content') : opener;
     // The notice is a top-level dialog. Only provider details can nest a guide.
-    closeRoutix('dismissed', true); closeModal(); closeFilters();
+    closeLarper(true); closeRoutix('dismissed', true); closeModal(); closeFilters();
     noticeFocus = returnTarget;
     community.panel.scrollTop = 0;
     community.reading.scrollTop = 0;
@@ -242,7 +297,7 @@
   function openProvider(id) {
     const p = A.providers.find(x => x.id === id);
     if (!p) return;
-    closeRoutix('dismissed', true); closeNotice();
+    closeLarper(true); closeRoutix('dismissed', true); closeNotice();
     closeFilters();
     fillProvider(p);
     if (modal.veil.hidden) lastFocus = document.activeElement;
@@ -337,7 +392,7 @@
 
   function trapFocus(event) {
     if (event.key !== 'Tab') return;
-    const veil = routixIsOpen() ? routix.veil : noticeIsOpen() ? community.veil : guide.veil && !guide.veil.hidden ? guide.veil
+    const veil = larperIsOpen() ? larper.veil : routixIsOpen() ? routix.veil : noticeIsOpen() ? community.veil : guide.veil && !guide.veil.hidden ? guide.veil
       : modal.veil && !modal.veil.hidden ? modal.veil : null;
     if (!veil) return;
     const focusables = $$('a[href],button:not([disabled]),summary,[tabindex]:not([tabindex="-1"])', veil)
@@ -382,9 +437,10 @@
     const title='<h3 class="api-title"><button type="button" aria-haspopup="dialog" data-prov-open="'+esc(p.id)+'" aria-label="Open details for '+esc(p.name)+'">'+esc(p.name)+'</button></h3>';
     const bonus=p.subscriberBonus;
     const highlight=bonus && !off ? '<p class="subscriber-bonus"><strong>'+esc(bonus.amount)+' <span>in API credits</span></strong>'+esc(bonus.note)+(p.dailyBonus?'<span class="daily-credit"><b>'+esc(p.dailyBonus.amount)+'</b> '+esc(p.dailyBonus.label)+'</span>':'')+'</p>' : '';
+    const listingMeta=p.launchPreview?'Launch preview; models expected':p.newListing?.ownerSubmitted?'Owner-submitted':'Research '+(p.evidence?.checkedAt?.slice(0,10)||'date unknown');
     const content='<p class="api-desc">'+esc(p.blurb||'Details not documented.')+'</p>'+highlight+creditPromotion(p)+
       (placement==='new'?'<p class="check-label">Not tested for inference</p>':'')+
-      '<div class="api-card-meta"><span class="status-dot"></span>'+esc(A.statusLabel(p))+'<span>·</span><span>Research '+esc(p.evidence?.checkedAt?.slice(0,10)||'date unknown')+'</span></div>';
+      '<div class="api-card-meta"><span class="status-dot"></span>'+esc(A.statusLabel(p))+'<span>·</span><span>'+esc(listingMeta)+'</span></div>';
     const actionLabel = p.actionLabel === 'Join Discord' ? p.actionLabel : 'Get Started';
     const actionType = p.installNeeded ? 'install' : ['View resource', 'Join Discord'].includes(p.actionLabel) ? 'resource' : 'signup';
     const actionIcon = p.actionLabel === 'Join Discord'
@@ -543,7 +599,7 @@
     restoreFocus(filterFocus); filterFocus = null;
   }
   function openFilters() {
-    closeRoutix('dismissed', true); closeNotice(); closeModal();
+    closeLarper(true); closeRoutix('dismissed', true); closeNotice(); closeModal();
     filterFocus = document.activeElement;
     document.body.classList.add('filters-open');
     $('[data-filter-backdrop]').hidden = false;
@@ -569,10 +625,19 @@
   });
   document.addEventListener('click',event => {
     const target = event.target;
+    const larperOpener = target.closest('[data-larper-open]');
+    if (larperOpener) { openLarper(false, larperOpener); return; }
     const promoOpener = target.closest('[data-routix-open]');
     if (promoOpener) { openRoutix(false, promoOpener); return; }
     const noticeOpener = target.closest('[data-community-open]');
     if (noticeOpener) {openNotice(false, noticeOpener);return;}
+    if (larperIsOpen()) {
+      const action = target.closest('[data-track-action]');
+      if (action) track('provider_click', { providerId: 'larperrouter', action: action.dataset.trackAction, placement: 'modal' });
+      if (target.closest('[data-larper-details]')) { closeLarper(true); openProvider('larperrouter'); }
+      else if (target.closest('[data-larper-close]') || target === larper.veil) closeLarper();
+      return;
+    }
     if (routixIsOpen()) {
       const action = target.closest('[data-track-action]');
       if (action) track('provider_click', { providerId: 'routixai', action: action.dataset.trackAction, placement: 'modal' });
@@ -622,6 +687,12 @@
     if (card && !target.closest('a,button,input,[aria-disabled="true"]')) {track('provider_click',{providerId:card.dataset.providerId,action:'details',placement:card.dataset.placement||'category'});openProvider(card.dataset.providerId);}
   });
   document.addEventListener('keydown',event => {
+    if (larperIsOpen()) {
+      if (event.key === 'Escape') { event.preventDefault(); closeLarper(); }
+      else if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') event.preventDefault();
+      else trapFocus(event);
+      return;
+    }
     if (routixIsOpen()) {
       if (event.key === 'Escape') { event.preventDefault(); closeRoutix(); }
       else if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') event.preventDefault();
@@ -659,6 +730,7 @@
     trapFocus(event);
   });
   document.addEventListener('focusin', () => {
+    if (larperIsOpen() && !larper.veil.contains(document.activeElement)) larper.title.focus({ preventScroll: true });
     if (routixIsOpen() && !routix.veil.contains(document.activeElement)) routix.title.focus({ preventScroll: true });
     if (noticeIsOpen() && !community.veil.contains(document.activeElement)) community.title.focus({ preventScroll: true });
   });
@@ -684,15 +756,17 @@
     const query=searchInput.value.trim();
     if (state.query!==query) {state.query=query;renderGrid();}
   });
-  window.Views={openProvider,closeModal,openNotice,closeNotice,closeFilters,openRoutix,closeRoutix,state,renderGrid,cardMarkup,ready:false};
+  window.Views={openProvider,closeModal,openNotice,closeNotice,closeFilters,openRoutix,closeRoutix,openLarper,closeLarper,state,renderGrid,cardMarkup,ready:false};
   renderFilters();renderGrid();
   window.Views.ready=true;
   // Keep the hidden markup fail-open: a notice error cannot lock the directory.
   try {
     $$('[data-community-open]').forEach(opener => { opener.hidden = false; });
     $$('[data-routix-open]').forEach(opener => { opener.hidden = false; });
-    openNotice(true);
+    openLarper(true);
+    if (!larperIsOpen()) openNotice(true);
   } catch {
+    if (larper.veil) larper.veil.hidden = true;
     if (routix.veil) routix.veil.hidden = true;
     if (community.veil) community.veil.hidden = true;
     syncDialogBackground();

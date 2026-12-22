@@ -1,8 +1,8 @@
 ﻿/* Evidence-derived directory ordering. Similar software never affects rank. */
 (() => {
   const providers = Array.isArray(window.PROVIDERS) ? window.PROVIDERS : [];
-  const PINNED = ['pixrouter', 'routixai', 'larperrouter', 'xingchiapi', 'omniai', 'freegg', 'agentrouter'];
-  const NEW_PRIORITY = ['chatflowsai', 'jarvisai', 'routixai', '12zx', 'adaptionlabs', 'venice', 'patchbay', 'openminds', 'windflow', 'nous', 'fujcloud', 'turborouter', 'omniai', 'freegg', 'aetherai'];
+  const PINNED = ['pixrouter', 'routixai', 'xingchiapi', 'omniai', 'freegg', 'agentrouter'];
+  const NEW_LISTINGS = ['anytoken', 'larperrouter', 'jarvisai', 'sub2api', 'routixai', '12zx', 'adaptionlabs', 'venice', 'patchbay', 'openminds', 'windflow', 'nous', 'fujcloud', 'turborouter', 'omniai', 'freegg', 'aetherai'];
   const NEW_RESEARCH = ['patchbay', 'openminds', 'windflow', 'turborouter', 'omniai', 'freegg'];
   const definitions = [
     ['installed', 'Installed coding tools', 'Install needed', 'Coding apps and terminal agents that need installation.'],
@@ -30,17 +30,21 @@
   const checked = p => p.check?.level === 'checked' && p.check.siteLive === true && p.check.signupExists === true && p.check.termsDocumented === true && !!p.check.terms && !!p.check.sources?.length && Number.isFinite(Date.parse(p.check.checkedAt));
   // Selected research listings disclose uncertain signup/terms without a Checked badge.
   const researchedNew = p => (NEW_RESEARCH.includes(p.id) || p.recentListing === true) && p.newListing?.siteLive === true && !!p.newListing.accountPath && !!p.newListing.sources?.length && Number.isFinite(Date.parse(p.newListing.checkedAt));
-  const isNew = (p, now=Date.now()) => isLive(p) && (!PINNED.includes(p.id) || p.recentListing === true) && addedTime(p) <= now &&
+  const ownerSubmittedNew = p => p.status === 'review' && p.recentListing === true && p.newListing?.ownerSubmitted === true && !!p.newListing.accountPath && !!p.newListing.sources?.length && Number.isFinite(Date.parse(p.newListing.submittedAt));
+  const launchPreviewNew = p => p.status === 'upcoming' && p.earlyLaunch === true && p.launchPreview === true;
+  const isNew = (p, now=Date.now()) => (isLive(p) || ownerSubmittedNew(p) || launchPreviewNew(p)) && (!PINNED.includes(p.id) || p.recentListing === true) && addedTime(p) <= now &&
     ((checked(p) && Date.parse(p.check.checkedAt) <= now) ||
-     (researchedNew(p) && Date.parse(p.newListing.checkedAt) <= now));
-  const newRank = p => { const i=NEW_PRIORITY.indexOf(p.id); return i<0 ? NEW_PRIORITY.length : i; };
+     (researchedNew(p) && Date.parse(p.newListing.checkedAt) <= now) ||
+     (ownerSubmittedNew(p) && Date.parse(p.newListing.submittedAt) <= now) ||
+     launchPreviewNew(p));
+  const listingTime = p => Date.parse(p.newListing?.checkedAt || p.check?.checkedAt || p.newListing?.submittedAt);
   function newItems(now = Date.now()) {
     const eligible = providers.filter(p => isNew(p, now)).sort((a, b) =>
-      newRank(a) - newRank(b) || addedTime(b) - addedTime(a) || a.name.localeCompare(b.name) || a.id.localeCompare(b.id)
+      addedTime(b) - addedTime(a) || listingTime(b) - listingTime(a) || a.name.localeCompare(b.name) || a.id.localeCompare(b.id)
     );
     const items = [...new Map(eligible.map(p => [p.id, p])).values()];
-    const priorityCount = items.filter(p => NEW_PRIORITY.includes(p.id)).length;
-    return items.slice(0, Math.max(5, priorityCount));
+    const listingCount = items.filter(p => NEW_LISTINGS.includes(p.id)).length;
+    return items.slice(0, Math.max(5, listingCount));
   }
   const verified = (p, now=Date.now()) => isLive(p) && p.verification?.accountAccess === true && p.verification?.inferenceSuccess === true && !!p.verification?.source && now-Date.parse(p.verification.verifiedAt) >= 0 && now-Date.parse(p.verification.verifiedAt) < 30*864e5;
   const weekStart = now => { const local=new Date(now+8*36e5); local.setUTCHours(0,0,0,0); local.setUTCDate(local.getUTCDate()-((local.getUTCDay()+6)%7)); return local.getTime()-8*36e5; };
@@ -62,5 +66,5 @@
   };
   const matches = (p,query='',quick=new Set(),filters={}) => query.toLowerCase().trim().split(/\s+/).filter(Boolean).every(t=>haystack(p).includes(t)) && [...quick].every(key=>quickMatch(p,key)) && Object.entries(filters).every(([key,values])=>!values.size || filterValues(p,key).some(v=>values.has(v)));
   const metrics = p => [['requestsPerMinute','Req/Min','',Infinity],['latencyMs','Latency',' ms',Infinity],['uptimePercent','Uptime %','%',100]].map(([key,label,unit,max])=>{const n=p.metrics?.[key]; const value=typeof n==='number' && Number.isFinite(n) && n>=0 && n<=max ? n : null; return {key,label,value,display:value===null?'Not listed':value.toLocaleString('en-US')+unit};});
-  window.Adapters = {providers,PINNED,pins,sections,canonical,orderVersion:'2026-12-17-v13',esc,isOff,isLive,isCaveat,isRestricted:p=>p.status==='restricted',isAuth:p=>p.status==='auth',statusLabel,isReturned:p=>isLive(p)&&!!p.returnedAt,checked,verified,isNew,newItems,spotlight,weekStart,addedTime,quickMatch,matches,filters,filterValues,categories,authTypes,authLabel,docsUrl:p=>p.docsUrl||p.guide||null,kindLabel:p=>p.serviceType||'',logo:p=>p.logo||'assets/gorouterlogo.png',metrics,features:p=>[['Data format',p.dataFormat||'Not documented'],['Rate limit',p.rateLimit||'Not documented']],stats:{live:providers.filter(isLive).length,total:providers.length},hasProto:(p,k)=>(p.protocol||[]).includes(k),hasFlag:(p,k)=>(p.flags||[]).includes(k)};
+  window.Adapters = {providers,PINNED,pins,sections,canonical,orderVersion:'2026-12-18-v15',esc,isOff,isLive,isCaveat,isRestricted:p=>p.status==='restricted',isAuth:p=>p.status==='auth',statusLabel,isReturned:p=>isLive(p)&&!!p.returnedAt,checked,verified,isNew,newItems,spotlight,weekStart,addedTime,quickMatch,matches,filters,filterValues,categories,authTypes,authLabel,docsUrl:p=>p.docsUrl||p.guide||null,kindLabel:p=>p.serviceType||'',logo:p=>p.logo||'assets/gorouterlogo.png',metrics,features:p=>[['Data format',p.dataFormat||'Not documented'],['Rate limit',p.rateLimit||'Not documented']],stats:{live:providers.filter(isLive).length,total:providers.length},hasProto:(p,k)=>(p.protocol||[]).includes(k),hasFlag:(p,k)=>(p.flags||[]).includes(k)};
 })();

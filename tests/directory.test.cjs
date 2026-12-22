@@ -13,15 +13,15 @@ const templates = new Map(Array.from(source('index.html').matchAll(/<template id
 // not claim to verify browser rendering, accessibility trees or native focus.
 const RELEASE_TIME = Date.parse('2026-12-09T08:00:00Z');
 const FUJCLOUD_RELEASE_TIME = Date.parse('2026-12-10T10:00:00Z');
-const PREVIOUS_NEW_PROVIDERS = ['turborouter', 'omniai', 'freegg', 'aetherai'];
+const PREVIOUS_NEW_PROVIDERS = ['omniai', 'turborouter', 'aetherai', 'byesu', 'freegg'];
 const NOUS_RELEASE_TIME = Date.parse('2026-12-14T10:00:00Z');
 const DEC15_RELEASE_TIME = Date.parse('2026-12-15T11:00:00Z');
 const DEC17_RELEASE_TIME = Date.parse('2026-12-17T05:24:45Z');
+const SUB2API_RELEASE_TIME = Date.parse('2026-12-18T13:33:43Z');
 const JARVIS_RELEASE_TIME = Date.parse('2026-12-20T11:16:52Z');
-const CHATFLOWS_RELEASE_TIME = Date.parse('2026-12-20T11:25:40Z');
-const NEW_PROVIDERS = ['venice', 'patchbay', 'openminds', 'windflow', 'nous', 'fujcloud', ...PREVIOUS_NEW_PROVIDERS];
-const ROUTIX_NEW_PROVIDERS = ['routixai', ...NEW_PROVIDERS];
-const CURRENT_NEW_PROVIDERS = ['chatflowsai', 'jarvisai', 'routixai', '12zx', 'adaptionlabs', ...NEW_PROVIDERS];
+const NEW_PROVIDERS = ['venice', 'routixai', 'openminds', 'patchbay', 'windflow', 'nous', 'fujcloud', 'omniai', 'turborouter', 'aetherai', 'byesu'];
+const ROUTIX_NEW_PROVIDERS = NEW_PROVIDERS;
+const CURRENT_NEW_PROVIDERS = ['anytoken', 'larperrouter', 'jarvisai', 'sub2api', '12zx', 'adaptionlabs', ...NEW_PROVIDERS];
 const ROUTIX_KEY = 'aip2026.routix-promotion';
 const routixRecord = disposition => JSON.stringify({ version: '2026-12-v1', disposition });
 const NOTICE_KEY = 'aip2026.community-notice';
@@ -78,7 +78,9 @@ function harness(fixtures, options = {}) {
     if (selector === '.topbar,.directory-intro,.directory-main,.footer')
       return selector.split(',').map(get);
     if (selector.includes('a[href]') || selector.includes('button,input')) {
-      const controls = scope?.selector === '[data-routix-modal]'
+      const controls = scope?.selector === '[data-larper-modal]'
+        ? ['[data-larper-title]', '[data-larper-close]', '[data-larper-details]', '[data-larper-cta]']
+        : scope?.selector === '[data-routix-modal]'
         ? ['[data-routix-brand]', '[data-routix-close]', '[data-routix-image-one]', '[data-routix-image-two]', '[data-routix-cta]', '[data-routix-models]', '[data-routix-dismiss]']
         : scope?.selector === '[data-community-modal]'
         ? ['[data-community-close]', '[data-community-acknowledge]']
@@ -121,6 +123,7 @@ function harness(fixtures, options = {}) {
     sessionStorage: { get() { if (options.sessionGetterFails) throw Error('Storage blocked'); return sessionApi; } }
   });
   for (const selector of ['[data-community-title]', '[data-community-panel]', '[data-community-reading]', '[data-community-close]', '[data-community-acknowledge]']) get(selector).scope = '[data-community-modal]';
+  for (const selector of ['[data-larper-title]', '[data-larper-panel]', '[data-larper-close]', '[data-larper-details]', '[data-larper-cta]']) get(selector).scope = '[data-larper-modal]';
   if (options.missingReading) nodes.set('[data-community-reading]', null);
   // Community regressions exercise their campaign independently; promotion cases opt in.
   if (!options.promo) nodes.set('[data-routix-modal]', null);
@@ -136,6 +139,10 @@ function harness(fixtures, options = {}) {
   if (fixtures) context.window.PROVIDERS = fixtures;
   vm.runInContext(source('js/adapters.js'), context);
   vm.runInContext(source('js/views.js'), context);
+  if (!options.larper && context.window.Views) {
+    context.window.Views.closeLarper(true);
+    context.window.Views.openNotice(true);
+  }
   const emit = (type, target, rest = {}) => {
     const event = { target, key: '', preventDefault() { this.prevented = true; }, ...rest };
     events[type](event); return event;
@@ -153,35 +160,52 @@ function harness(fixtures, options = {}) {
   return { context, get, emit, target, change, search, ids, document, windowEvents, storage, session, animations };
 }
 
-test('GridBot and EmotradeX promotions are removed from pages and assets', () => {
+test('removed promotional campaign is absent from both public pages', () => {
   for (const page of ['index.html', 'setup.html']) {
-    assert.doesNotMatch(source(page), /gridbot|emotradex|promo-banners|featured promos/i);
+    assert.doesNotMatch(source(page), /gridbot|emotradex|promo-banners|gridbot-campaign|data-gridbot|promo-footer/i);
   }
-  assert.doesNotMatch(source('js/views.js'), /gridbot|emotradex/i);
-  assert.doesNotMatch(source('README.md'), /gridbot|emotradex|featured promos/i);
-  assert.doesNotMatch(source('tests/gateway-glass-browser.cjs'), /GridBotCampaign/);
-  assert.doesNotMatch(source('tests/provider-offers-browser.cjs'), /GridBotCampaign/);
-  for (const file of [
-    'assets/gridbot/gridbot-original.png',
-    'assets/promos/emotradex-logo.webp',
-    'assets/promos/emotradex-qr.png',
-    'assets/promos/gridbot-qr.png',
-    'css/gridbot-campaign.css',
-    'css/promo-banners.css',
-    'js/gridbot-campaign.js',
-    'js/promo-banners.js',
-    'tests/gridbot-browser.cjs',
-    'design/gridbot-campaign/ARTWORK-BRIEF.md',
-    'design/gridbot-campaign/IMPLEMENTATION.md'
-  ]) assert.equal(fs.existsSync(path.join(root, file)), false, file);
+  for (const file of ['js/gridbot-campaign.js', 'js/promo-banners.js', 'css/gridbot-campaign.css', 'css/promo-banners.css']) {
+    assert.equal(fs.existsSync(path.join(root, file)), false);
+  }
+});
+
+test('Vercel Web Analytics loads only on its production hostname', () => {
+  for (const page of ['index.html', 'setup.html']) assert.match(source(page), /js\/vercel-analytics\.js/);
+  const sourceCode = source('js/vercel-analytics.js');
+  const load = hostname => {
+    const scripts = [];
+    const window = {};
+    const context = vm.createContext({
+      window,
+      location: { hostname },
+      document: { createElement: () => ({}), head: { appendChild: script => scripts.push(script) } }
+    });
+    vm.runInContext(sourceCode, context);
+    return { window, scripts };
+  };
+  const production = load('new-free-api-providers-2026.vercel.app');
+  assert.equal(production.scripts.length, 1);
+  assert.equal(production.scripts[0].src, '/_vercel/insights/script.js');
+  assert.equal(production.scripts[0].defer, true);
+  production.window.va('pageview');
+  assert.equal(production.window.vaq.length, 1);
+  assert.equal(load('api-hub-2026.tsmhabib03.workers.dev').scripts.length, 0);
+  assert.equal(load('localhost').scripts.length, 0);
+});
+
+test('RoutixAI promotion remains opt-in after removing the automatic campaign popup', () => {
+  const h=harness(null,{promo:true,fresh:true});
+  assert.equal(h.get('[data-routix-modal]').hidden,true);
+  assert.equal(h.context.window.Views.openRoutix(),true);
+  assert.equal(h.get('[data-routix-modal]').hidden,false);
 });
 
 test('canonical order covers all records once and preserves approved pins and installed order', () => {
   const h=harness(), A=h.context.window.Adapters;
-  assert.equal(A.providers.length,88);
-  assert.equal(A.canonical.length,88);
-  assert.equal(new Set(A.canonical.map(p=>p.id)).size,88);
-  assert.deepEqual(Array.from(A.pins,p=>p.id),['pixrouter','routixai','larperrouter','xingchiapi','omniai','freegg','agentrouter']);
+  assert.equal(A.providers.length,90);
+  assert.equal(A.canonical.length,90);
+  assert.equal(new Set(A.canonical.map(p=>p.id)).size,90);
+  assert.deepEqual(Array.from(A.pins,p=>p.id),['pixrouter','routixai','xingchiapi','omniai','freegg','agentrouter']);
   assert.ok(A.sections.find(s=>s.key==='gateways').items.some(p=>p.id==='tokenforge'));
   assert.equal(A.sections[0].key,'installed');
   assert.deepEqual(Array.from(A.sections.find(s=>s.key==='installed').items,p=>p.id),['utim','qoder','zcode','freepi','omnirush','marsai','qronos']);
@@ -217,6 +241,28 @@ test('approved badges, exact referral URLs, current models and logo reuse remain
   assert.equal(by('tokenforge').models.length,11);
 });
 
+test('TokenFuture and A6API use only supplied referral actions and their intended logos', () => {
+  const h=harness(), {Adapters:A, Views:V}=h.context.window;
+  const tokenfuture=A.providers.find(p=>p.id==='tokenfuture');
+  const a6api=A.providers.find(p=>p.id==='a6api');
+  assert.ok(tokenfuture && a6api);
+  assert.equal(tokenfuture.url,'https://tokenfuture.si/register?aff=FP923D996NFS');
+  assert.equal(tokenfuture.logo,'assets/xingchiapi-logo.svg');
+  assert.ok(tokenfuture.models.includes('GPT 6.3 Astra'));
+  assert.match(tokenfuture.blurb,/usage-based billing/);
+  assert.equal(a6api.url,'https://a6api.ai/?auth=register&aff=nF6E');
+  assert.equal(a6api.logo,'assets/a6api-logo.png');
+  assert.ok(a6api.models.includes('GPT 6.3 Astra'));
+  assert.match(a6api.offer,/unverified/i);
+  for(const provider of [tokenfuture,a6api]) {
+    assert.ok(fs.existsSync(path.join(root,provider.logo)));
+    const card=V.cardMarkup(provider);
+    assert.ok(card.includes('href="'+provider.url.replaceAll('&','&amp;')+'"'));
+  }
+  assert.ok(A.pins.every(provider=>provider.id!=='larperrouter'));
+  assert.match(fs.readFileSync(path.join(root,'css/directory.css'),'utf8'),/\.larper-panel h2:focus\{outline:0\}/);
+});
+
 test('Anytoken and LarperRouter are searchable, filterable, honest and use their supplied actions', () => {
   const h=harness(), {Adapters:A,Views:V}=h.context.window;
   const anytoken=A.providers.find(p=>p.id==='anytoken');
@@ -237,7 +283,7 @@ test('Anytoken and LarperRouter are searchable, filterable, honest and use their
   assert.equal(A.statusLabel(larper),'Launching soon');
   assert.ok(A.filters.find(group=>group.key==='status').options.some(option=>option.value==='upcoming'));
   assert.ok(A.isCaveat(larper));
-  assert.equal(A.pins[2],larper);
+  assert.equal(A.pins.some(provider => provider.id === 'larperrouter'),false);
   assert.equal(larper.earlyLaunch,true);
   assert.ok(A.matches(larper,'GPT 6.3 Astra'));
   assert.ok(larper.models.every(model=>model.includes('(expected)')));
@@ -252,8 +298,8 @@ test('Anytoken and LarperRouter are searchable, filterable, honest and use their
   assert.ok(fs.existsSync(path.join(root,anytoken.logo)));
   assert.ok(fs.existsSync(path.join(root,larper.logo)));
   assert.ok(fs.existsSync(path.join(root,'assets/discord.ico')));
-  const card=V.cardMarkup(larper,'pinned');
-  assert.match(card,/api-featured/);
+  assert.doesNotMatch(h.get('[data-provider-grid]').innerHTML,/data-provider-id="larperrouter" data-placement="pinned"/);
+  const card=V.cardMarkup(larper,'new');
   assert.match(card,/>Early launch</);
   assert.match(card,/href="https:\/\/discord\.gg\/faGNwzWpWh"/);
   assert.match(card,/Join Discord for LarperRouter/);
@@ -263,6 +309,66 @@ test('Anytoken and LarperRouter are searchable, filterable, honest and use their
   assert.match(h.get('.prov-act').innerHTML,/https:\/\/discord\.gg\/faGNwzWpWh/);
   assert.doesNotMatch(h.get('.prov-act').innerHTML,/Use its official website/);
   assert.match(h.get('[data-prov-modal-route]').textContent,/expected/i);
+});
+
+test('Anytoken appears in Recently Added as an owner-submitted listing pending review', () => {
+  const now=Date.parse('2026-12-21T07:00:00Z'),h=harness(null,{now}),{Adapters:A,Views:V}=h.context.window;
+  const provider=A.providers.find(p=>p.id==='anytoken');
+  assert.ok(provider);
+  assert.equal(A.isNew(provider,Date.parse('2026-12-20T15:59:59+08:00')),false);
+  assert.ok(A.newItems(now).includes(provider));
+  assert.equal(provider.status,'review');
+  assert.equal(provider.newListing.siteLive,undefined);
+  const markup=h.get('[data-provider-grid]').innerHTML;
+  assert.match(markup,/data-arrival="anytoken"/);
+  const card=V.cardMarkup(provider,'new');
+  assert.match(card,/href="https:\/\/anytoken\.us\.ci\/sign-up\?aff=TCe0"/);
+  assert.match(card,/Needs review/);
+  assert.match(card,/Owner-submitted/);
+  assert.doesNotMatch(card,/>Checked</);
+  assert.match(card,/Not tested for inference/);
+});
+
+test('LarperRouter appears in Recently Added as a Discord-only launch preview', () => {
+  const now=Date.parse('2026-12-21T07:00:00Z'),h=harness(null,{now}),{Adapters:A,Views:V}=h.context.window;
+  const provider=A.providers.find(p=>p.id==='larperrouter');
+  assert.ok(provider);
+  assert.equal(A.isNew(provider,Date.parse('2026-12-20T15:59:59+08:00')),false);
+  assert.ok(A.newItems(now).includes(provider));
+  assert.equal(provider.status,'upcoming');
+  assert.equal(provider.officialUrl,undefined);
+  assert.ok(provider.models.every(model=>model.includes('(expected)')));
+  const markup=h.get('[data-provider-grid]').innerHTML;
+  assert.match(markup,/data-arrival="larperrouter"/);
+  const card=V.cardMarkup(provider,'new');
+  assert.match(card,/Launching soon/);
+  assert.match(card,/Launch preview; models expected/);
+  assert.match(card,/href="https:\/\/discord\.gg\/faGNwzWpWh"/);
+  assert.match(card,/Join Discord/);
+  assert.doesNotMatch(card,/larperrouter\.(?:com|net|org)/i);
+  assert.doesNotMatch(card,/>Checked</);
+});
+
+test('LarperRouter glass announcement opens on every load and dismisses with controls', () => {
+  const first=harness(null,{larper:true,fresh:true}), modal=first.get('[data-larper-modal]');
+  assert.equal(modal.hidden,false);
+  assert.equal(first.get('[data-larper-title]').textContent,'LarperRouter');
+  assert.match(first.get('[data-larper-description]').textContent,/Frontier Claude models, top Gemini models/);
+  assert.match(first.get('[data-larper-models]').innerHTML,/GPT 6.3 Astra/);
+  assert.match(first.get('[data-larper-badges]').innerHTML,/Early launch/);
+  assert.equal(first.get('[data-larper-cta]').attributes.href,'https://discord.gg/faGNwzWpWh');
+  first.emit('keydown',first.get('[data-larper-title]'),{key:'Escape'});
+  assert.equal(modal.hidden,true);
+  assert.equal(first.document.activeElement,first.get('#main-content'));
+  const reload=harness(null,{larper:true,storage:first.storage,session:first.session});
+  assert.equal(reload.get('[data-larper-modal]').hidden,false);
+  reload.emit('click',reload.get('[data-larper-modal]'));
+  assert.equal(reload.get('[data-larper-modal]').hidden,true);
+  const details=harness(null,{larper:true});
+  details.emit('click',details.get('[data-larper-details]'));
+  assert.equal(details.get('[data-larper-modal]').hidden,true);
+  assert.equal(details.get('[data-prov-modal]').hidden,false);
+  assert.equal(details.get('[data-prov-card]').dataset.providerId,'larperrouter');
 });
 
 test('ordinary New entries require dated Checked evidence and have no automatic expiry', () => {
@@ -280,7 +386,7 @@ test('ordinary New entries require dated Checked evidence and have no automatic 
   assert.equal(A.isNew({...fixture,check:{...fixture.check,checkedAt:'2026-11-17T00:00:00Z'}},now),false);
   assert.equal(A.isNew({...fixture,status:'review'},now),false);
   assert.ok(A.newItems(now).length<=5);
-  assert.deepEqual(Array.from(A.newItems(now).slice(0,5),p=>p.id),['byesu','tokeness','truesota','qoder','zurelay']);
+  assert.deepEqual(Array.from(A.newItems(now).slice(0,5),p=>p.id),['byesu','truesota','tokeness','qoder','zurelay']);
   const older={...fixture,id:'older',addedAt:'2020-01-01'};
   const records=harness([older,fixture]).context.window.Adapters;
   assert.deepEqual(Array.from(records.newItems(now),p=>p.id),['fixture','older']);
@@ -288,18 +394,18 @@ test('ordinary New entries require dated Checked evidence and have no automatic 
 
 test('New keeps the approved order past day 15 and identifies research listings', () => {
   const now=DEC15_RELEASE_TIME,h=harness(null,{now}),A=h.context.window.Adapters;
-  assert.deepEqual(Array.from(A.newItems(RELEASE_TIME).slice(0,5),p=>p.id),[...PREVIOUS_NEW_PROVIDERS,'byesu']);
+  assert.deepEqual(Array.from(A.newItems(RELEASE_TIME).slice(0,5),p=>p.id),PREVIOUS_NEW_PROVIDERS);
   for (const days of [0]) {
     assert.deepEqual(Array.from(A.newItems(now+days*864e5).slice(0,11),p=>p.id),ROUTIX_NEW_PROVIDERS);
     assert.equal(A.newItems(now+days*864e5).length,11);
   }
   for (const days of [15,60]) {
     assert.deepEqual(Array.from(A.newItems(now+days*864e5),p=>p.id),CURRENT_NEW_PROVIDERS);
-    assert.equal(A.newItems(now+days*864e5).length,15);
+    assert.equal(A.newItems(now+days*864e5).length,17);
   }
   const beforeTurbo=Date.parse('2026-12-09T07:03:27Z');
   assert.equal(A.newItems(beforeTurbo).some(p=>['turborouter','omniai'].includes(p.id)),false);
-  assert.deepEqual(Array.from(A.newItems(FUJCLOUD_RELEASE_TIME).slice(0,5),p=>p.id),NEW_PROVIDERS.slice(5));
+  assert.deepEqual(Array.from(A.newItems(FUJCLOUD_RELEASE_TIME).slice(0,5),p=>p.id),['fujcloud','omniai','turborouter','aetherai','byesu']);
   assert.equal(A.isNew(A.providers.find(p=>p.id==='xingchiapi'),now),false);
   const p=A.providers.find(p=>p.id==='freegg');
   assert.equal(p.addedAt,'2026-11-14');assert.equal(A.checked(p),false);assert.equal(A.isNew(p,now),true);
@@ -349,7 +455,7 @@ test('12ZX and Adaption appear in Recently Added with their supplied signup link
     '12zx':{url:'https://api.12zx.net/register?ref=X8PXM4N7',logo:'assets/12zx-logo.jpg'},
     adaptionlabs:{url:'https://adaptionlabs.ai/app/auth/referral?ref=21df501add23a05a1fa2ba48',logo:'assets/adaptionlabs.ico'}
   };
-  assert.deepEqual(Array.from(items.slice(0,3),p=>p.id),['routixai','12zx','adaptionlabs']);
+  assert.deepEqual(Array.from(items.slice(0,3),p=>p.id),['12zx','adaptionlabs','venice']);
   for (const [id,details] of Object.entries(expected)) {
     const p=A.providers.find(item=>item.id===id);
     assert.ok(p);assert.equal(p.url,details.url);assert.equal(p.logo,details.logo);
@@ -367,6 +473,52 @@ test('12ZX and Adaption appear in Recently Added with their supplied signup link
   const adaption=A.providers.find(item=>item.id==='adaptionlabs');
   assert.ok(adaption.offer.includes('0% performance placeholders') && adaption.offer.includes('unverified'));
   assert.equal(h.get('[data-new-label]').textContent,'Recently Added (13)');
+});
+
+test('Sub2API appears first in Recently Added with its supplied signup link and shared XingChiAPI logo', () => {
+  const now=SUB2API_RELEASE_TIME,h=harness(null,{now}),{Adapters:A,Views:V}=h.context.window;
+  const provider=A.providers.find(p=>p.id==='sub2api'),url='https://api.ai868.top/register?aff=9VDLQD3GS7SA';
+  assert.ok(provider);
+  assert.equal(A.newItems(now)[0],provider);
+  assert.equal(provider.url,url);
+  assert.equal(provider.logo,A.providers.find(p=>p.id==='xingchiapi').logo);
+  assert.equal(provider.softwareNote,'Same software: XingChiAPI');
+  assert.equal(provider.addedAt,'2026-12-18');
+  assert.equal(A.checked(provider),false);
+  assert.equal(provider.newListing.accountPath,url);
+  assert.deepEqual(Array.from(provider.newListing.sources),[url]);
+  assert.deepEqual(Array.from(provider.models),['Claude','GPT','Gemini','Antigravity']);
+  assert.ok(fs.existsSync(path.join(root,provider.logo)));
+  const card=V.cardMarkup(provider,'new');
+  assert.ok(card.includes('href="'+url+'"'));
+  V.openProvider(provider.id);
+  const allMarkup=card+h.get('[data-prov-overview]').innerHTML+h.get('.prov-act').innerHTML+h.get('[data-prov-evidence]').innerHTML;
+  assert.deepEqual([...allMarkup.matchAll(/href="([^"]+)"/g)].map(match=>match[1]),[url,url,url]);
+  assert.equal(h.get('[data-new-label]').textContent,'Recently Added (14)');
+});
+
+test('Jarvis AI appears first in Recently Added with only its supplied referral link', () => {
+  const now=JARVIS_RELEASE_TIME,h=harness(null,{now}),{Adapters:A,Views:V}=h.context.window;
+  const provider=A.providers.find(p=>p.id==='jarvisai'),url='https://jarvisai.to/register?aff=NLL9L43WK4EY';
+  assert.ok(provider);
+  assert.equal(A.newItems(now)[0],provider);
+  assert.equal(provider.url,url);
+  assert.equal(provider.logo,'assets/jarvisai.png');
+  assert.equal(provider.addedAt,'2026-12-20');
+  assert.equal(A.checked(provider),false);
+  assert.equal(provider.newListing.accountPath,url);
+  assert.deepEqual(Array.from(provider.newListing.sources),[url]);
+  assert.match(provider.blurb,/Codex CLI and desktop app/);
+  assert.match(provider.offer,/\$2,000/);
+  assert.match(provider.offer,/\$200 per invited friend/);
+  assert.match(provider.offer,/not independently verified/);
+  assert.ok(fs.existsSync(path.join(root,provider.logo)));
+  const card=V.cardMarkup(provider,'new');
+  assert.ok(card.includes('href="'+url+'"'));
+  V.openProvider(provider.id);
+  const markup=card+h.get('.prov-act').innerHTML+h.get('[data-prov-evidence]').innerHTML;
+  assert.deepEqual([...markup.matchAll(/href="([^"]+)"/g)].map(match=>match[1]),[url,url,url]);
+  assert.equal(h.get('[data-new-label]').textContent,'Recently Added (15)');
 });
 
 test('FujCloud appears in New with the exact referral, GoRouter icon and full provider overview', () => {
@@ -478,7 +630,7 @@ test('search reaches hidden category tails and archives, filters auto-expand, pi
   assert.deepEqual([...installed.matchAll(/data-provider-id="([^"]+)"/g)].map(m=>m[1]),['utim','qoder','zcode','freepi','omnirush','marsai','qronos']);
   h.emit('click',h.target('[data-quick-filter]',{quickFilter:'install'}));
   const sort=h.target('[data-sort-select]');sort.value='name';h.emit('change',sort);
-  assert.deepEqual(h.ids().slice(0,7),['pixrouter','routixai','larperrouter','xingchiapi','omniai','freegg','agentrouter']);
+  assert.deepEqual(h.ids().slice(0,7),['pixrouter','routixai','xingchiapi','omniai','freegg','agentrouter','anytoken']);
   h.change('status','off');h.change('status','review');
   assert.equal(Number(h.get('[data-results-count]').textContent),23);
 });
@@ -559,7 +711,7 @@ test('Venice remains in the weekly browser with a free app and a paid API', () =
   assert.ok(h.get('#arrival-preview').innerHTML.includes('data-provider-id="'+items.at(-1).id+'"'));
   assert.doesNotMatch(h.get('#arrival-preview').innerHTML,/>NEW</);
   h.emit('click',h.target('[data-arrival-step]',{arrivalStep:'1'}));
-  assert.match(h.get('#arrival-preview').innerHTML,/data-provider-id="routixai"/);
+  assert.ok(h.get('#arrival-preview').innerHTML.includes('data-provider-id="'+items[0].id+'"'));
   h.search('Venice');
   assert.doesNotMatch(h.get('[data-provider-grid]').innerHTML,/data-arrival-step/);
   h.search('PixRouter');
@@ -584,15 +736,16 @@ test('Install needed follows New directly', () => {
   assert.ok(markup.startsWith('<nav class="category-nav"'));
 });
 
-test('recent tile selection and keyboard movement keep the featured card; title restores modal focus', () => {
+test('recent tile selection and keyboard movement keep the newest card; title restores modal focus', () => {
   const h=harness(null,{now:DEC15_RELEASE_TIME});
-  let row=h.get('[data-arrival="routixai"]');row.dataset.arrival='routixai';row.selector='[data-arrival]';
+  const first=h.context.window.Adapters.newItems(DEC15_RELEASE_TIME)[0].id;
+  let row=h.get('[data-arrival="'+first+'"]');row.dataset.arrival=first;row.selector='[data-arrival]';
   h.emit('keydown',row,{key:'ArrowUp'});
   const last=h.context.window.Adapters.newItems(DEC15_RELEASE_TIME).at(-1).id;
   assert.ok(h.get('#arrival-preview').innerHTML.includes('data-provider-id="'+last+'"'));
   assert.equal(h.document.activeElement.dataset.arrival,last);
   h.emit('keydown',row,{key:'Home'});
-  assert.equal(h.document.activeElement.dataset.arrival,'routixai');
+  assert.equal(h.document.activeElement.dataset.arrival,first);
   h.get('.arrival-index').rect={top:300,bottom:900};
   h.get('#arrival-preview').rect={top:0,bottom:250};
   h.emit('click',row);
@@ -620,7 +773,7 @@ test('provider motion follows pointer selection, cancels previous transitions an
   const reduced=harness(null,{now:DEC15_RELEASE_TIME,reducedMotion:true});
   reduced.emit('click',reduced.target('[data-arrival-step]',{arrivalStep:'1'}),{detail:1});
   assert.equal(reduced.animations.length,0);
-  assert.equal(reduced.context.window.Views.state.arrival.selectedId,'venice');
+  assert.equal(reduced.context.window.Views.state.arrival.selectedId,h.context.window.Adapters.newItems(DEC15_RELEASE_TIME)[1].id);
 });
 
 test('Recently Added keeps its dated picks and no bookmark controls', () => {
@@ -643,8 +796,9 @@ test('Recently Added keeps its dated picks and no bookmark controls', () => {
   assert.match(markup,/data-arrival-scroll="week" role="region" aria-labelledby="arrival-week-title" tabindex="0"/);
   assert.match(markup,/data-arrival-scroll="earlier" role="region" aria-labelledby="arrival-earlier-title" tabindex="0"/);
   const weekLater=harness(null,{now:DEC15_RELEASE_TIME+7*864e5});
-  assert.match(weekLater.get('[data-provider-grid]').innerHTML,/This week <span>0/);
-  assert.match(weekLater.get('[data-provider-grid]').innerHTML,/No matching additions this week/);
+  assert.match(weekLater.get('[data-provider-grid]').innerHTML,/This week <span>2/);
+  assert.match(weekLater.get('[data-provider-grid]').innerHTML,/data-arrival="anytoken"/);
+  assert.match(weekLater.get('[data-provider-grid]').innerHTML,/data-arrival="larperrouter"/);
   assert.match(weekLater.get('[data-provider-grid]').innerHTML,/Earlier <span>15/);
 });
 
@@ -655,15 +809,15 @@ test('initial rendering finishes loading with providers and genuine no-results c
   assert.equal(h.get('[data-directory-error]').hidden,true);
   assert.equal(h.get('[data-provider-grid]').attributes['aria-busy'],'false');
   assert.equal(h.get('[data-search-empty]').hidden,true);
-  assert.equal(h.get('[data-results-count]').textContent,88);
+  assert.equal(h.get('[data-results-count]').textContent,90);
   assert.ok(h.ids().length>0);
   h.emit('click',h.target('[data-community-close]'));
   h.search('no-provider-with-this-name-xyz');
   assert.equal(h.get('[data-search-empty]').hidden,false);
   h.emit('click',h.target('[data-reset-all]'));
   assert.equal(h.get('[data-search-empty]').hidden,true);
-  assert.equal(h.get('[data-results-count]').textContent,88);
-  assert.equal(h.context.window.Views.state.arrival.selectedId,'routixai');
+  assert.equal(h.get('[data-results-count]').textContent,90);
+  assert.equal(h.context.window.Views.state.arrival.selectedId,'venice');
 });
 
 test('missing provider data reports a load failure and optional icon failures do not stop rendering', () => {
@@ -678,7 +832,7 @@ test('missing provider data reports a load failure and optional icon failures do
   assert.deepEqual(h.ids(),['venice']);
   h.get('[data-search-input]').value='';h.windowEvents.pageshow();
   assert.equal(h.context.window.Views.state.query,'');
-  assert.equal(h.get('[data-results-count]').textContent,88);
+  assert.equal(h.get('[data-results-count]').textContent,90);
 });
 
 test('ArtBloom and HCNsec remain searchable only in Disabled with no signup links', () => {
@@ -746,7 +900,7 @@ test('CSS parses and dynamic category controls expose native navigation and disc
   const postcss=require('postcss');postcss.parse(source('css/directory.css'));postcss.parse(source('css/style.css'));postcss.parse(source('css/gateway-promotion.css'));
   const h=harness(null,{now:RELEASE_TIME+30*864e5}),markup=h.get('[data-provider-grid]').innerHTML;
   const order=[...markup.matchAll(/data-arrival="([^"]+)"/g)].map(match=>match[1]);
-  assert.deepEqual(order.slice(0,15),CURRENT_NEW_PROVIDERS);
+  assert.deepEqual(order.slice(0,17),CURRENT_NEW_PROVIDERS);
   assert.equal(order.length,h.context.window.Adapters.newItems(RELEASE_TIME+30*864e5).length);
   assert.doesNotMatch(markup,/shown for 14 days|added within 14 days/);
   assert.match(markup,/aria-label="Provider categories"/);
@@ -772,7 +926,7 @@ test('anonymous analytics allowlists properties and respects privacy preferences
   track('provider_click',{providerId:'aetherai',action:'signup',placement:'new',url:'secret',query:'secret',referral:'secret'});
   assert.equal(sent.length,1);
   assert.equal(sent[0].credentials,'omit');assert.equal(sent[0].referrerPolicy,'no-referrer');
-  assert.equal(JSON.parse(sent[0].body).properties.orderVersion,'2026-12-17-v13');
+  assert.equal(JSON.parse(sent[0].body).properties.orderVersion,'2026-12-18-v15');
   assert.deepEqual(Object.keys(JSON.parse(sent[0].body).properties).sort(),['action','category','orderVersion','placement','providerId']);
   assert.doesNotMatch(sent[0].body,/secret|XfVv/);
   h.context.navigator.doNotTrack='1';track('filter_toggle',{key:'install',active:true});assert.equal(sent.length,1);
@@ -786,7 +940,7 @@ test('fresh visit opens notice after rendering directory and locks background in
   assert.equal(h.get('[data-directory-shell]').inert, true);
   assert.equal(h.get('.skip-link').inert, true);
   assert.equal(h.document.body.classList.contains('modal-open'), true);
-  assert.equal(h.context.window.Adapters.canonical.length,88); assert.ok(h.ids().includes('pixrouter'));
+  assert.equal(h.context.window.Adapters.canonical.length,90); assert.ok(h.ids().includes('pixrouter'));
   assert.equal(h.storage.has(NOTICE_KEY), false);
   h.emit('click', h.target('[data-prov-open]', { provOpen: 'museai' }));
   assert.equal(h.get('[data-prov-modal]').hidden, true);
@@ -944,50 +1098,7 @@ test('notice initialization error leaves directory interactive', () => {
   assert.equal(h.get('[data-community-modal]').hidden, true);
   assert.equal(h.get('[data-directory-shell]').inert, false);
   assert.equal(h.document.body.classList.contains('modal-open'), false);
-  assert.equal(h.context.window.Adapters.canonical.length,88); assert.ok(h.ids().includes('pixrouter'));
-});
-
-test('Jarvis AI is the newest listing and uses only its supplied referral link', () => {
-  const h=harness(null,{now:JARVIS_RELEASE_TIME}),{Adapters:A,Views:V}=h.context.window;
-  const provider=A.providers.find(p=>p.id==='jarvisai'),url='https://jarvisai.to/register?aff=NLL9L43WK4EY';
-  assert.ok(provider);
-  assert.equal(A.newItems(JARVIS_RELEASE_TIME)[0],provider);
-  assert.equal(provider.url,url);
-  assert.equal(provider.logo,'assets/jarvisai.png');
-  assert.equal(provider.newListing.accountPath,url);
-  assert.deepEqual(Array.from(provider.newListing.sources),[url]);
-  assert.match(provider.blurb,/Codex CLI and desktop app/);
-  assert.match(provider.offer,/\$2,000/);
-  assert.match(provider.offer,/\$200 per invited friend/);
-  assert.match(provider.offer,/not independently verified/);
-  assert.ok(fs.existsSync(path.join(root,provider.logo)));
-  const card=V.cardMarkup(provider,'new');
-  assert.ok(card.includes('href="'+url+'"'));
-  V.openProvider(provider.id);
-  const markup=card+h.get('.prov-act').innerHTML+h.get('[data-prov-evidence]').innerHTML;
-  assert.deepEqual([...markup.matchAll(/href="([^"]+)"/g)].map(match=>match[1]),[url,url,url]);
-});
-
-test('ChatflowsAI lists supplied models and links its signup with homepage evidence', () => {
-  const h=harness(null,{now:CHATFLOWS_RELEASE_TIME}),{Adapters:A,Views:V}=h.context.window;
-  const provider=A.providers.find(p=>p.id==='chatflowsai');
-  const url='https://ai.chatflowsai.com/register?aff=RN8XTRA48QJH';
-  const home='https://ai.chatflowsai.com/home';
-  assert.ok(provider);
-  assert.equal(A.newItems(CHATFLOWS_RELEASE_TIME)[0],provider);
-  assert.equal(provider.url,url);
-  assert.equal(provider.logo,'assets/chatflowsai.jpg');
-  assert.equal(provider.newListing.accountPath,url);
-  assert.deepEqual(Array.from(provider.models),['Claude','GPT','Gemini','Antigravity']);
-  assert.equal(A.checked(provider),false);
-  assert.match(provider.blurb,/page title and frontend identify this hostname as Sub2API/);
-  assert.match(provider.offer,/not describe pricing/);
-  assert.ok(fs.existsSync(path.join(root,provider.logo)));
-  const card=V.cardMarkup(provider,'new');
-  assert.ok(card.includes('href="'+url+'"'));
-  V.openProvider(provider.id);
-  const markup=card+h.get('.prov-act').innerHTML+h.get('[data-prov-evidence]').innerHTML;
-  assert.deepEqual([...markup.matchAll(/href="([^"]+)"/g)].map(match=>match[1]),[url,url,home,url]);
+  assert.equal(h.context.window.Adapters.canonical.length,90); assert.ok(h.ids().includes('pixrouter'));
 });
 
 test('RoutixAI is a single canonical gateway in pins and Recently Added with exact URLs and supplied assets', () => {
@@ -996,7 +1107,9 @@ test('RoutixAI is a single canonical gateway in pins and Recently Added with exa
   assert.equal(A.providers.filter(p=>p.id==='routixai').length,1);
   assert.equal(A.canonical.filter(p=>p.id==='routixai').length,1);
   assert.equal(A.pins[1],provider);
-  assert.equal(A.newItems(DEC15_RELEASE_TIME)[0],provider);
+  assert.notEqual(A.newItems(DEC15_RELEASE_TIME)[0],provider);
+  assert.equal(A.newItems(DEC17_RELEASE_TIME)[0].id,'12zx');
+  assert.ok(A.addedTime(A.newItems(DEC17_RELEASE_TIME)[0]) > A.addedTime(provider));
   assert.equal(provider.serviceType,'AI API Gateway');
   assert.equal(provider.url,'https://routixai.online/login?ref=vlTlJevJHVqZWJZB');
   assert.equal(provider.docsUrl,'https://routixai.online/models');

@@ -3,6 +3,18 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const root = path.resolve(__dirname, '..');
+const vercelConfig = JSON.parse(fs.readFileSync(path.join(root,'vercel.json'),'utf8'));
+const wranglerConfig = JSON.parse(fs.readFileSync(path.join(root,'wrangler.jsonc'),'utf8'));
+
+test('Vercel and Wrangler build and deploy the same generated static directory', () => {
+  assert.equal(vercelConfig.framework,null);
+  assert.equal(vercelConfig.buildCommand,'npm run build:static');
+  assert.equal(vercelConfig.outputDirectory,'dist');
+  assert.equal(vercelConfig.functions['api/events.js'].includeFiles,'js/providers.js');
+  assert.equal(wranglerConfig.build.command,'npm run build:static');
+  assert.equal(wranglerConfig.assets.directory,'./dist');
+  assert.ok(JSON.parse(fs.readFileSync(path.join(root,'package.json'),'utf8')).scripts['deploy:vercel']);
+});
 
 test('public build excludes private files and includes every current page and asset', () => {
   const list = fs.readdirSync(path.join(root,'dist'),{recursive:true}).map(String);
