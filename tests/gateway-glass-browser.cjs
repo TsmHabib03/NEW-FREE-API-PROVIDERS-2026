@@ -25,6 +25,8 @@ const server = http.createServer((req,res)=>{
       const context=await browser.newContext({viewport:{width,height},reducedMotion:width===320?'reduce':'no-preference'});
       await context.addInitScript(theme=>localStorage.setItem('aip2026.theme',theme),theme);
       const page=await context.newPage(),errors=[];
+      // Keep automated clicks out of production metrics.
+      await page.route('**/api/events', route=>route.fulfill({status:204}));
       page.on('pageerror',error=>errors.push(error.message));
       await page.goto(url,{waitUntil:'domcontentloaded'});
       await page.waitForFunction(()=>window.Views?.ready);
@@ -121,19 +123,27 @@ const server = http.createServer((req,res)=>{
       await page.keyboard.press('Escape');
       await dialog.waitFor({state:'hidden'});
       assert.ok(await openers.last().evaluate(el=>el===document.activeElement));
-      if(width===1366&&theme==='dark') await page.evaluate(()=>document.documentElement.style.zoom='200%');
       await openers.first().click();
       assert.equal(await routing.getAttribute('aria-selected'),'true');
       assert.equal(await promo.evaluate(el=>el.scrollTop),0);
       await promo.locator('[data-exo-discover]').click();
       assert.ok(await page.locator('#main-content').evaluate(el=>!el.closest('[inert]') && el===document.activeElement));
-      if(width===1366){
+      if(theme==='dark'){
+        await page.evaluate(()=>document.documentElement.style.zoom='200%');
         await openers.first().click();
+        await promo.evaluate(el=>Promise.all(el.getAnimations().map(a=>a.finished)));
+        const close=promo.locator('[data-exo-close]');
+        const beforeScroll=await close.boundingBox();
         await promo.evaluate(el=>el.scrollTop=el.scrollHeight);
-        const closeBounds=await page.locator('[data-exo-close]').boundingBox();
-        assert.ok(closeBounds.y>=0&&closeBounds.y<height,'Sticky close stays in the scroll viewport');
-        await page.keyboard.press('Escape');
+        assert.ok(await promo.evaluate(el=>el.scrollTop>0 && el.scrollWidth<=el.clientWidth+1),'Zoomed dialog scrolls vertically only');
+        const bounds=await close.boundingBox();
+        assert.ok(Math.abs(bounds.y-beforeScroll.y)<=1 && bounds.y>=0 && bounds.y+bounds.height<=height
+          && bounds.x>=0 && bounds.x+bounds.width<=width,'Entire close button stays in view at 200%');
+        // Click where it is, without locator auto-scroll masking a displaced button.
+        await page.mouse.click(bounds.x+bounds.width/2,bounds.y+bounds.height/2);
         await dialog.waitFor({state:'hidden'});
+        assert.ok(await openers.first().evaluate(el=>el===document.activeElement));
+        await page.evaluate(()=>document.documentElement.style.zoom='');
       }
       const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);
       assert.ok(overflow<=1,'No page overflow');

@@ -19,6 +19,7 @@ test('Vercel and Wrangler build and deploy the same generated static directory',
 test('public build excludes private files and includes every current page and asset', () => {
   const list = fs.readdirSync(path.join(root,'dist'),{recursive:true}).map(String);
   assert.ok(list.includes('index.html') && list.includes('setup.html'));
+  assert.ok(!list.some(name => /-reference\.jpg$/i.test(name)));
   assert.ok(!list.some(name=>/\.env|\.git|\.impeccable|research|tests|\.json$/i.test(name)));
   for(const page of ['index.html','setup.html']) {
     const html=fs.readFileSync(path.join(root,'dist',page),'utf8');

@@ -1159,6 +1159,24 @@ test('Exo Switch replaces only the campaign and points to the project and direct
   assert.equal(h.get('#main-content').scrolled.block,'start');
 });
 
+test('Exo Switch sends no provider events while the RoutixAI listing still tracks details', () => {
+  const h = harness(null, {promo:true}), sent = [];
+  h.context.location.origin = 'https://example.com';
+  h.context.fetch = (_, options) => { sent.push(JSON.parse(options.body)); return Promise.resolve(); };
+  vm.runInContext(source('js/analytics.js'), h.context);
+  for (const exit of ['cta', 'discover', 'close']) {
+    h.emit('click', h.get('[data-exo-open]'));
+    h.emit('click', h.get('[data-exo-tab]'));
+    h.emit('click', h.get('[data-exo-larger]'));
+    h.emit('click', h.get('[data-exo-' + exit + ']'));
+  }
+  assert.deepEqual(sent, []);
+  h.emit('click', h.target('[data-prov-open]', {provOpen:'routixai'}));
+  assert.equal(sent.length, 1);
+  assert.equal(sent[0].event, 'provider_click');
+  assert.equal(sent[0].properties.providerId, 'routixai');
+});
+
 test('Exo Switch spotlight owns focus, traps keyboard and does not alter community preferences', () => {
   const communityPreference=noticeRecord('dismissed');
   const h=harness(null,{promo:true,storage:new Map([[NOTICE_KEY,communityPreference]]),now:DEC15_RELEASE_TIME}),V=h.context.window.Views;

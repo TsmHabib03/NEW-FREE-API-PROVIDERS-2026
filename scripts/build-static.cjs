@@ -13,7 +13,8 @@ fs.mkdirSync(output);
 for (const name of ['index.html', 'setup.html', 'css', 'js', 'assets']) {
   fs.cpSync(path.join(root, name), path.join(output, name), {
     recursive: true,
-    filter: source => fs.statSync(source).isDirectory() || /\.(?:html|css|js|png|svg|webp|jpg|jpeg|ico|woff2|txt)$/i.test(source)
+    filter: source => !/-reference\.jpg$/i.test(source) &&
+      (fs.statSync(source).isDirectory() || /\.(?:html|css|js|png|svg|webp|jpg|jpeg|ico|woff2|txt)$/i.test(source))
   });
 }
 fs.copyFileSync(path.join(root, 'cloudflare', '_headers'), path.join(output, '_headers'));

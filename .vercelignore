@@ -16,5 +16,6 @@ tests/
 *.log
 package-lock.json
 assets/gridbot/*.json
+assets/promos/*-reference.jpg
 
 CLOUDFLARE-MIGRATION-PLAN.md
