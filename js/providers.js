@@ -3916,40 +3916,6 @@ window.PROVIDERS = [
     }
   },
   {
-    "id": "larperrouter",
-    "name": "LarperRouter",
-    "url": "https://discord.gg/faGNwzWpWh",
-    "logo": "assets/larper-router.webp",
-    "status": "upcoming",
-    "statusNote": "Pre-launch and Discord-only for now; the official launch has not yet been confirmed.",
-    "flags": [],
-    "addedAt": "2026-12-21",
-    "rank": 1,
-    "kind": "gateway",
-    "protocol": [],
-    "freeShape": "unknown",
-    "noCard": false,
-    "signupCredit": false,
-    "inviteOnly": true,
-    "models": ["Frontier Claude models (expected)", "Top Gemini models (expected)", "GPT 6.3 Astra (expected)"],
-    "modelsNote": "Expected lineup only; the official launch and model availability have not been confirmed.",
-    "blurb": "LarperRouter is currently in its pre-launch phase. Expected model lineup: Frontier Claude models, top Gemini models, and GPT 6.3 Astra. The website and models are expected within 1–2 hours of the announcement, but the official launch has not yet been confirmed.",
-    "offer": "Join the Discord server for official launch updates and model access. Each approved invite adds 3,000,000 tokens. Stay tuned for further announcements. Website and model availability are expected but not confirmed.",
-    "earlyLaunch": true,
-    "launchPreview": true,
-    "recentListing": true,
-    "directorySection": "More API gateways: terms need evidence",
-    "badges": ["Early launch", "Expected models", "Referral"],
-    "serviceType": "AI API Gateway",
-    "installNeeded": false,
-    "actionLabel": "Join Discord",
-    "evidence": {
-      "summary": "Launch information and expected models were supplied by the directory owner; website, model availability, and inference are not confirmed.",
-      "sources": ["https://discord.gg/faGNwzWpWh"],
-      "inference": "Not tested for inference"
-    }
-  },
-  {
     "id": "tokenfuture",
     "name": "TokenFuture.si",
     "url": "https://tokenfuture.si/register?aff=FP923D996NFS",
@@ -4784,5 +4750,253 @@ window.PROVIDERS = [
       "inference": "Not tested for inference"
     },
     "statusNote": "No provider URL captured; current provider identity/offer cannot be sourced safely."
+  },
+  {"id":"linuxcache","name":"LinuxCache","url":"https://api.linuxcache.bond/sign-up?aff=QCCa","logo":"assets/gorouterlogo.png","status":"review","statusNote":"Listing details were supplied by the directory owner; website availability, feature claims, pricing and inference have not been independently checked.","flags":[],"addedAt":"2026-12-22","rank":99,"recentListing":true,"kind":"gateway","protocol":[],"freeShape":"unknown","noCard":false,"signupCredit":false,"inviteOnly":false,"models":["OpenAI","Claude","Gemini","DeepSeek","Qwen","Llama"],"modelsNote":"Provider families supplied for this listing; exact model IDs and availability are not documented.","blurb":"LinuxCache is described as a unified API gateway and admin dashboard for AI applications, using one standard protocol across OpenAI, Claude, Gemini, DeepSeek, Qwen and Llama providers.","offer":"The supplied overview highlights claimed millisecond response times, multi-region routing, load balancing, rate limits and cost tracking. It also describes API, SDK, CLI and docs access, multi-protocol support, high concurrency, pay-as-you-go billing with monitoring, team permissions, and open-source self-hosting. Pricing, scale, technical details, availability and inference have not been independently verified.","featured":false,"directorySection":"More API gateways: terms need evidence","badges":["Multi-protocol","Open source"],"serviceType":"Unified AI API gateway","installNeeded":false,"actionLabel":"Get started","gatewayFeatures":["The supplied overview claims millisecond response times and multi-region routing with load balancing.","It describes rate limits, cost tracking and real-time usage monitoring.","API, SDK, CLI, documentation and multiple protocol options are listed.","Team permissions and open-source, self-hosted extensibility are described."],"evidence":{"summary":"The listing overview and provider families were supplied by the directory owner. Website availability, pricing, scale, performance, feature availability and inference have not been independently verified.","sources":["https://api.linuxcache.bond/sign-up?aff=QCCa"],"inference":"Not tested for inference"},"newListing":{"ownerSubmitted":true,"submittedAt":"2026-12-22","accountPath":"https://api.linuxcache.bond/sign-up?aff=QCCa","sources":["https://api.linuxcache.bond/sign-up?aff=QCCa"]}}
+
+  ,{
+    "id": "eazydata",
+    "name": "EazyData API",
+    "url": "https://eazydata.org/sign-up?aff=1reR",
+    "logo": "assets/eazydata-logo.png",
+    "status": "review",
+    "statusNote": "Owner-supplied overview; availability, feature claims, pricing and inference have not been independently verified.",
+    "flags": [],
+    "addedAt": "2026-12-23",
+    "rank": 99,
+    "recentListing": true,
+    "kind": "gateway",
+    "protocol": ["openai", "anthropic", "gemini"],
+    "freeShape": "unknown",
+    "noCard": false,
+    "signupCredit": false,
+    "inviteOnly": false,
+    "models": ["OpenAI", "Claude", "Gemini", "DeepSeek", "Qwen", "Llama"],
+    "modelsNote": "Provider families from the supplied overview; exact model versions and availability are unverified.",
+    "blurb": "EazyData API is described as a unified AI gateway for OpenAI, Claude, Gemini, DeepSeek, Qwen and Llama, with centralized API access, usage, costs and team permissions.",
+    "offer": "Pay-as-you-go billing with real-time usage monitoring is described in the supplied overview. Prices, free credits, exact model versions and service guarantees are not specified.",
+    "featured": false,
+    "directorySection": "More API gateways: terms need evidence",
+    "badges": ["Multi-protocol", "Open source", "Referral"],
+    "serviceType": "Unified AI API gateway",
+    "installNeeded": false,
+    "actionLabel": "Get started",
+    "gatewayFeatures": [
+      "The supplied overview describes OpenAI-, Claude- and Gemini-compatible routes, plus API, SDK, CLI and documentation access.",
+      "It claims optimized networking, millisecond response times, high concurrency, automatic load balancing and multi-region deployment.",
+      "It describes rate limiting, cost tracking, real-time analytics, enterprise-grade security and team permission management.",
+      "Open-source, community-driven, self-hosted extensibility is claimed; detailed security and hosting requirements are not provided.",
+      "Configure API keys, channels and permissions; connect applications through compatible routes; monitor usage, costs and performance."
+    ],
+    "evidence": {
+      "summary": "Owner-supplied overview. Availability, pricing, scale, performance, security, self-hosting and inference have not been independently verified.",
+      "sources": ["https://eazydata.org/sign-up?aff=1reR"],
+      "inference": "Not tested for inference"
+    },
+    "newListing": {
+      "ownerSubmitted": true,
+      "submittedAt": "2026-12-23",
+      "accountPath": "https://eazydata.org/sign-up?aff=1reR",
+      "sources": ["https://eazydata.org/sign-up?aff=1reR"]
+    }
+  },
+  {
+    "id": "kekeai",
+    "name": "Keke AI",
+    "url": "https://api.keketoken.com/register?aff=eP2d",
+    "logo": "assets/gorouterlogo.png",
+    "status": "live",
+    "flags": [],
+    "addedAt": "2026-12-26",
+    "rank": 100,
+    "recentListing": true,
+    "kind": "gateway",
+    "protocol": [],
+    "freeShape": "unknown",
+    "noCard": false,
+    "signupCredit": false,
+    "inviteOnly": false,
+    "models": [],
+    "modelsNote": "The listing describes 30+ providers. Individual model IDs and availability are unverified.",
+    "blurb": "Keke AI connects you to models from 30+ LLM providers through one API. To switch to Keke AI, change the base URL in your client.",
+    "offer": "Check the dashboard for the base URL, pricing and usage limits.",
+    "featured": false,
+    "directorySection": "More API gateways: terms need evidence",
+    "badges": [
+      "Referral"
+    ],
+    "serviceType": "AI API Gateway",
+    "installNeeded": false,
+    "actionLabel": "Get Started",
+    "evidence": {
+      "checkedAt": "2026-12-26T13:02:00Z",
+      "summary": "The Keke AI registration form loaded. Provider coverage and setup instructions come from the supplied overview.",
+      "sources": [
+        "https://api.keketoken.com/register?aff=eP2d"
+      ],
+      "inference": "Not tested for inference"
+    },
+    "newListing": {
+      "siteLive": true,
+      "accountPath": "https://api.keketoken.com/register?aff=eP2d",
+      "checkedAt": "2026-12-26T13:02:00Z",
+      "sources": [
+        "https://api.keketoken.com/register?aff=eP2d"
+      ]
+    }
+  },
+  {
+    "id": "slexer",
+    "name": "Slexer",
+    "url": "https://slexer.in/r/SLX7316",
+    "logo": "assets/slexer.png",
+    "status": "live",
+    "flags": [],
+    "addedAt": "2026-12-26",
+    "rank": 100,
+    "recentListing": true,
+    "kind": "gateway",
+    "protocol": [],
+    "freeShape": "unknown",
+    "noCard": false,
+    "signupCredit": false,
+    "inviteOnly": false,
+    "models": [
+      "Claude",
+      "OpenAI",
+      "DeepSeek",
+      "Gemini",
+      "Grok",
+      "Meta",
+      "Mistral",
+      "Qwen"
+    ],
+    "modelsNote": "These are advertised model families and providers. Availability can vary by plan.",
+    "blurb": "Slexer advertises free and low-cost access to models such as Claude, Gemini and DeepSeek through one gateway.",
+    "offer": "Slexer directs users to Discord for support, updates, extra tokens and higher limits. Check current terms before relying on free access.",
+    "featured": false,
+    "directorySection": "More API gateways: terms need evidence",
+    "badges": [
+      "Referral"
+    ],
+    "serviceType": "AI API Gateway",
+    "installNeeded": false,
+    "actionLabel": "Get Started",
+    "gatewayFeatures": [
+      "Slexer advertises fast routing and access to exclusive frontier models. Routing speed and claims of unrestricted access have not been independently verified."
+    ],
+    "evidence": {
+      "checkedAt": "2026-12-26T13:02:00Z",
+      "summary": "The supplied referral link opened the Slexer playground. Pricing, limits and performance are unverified.",
+      "sources": [
+        "https://slexer.in/r/SLX7316"
+      ],
+      "inference": "Not tested for inference"
+    },
+    "newListing": {
+      "siteLive": true,
+      "accountPath": "https://slexer.in/r/SLX7316",
+      "checkedAt": "2026-12-26T13:02:00Z",
+      "sources": [
+        "https://slexer.in/r/SLX7316"
+      ]
+    }
+  },
+  {
+    "id": "threerouter",
+    "name": "ThreeRouter",
+    "url": "https://www.threerouter.com/register?aff=JFSEE6WJFQPE",
+    "logo": "assets/three-router-logo.webp",
+    "status": "live",
+    "flags": [],
+    "addedAt": "2026-10-26",
+    "returnedAt": "2026-12-26",
+    "rank": 100,
+    "recentListing": true,
+    "kind": "gateway",
+    "protocol": [],
+    "freeShape": "unknown",
+    "noCard": false,
+    "signupCredit": false,
+    "inviteOnly": false,
+    "models": [],
+    "modelsNote": "The registration page does not list individual models.",
+    "blurb": "ThreeRouter is an AI API gateway. Register to find the API endpoint, create a key and see available models in the dashboard.",
+    "offer": "Check the dashboard for current pricing and usage limits.",
+    "featured": false,
+    "directorySection": "More API gateways: terms need evidence",
+    "badges": [
+      "Back",
+      "Referral"
+    ],
+    "serviceType": "AI API Gateway",
+    "installNeeded": false,
+    "actionLabel": "Get Started",
+    "evidence": {
+      "checkedAt": "2026-12-26T13:01:00Z",
+      "summary": "The ThreeRouter account creation form loaded. Account access and free allowances are unverified.",
+      "sources": [
+        "https://www.threerouter.com/register?aff=JFSEE6WJFQPE"
+      ],
+      "inference": "Not tested for inference"
+    },
+    "newListing": {
+      "siteLive": true,
+      "accountPath": "https://www.threerouter.com/register?aff=JFSEE6WJFQPE",
+      "checkedAt": "2026-12-26T13:01:00Z",
+      "sources": [
+        "https://www.threerouter.com/register?aff=JFSEE6WJFQPE"
+      ]
+    }
+  },
+  {
+    "id": "chatflowsai",
+    "name": "ChatflowsAI",
+    "url": "https://ai.chatflowsai.com/affiliate",
+    "logo": "assets/chatflowsai.jpg",
+    "status": "live",
+    "flags": [],
+    "addedAt": "2026-12-20",
+    "returnedAt": "2026-12-26",
+    "rank": 100,
+    "recentListing": true,
+    "kind": "gateway",
+    "protocol": [],
+    "freeShape": "unknown",
+    "noCard": false,
+    "signupCredit": false,
+    "inviteOnly": false,
+    "models": [
+      "Claude",
+      "GPT",
+      "Gemini",
+      "Antigravity"
+    ],
+    "modelsNote": "The original listing names these model families and services. Current availability is unverified.",
+    "blurb": "ChatflowsAI turns AI subscriptions into a single API for multiple providers and supports session persistence.",
+    "offer": "Sign in to view the affiliate page. Pricing, free allowances and rate limits are unconfirmed.",
+    "featured": false,
+    "directorySection": "More API gateways: terms need evidence",
+    "badges": [
+      "Back"
+    ],
+    "serviceType": "Subscription-to-API platform",
+    "installNeeded": false,
+    "actionLabel": "Get Started",
+    "evidence": {
+      "checkedAt": "2026-12-26T13:01:00Z",
+      "summary": "The affiliate page redirected signed-out visitors to ChatflowsAI login. Model and session details come from the original listing.",
+      "sources": [
+        "https://ai.chatflowsai.com/affiliate"
+      ],
+      "inference": "Not tested for inference"
+    },
+    "newListing": {
+      "siteLive": true,
+      "accountPath": "https://ai.chatflowsai.com/affiliate",
+      "checkedAt": "2026-12-26T13:01:00Z",
+      "sources": [
+        "https://ai.chatflowsai.com/affiliate"
+      ]
+    }
   }
 ];

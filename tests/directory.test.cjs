@@ -21,7 +21,7 @@ const SUB2API_RELEASE_TIME = Date.parse('2026-12-18T13:33:43Z');
 const JARVIS_RELEASE_TIME = Date.parse('2026-12-20T11:16:52Z');
 const NEW_PROVIDERS = ['venice', 'routixai', 'openminds', 'patchbay', 'windflow', 'nous', 'fujcloud', 'omniai', 'turborouter', 'aetherai', 'byesu'];
 const ROUTIX_NEW_PROVIDERS = NEW_PROVIDERS;
-const CURRENT_NEW_PROVIDERS = ['a6api', 'tokenfuture', 'anytoken', 'larperrouter', 'jarvisai', 'sub2api', '12zx', 'adaptionlabs', ...NEW_PROVIDERS];
+const CURRENT_NEW_PROVIDERS = ['kekeai', 'slexer', 'chatflowsai', 'threerouter', 'eazydata', 'a6api', 'linuxcache', 'tokenfuture', 'anytoken', 'jarvisai', 'sub2api', '12zx', 'adaptionlabs', ...NEW_PROVIDERS];
 const ROUTIX_KEY = 'aip2026.routix-promotion';
 const routixRecord = disposition => JSON.stringify({ version: '2026-12-v1', disposition });
 const NOTICE_KEY = 'aip2026.community-notice';
@@ -78,9 +78,7 @@ function harness(fixtures, options = {}) {
     if (selector === '.topbar,.directory-intro,.directory-main,.footer')
       return selector.split(',').map(get);
     if (selector.includes('a[href]') || selector.includes('button,input')) {
-      const controls = scope?.selector === '[data-larper-modal]'
-        ? ['[data-larper-title]', '[data-larper-close]', '[data-larper-details]', '[data-larper-cta]']
-        : scope?.selector === '[data-routix-modal]'
+      const controls = scope?.selector === '[data-routix-modal]'
         ? ['[data-routix-brand]', '[data-routix-close]', '[data-routix-image-one]', '[data-routix-image-two]', '[data-routix-cta]', '[data-routix-models]', '[data-routix-dismiss]']
         : scope?.selector === '[data-community-modal]'
         ? ['[data-community-close]', '[data-community-acknowledge]']
@@ -123,7 +121,6 @@ function harness(fixtures, options = {}) {
     sessionStorage: { get() { if (options.sessionGetterFails) throw Error('Storage blocked'); return sessionApi; } }
   });
   for (const selector of ['[data-community-title]', '[data-community-panel]', '[data-community-reading]', '[data-community-close]', '[data-community-acknowledge]']) get(selector).scope = '[data-community-modal]';
-  for (const selector of ['[data-larper-title]', '[data-larper-panel]', '[data-larper-close]', '[data-larper-details]', '[data-larper-cta]']) get(selector).scope = '[data-larper-modal]';
   if (options.missingReading) nodes.set('[data-community-reading]', null);
   // Community regressions exercise their campaign independently; promotion cases opt in.
   if (!options.promo) nodes.set('[data-routix-modal]', null);
@@ -139,10 +136,6 @@ function harness(fixtures, options = {}) {
   if (fixtures) context.window.PROVIDERS = fixtures;
   vm.runInContext(source('js/adapters.js'), context);
   vm.runInContext(source('js/views.js'), context);
-  if (!options.larper && context.window.Views) {
-    context.window.Views.closeLarper(true);
-    context.window.Views.openNotice(true);
-  }
   const emit = (type, target, rest = {}) => {
     const event = { target, key: '', preventDefault() { this.prevented = true; }, ...rest };
     events[type](event); return event;
@@ -202,10 +195,10 @@ test('RoutixAI promotion remains opt-in after removing the automatic campaign po
 
 test('canonical order covers all records once and preserves approved pins and installed order', () => {
   const h=harness(), A=h.context.window.Adapters;
-  assert.equal(A.providers.length,90);
-  assert.equal(A.canonical.length,90);
-  assert.equal(new Set(A.canonical.map(p=>p.id)).size,90);
-  assert.deepEqual(Array.from(A.pins,p=>p.id),['routixai','jarvisai','pixrouter','xingchiapi','omniai','agentrouter']);
+  assert.equal(A.providers.length,95);
+  assert.equal(A.canonical.length,95);
+  assert.equal(new Set(A.canonical.map(p=>p.id)).size,95);
+  assert.deepEqual(Array.from(A.pins,p=>p.id),['pixrouter','jarvisai','routixai','xingchiapi','omniai','agentrouter']);
   assert.ok(A.sections.find(s=>s.key==='paid').items.some(p=>p.id==='freegg'));
   assert.ok(A.sections.find(s=>s.key==='gateways').items.some(p=>p.id==='tokenforge'));
   assert.equal(A.sections[0].key,'installed');
@@ -213,7 +206,7 @@ test('canonical order covers all records once and preserves approved pins and in
   assert.equal(A.sections.find(s=>s.key==='disabled').items.length,20);
   assert.ok(A.sections.find(s=>s.key==='gateways').items.some(p=>p.id==='seekai'));
   assert.deepEqual(Array.from(A.sections.find(s=>s.key==='review').items,p=>p.id),['geminiapi','fxqidian']);
-  assert.equal(A.providers.some(p=>p.id==='threerouter'),false);
+  assert.equal(A.providers.some(p=>p.id==='larperrouter'),false);
   assert.equal(A.providers.find(p=>p.id==='helyx').status,'off');
   const markup=h.get('[data-provider-grid]').innerHTML;
   assert.match(markup,/id="panel-review" hidden/);
@@ -255,22 +248,19 @@ test('TokenFuture and A6API use only supplied referral actions and their intende
   assert.equal(a6api.logo,'assets/a6api-logo.png');
   assert.ok(a6api.models.includes('GPT 6.3 Astra'));
   assert.match(a6api.offer,/unverified/i);
-  assert.equal(A.newItems(Date.parse('2026-12-22T12:00:00Z')).slice(0,2).map(p=>p.id).sort().join(','),'a6api,tokenfuture');
+  assert.deepEqual(Array.from(A.newItems(Date.parse('2026-12-22T12:00:00Z')).slice(0,3),p=>p.id),['a6api','linuxcache','tokenfuture']);
   assert.ok(tokenfuture.newListing.siteLive && a6api.newListing.siteLive);
   for(const provider of [tokenfuture,a6api]) {
     assert.ok(fs.existsSync(path.join(root,provider.logo)));
     const card=V.cardMarkup(provider);
     assert.ok(card.includes('href="'+provider.url.replaceAll('&','&amp;')+'"'));
   }
-  assert.ok(A.pins.every(provider=>provider.id!=='larperrouter'));
-  assert.match(fs.readFileSync(path.join(root,'css/directory.css'),'utf8'),/\.larper-panel h2:focus\{outline:0\}/);
 });
 
-test('Anytoken and LarperRouter are searchable, filterable, honest and use their supplied actions', () => {
+test('Anytoken is searchable and filterable with its supplied actions', () => {
   const h=harness(), {Adapters:A,Views:V}=h.context.window;
   const anytoken=A.providers.find(p=>p.id==='anytoken');
-  const larper=A.providers.find(p=>p.id==='larperrouter');
-  assert.ok(anytoken && larper);
+  assert.ok(anytoken);
   assert.equal(anytoken.url,'https://anytoken.us.ci/sign-up?aff=TCe0');
   assert.equal(anytoken.officialUrl,'https://anytoken.us.ci/');
   assert.equal(anytoken.logo,'assets/gorouterlogo.png');
@@ -280,38 +270,7 @@ test('Anytoken and LarperRouter are searchable, filterable, honest and use their
   assert.equal(anytoken.metrics,undefined);
   assert.ok(A.matches(anytoken,'Anytoken'));
   assert.ok(A.filters.find(group=>group.key==='category').options.some(option=>option.value==='AI API Gateway'));
-  assert.equal(larper.url,'https://discord.gg/faGNwzWpWh');
-  assert.equal(larper.officialUrl,undefined);
-  assert.equal(larper.status,'upcoming');
-  assert.equal(A.statusLabel(larper),'Launching soon');
-  assert.ok(A.filters.find(group=>group.key==='status').options.some(option=>option.value==='upcoming'));
-  assert.ok(A.isCaveat(larper));
-  assert.equal(A.pins.some(provider => provider.id === 'larperrouter'),false);
-  assert.equal(larper.earlyLaunch,true);
-  assert.ok(A.matches(larper,'GPT 6.3 Astra'));
-  assert.ok(larper.models.every(model=>model.includes('(expected)')));
-  assert.deepEqual(Array.from(larper.models),['Frontier Claude models (expected)','Top Gemini models (expected)','GPT 6.3 Astra (expected)']);
-  assert.match(larper.blurb,/currently in its pre-launch phase/);
-  assert.match(larper.blurb,/within 1–2 hours of the announcement/);
-  assert.match(larper.blurb,/official launch has not yet been confirmed/);
-  assert.match(larper.modelsNote,/Expected lineup only/);
-  assert.match(larper.offer,/official launch updates and model access/);
-  assert.match(larper.offer,/Each approved invite adds 3,000,000 tokens/);
-  assert.match(larper.offer,/Stay tuned for further announcements/);
   assert.ok(fs.existsSync(path.join(root,anytoken.logo)));
-  assert.ok(fs.existsSync(path.join(root,larper.logo)));
-  assert.ok(fs.existsSync(path.join(root,'assets/discord.ico')));
-  assert.doesNotMatch(h.get('[data-provider-grid]').innerHTML,/data-provider-id="larperrouter" data-placement="pinned"/);
-  const card=V.cardMarkup(larper,'new');
-  assert.match(card,/>Early launch</);
-  assert.match(card,/href="https:\/\/discord\.gg\/faGNwzWpWh"/);
-  assert.match(card,/Join Discord for LarperRouter/);
-  assert.match(card,/assets\/discord\.ico/);
-  V.openProvider('larperrouter');
-  assert.match(h.get('.prov-act').innerHTML,/Join Discord/);
-  assert.match(h.get('.prov-act').innerHTML,/https:\/\/discord\.gg\/faGNwzWpWh/);
-  assert.doesNotMatch(h.get('.prov-act').innerHTML,/Use its official website/);
-  assert.match(h.get('[data-prov-modal-route]').textContent,/expected/i);
 });
 
 test('Anytoken appears in Recently Added as an owner-submitted listing pending review', () => {
@@ -332,46 +291,39 @@ test('Anytoken appears in Recently Added as an owner-submitted listing pending r
   assert.match(card,/Not tested for inference/);
 });
 
-test('LarperRouter appears in Recently Added as a Discord-only launch preview', () => {
-  const now=Date.parse('2026-12-21T07:00:00Z'),h=harness(null,{now}),{Adapters:A,Views:V}=h.context.window;
-  const provider=A.providers.find(p=>p.id==='larperrouter');
-  assert.ok(provider);
-  assert.equal(A.isNew(provider,Date.parse('2026-12-20T15:59:59+08:00')),false);
-  assert.ok(A.newItems(now).includes(provider));
-  assert.equal(provider.status,'upcoming');
-  assert.equal(provider.officialUrl,undefined);
-  assert.ok(provider.models.every(model=>model.includes('(expected)')));
-  const markup=h.get('[data-provider-grid]').innerHTML;
-  assert.match(markup,/data-arrival="larperrouter"/);
-  const card=V.cardMarkup(provider,'new');
-  assert.match(card,/Launching soon/);
-  assert.match(card,/Launch preview; models expected/);
-  assert.match(card,/href="https:\/\/discord\.gg\/faGNwzWpWh"/);
-  assert.match(card,/Join Discord/);
-  assert.doesNotMatch(card,/larperrouter\.(?:com|net|org)/i);
-  assert.doesNotMatch(card,/>Checked</);
-});
-
-test('LarperRouter glass announcement opens on every load and dismisses with controls', () => {
-  const first=harness(null,{larper:true,fresh:true}), modal=first.get('[data-larper-modal]');
-  assert.equal(modal.hidden,false);
-  assert.equal(first.get('[data-larper-title]').textContent,'LarperRouter');
-  assert.match(first.get('[data-larper-description]').textContent,/Frontier Claude models, top Gemini models/);
-  assert.match(first.get('[data-larper-models]').innerHTML,/GPT 6.3 Astra/);
-  assert.match(first.get('[data-larper-badges]').innerHTML,/Early launch/);
-  assert.equal(first.get('[data-larper-cta]').attributes.href,'https://discord.gg/faGNwzWpWh');
-  first.emit('keydown',first.get('[data-larper-title]'),{key:'Escape'});
-  assert.equal(modal.hidden,true);
-  assert.equal(first.document.activeElement,first.get('#main-content'));
-  const reload=harness(null,{larper:true,storage:first.storage,session:first.session});
-  assert.equal(reload.get('[data-larper-modal]').hidden,false);
-  reload.emit('click',reload.get('[data-larper-modal]'));
-  assert.equal(reload.get('[data-larper-modal]').hidden,true);
-  const details=harness(null,{larper:true});
-  details.emit('click',details.get('[data-larper-details]'));
-  assert.equal(details.get('[data-larper-modal]').hidden,true);
-  assert.equal(details.get('[data-prov-modal]').hidden,false);
-  assert.equal(details.get('[data-prov-card]').dataset.providerId,'larperrouter');
+test('new and returning gateways appear in Recently Added with their exact destinations', () => {
+  const now = Date.parse('2026-12-26T14:00:00Z');
+  const h = harness(null, {now}), {Adapters:A, Views:V} = h.context.window;
+  const links = {
+    kekeai: 'https://api.keketoken.com/register?aff=eP2d',
+    slexer: 'https://slexer.in/r/SLX7316',
+    chatflowsai: 'https://ai.chatflowsai.com/affiliate',
+    threerouter: 'https://www.threerouter.com/register?aff=JFSEE6WJFQPE'
+  };
+  assert.deepEqual(Array.from(A.newItems(now).slice(0,4),p=>p.id),Object.keys(links));
+  for (const [id,url] of Object.entries(links)) {
+    const p = A.providers.find(item => item.id === id);
+    assert.equal(p.url,url);
+    assert.equal(p.newListing.accountPath,url);
+    assert.equal(A.isNew(p,now-864e5),false);
+    assert.ok(A.isLive(p) && A.matches(p,p.name));
+    assert.ok(fs.existsSync(path.join(root,p.logo)));
+    assert.ok(h.get('[data-provider-grid]').innerHTML.includes('data-arrival="'+id+'"'));
+    assert.ok(V.cardMarkup(p,'new').includes('href="'+url+'"'));
+    V.openProvider(id);
+    assert.ok(h.get('.prov-act').innerHTML.includes('href="'+url+'"'));
+    V.closeModal();
+  }
+  const by = id => A.providers.find(p => p.id === id);
+  assert.equal(by('kekeai').logo,by('gorouter').logo);
+  assert.equal(by('slexer').logo,'assets/slexer.png');
+  assert.deepEqual([...by('slexer').models],['Claude','OpenAI','DeepSeek','Gemini','Grok','Meta','Mistral','Qwen']);
+  assert.deepEqual([...new Set(JSON.stringify(by('slexer')).match(/https:[^"]+/g))],[links.slexer]);
+  for (const id of ['threerouter','chatflowsai']) {
+    assert.ok(A.isReturned(by(id)));
+    assert.equal(A.listingDate(by(id)),'2026-12-26');
+    assert.ok(by(id).addedAt < by(id).returnedAt);
+  }
 });
 
 test('ordinary New entries require dated Checked evidence and have no automatic expiry', () => {
@@ -404,7 +356,7 @@ test('New keeps the approved order past day 15 and identifies research listings'
   }
   for (const days of [15,60]) {
     assert.deepEqual(Array.from(A.newItems(now+days*864e5),p=>p.id),CURRENT_NEW_PROVIDERS);
-    assert.equal(A.newItems(now+days*864e5).length,19);
+    assert.equal(A.newItems(now+days*864e5).length,24);
   }
   const beforeTurbo=Date.parse('2026-12-09T07:03:27Z');
   assert.equal(A.newItems(beforeTurbo).some(p=>['turborouter','omniai'].includes(p.id)),false);
@@ -500,6 +452,28 @@ test('Sub2API appears first in Recently Added with its supplied signup link and 
   assert.equal(h.get('[data-new-label]').textContent,'Recently Added (14)');
 });
 
+test('LinuxCache is listed as an unverified gateway with only its supplied signup link and GoRouter icon', () => {
+  const now=Date.parse('2026-12-22T12:00:00Z'),h=harness(null,{now}),{Adapters:A,Views:V}=h.context.window;
+  const provider=A.providers.find(item=>item.id==='linuxcache'),url='https://api.linuxcache.bond/sign-up?aff=QCCa';
+  assert.ok(provider);
+  assert.equal(provider.url,url);assert.equal(provider.logo,A.providers.find(item=>item.id==='gorouter').logo);
+  assert.equal(provider.addedAt,'2026-12-22');assert.equal(provider.status,'review');
+  assert.deepEqual(Array.from(provider.models),['OpenAI','Claude','Gemini','DeepSeek','Qwen','Llama']);
+  assert.equal(provider.newListing.accountPath,url);assert.deepEqual(Array.from(provider.newListing.sources),[url]);
+  assert.equal(A.newItems(now).slice(0,3).map(item=>item.id).join(','),'a6api,linuxcache,tokenfuture');
+  assert.ok(fs.existsSync(path.join(root,provider.logo)));
+  const card=V.cardMarkup(provider,'new');
+  assert.match(card,/LinuxCache/);assert.ok(card.includes('href="'+url+'"'));
+  assert.match(card,/Needs review/);assert.doesNotMatch(card,/gateway-card|jarvis-highlight-card/);
+  assert.ok(source('css/directory.css').includes('.api-card:hover,.api-card:focus-within{border-color:var(--accent);transform:translateY(-3px)'));
+  V.openProvider(provider.id);
+  const content=card+h.get('[data-prov-overview]').innerHTML+h.get('.prov-act').innerHTML+h.get('[data-prov-evidence]').innerHTML;
+  assert.deepEqual([...content.matchAll(/href="([^"]+)"/g)].map(match=>match[1]),[url,url,url]);
+  assert.match(h.get('.prov-facts').innerHTML,/millisecond response times/);
+  assert.match(provider.evidence.summary,/not been independently verified/);
+  assert.doesNotMatch(content,/\b(?:\d{2,}|99\.?9)%\b|uptime|\$\d/);
+});
+
 test('Jarvis AI appears first in Recently Added with only its supplied referral link', () => {
   const now=JARVIS_RELEASE_TIME,h=harness(null,{now}),{Adapters:A,Views:V}=h.context.window;
   const provider=A.providers.find(p=>p.id==='jarvisai'),url='https://jarvisai.to/register?aff=NLL9L43WK4EY';
@@ -525,11 +499,20 @@ test('Jarvis AI appears first in Recently Added with only its supplied referral 
   assert.doesNotMatch(card,/jarvis-live-highlight/);
   const pinnedCard=V.cardMarkup(provider,'pinned');
   assert.match(pinnedCard,/jarvis-highlight-card/);
-  assert.match(pinnedCard,/Currently working/);
-  assert.match(pinnedCard,/<code>gpt-6\.1-sol<\/code>/);
+  assert.match(pinnedCard,/jarvis-working-badge[\s\S]*Currently working/);
+  assert.match(pinnedCard,/jarvis-gpt-badge[\s\S]*<code>gpt-6\.1-sol<\/code>/);
+  assert.match(pinnedCard,/jarvis-card-identity[\s\S]*jarvis-display-title/);
+  assert.match(pinnedCard,/300 Sign-Up Bonus[\s\S]*fast claim and instant access/);
+  assert.match(pinnedCard,/jarvis-pixel-grid/);
+  assert.doesNotMatch(pinnedCard,/Referral|Daily rewards|Codex integration|Developer AI service/);
   assert.match(h.get('[data-provider-grid]').innerHTML,/data-provider-id="jarvisai" data-placement="pinned"/);
   assert.doesNotMatch(h.get('[data-provider-grid]').innerHTML,/data-provider-id="freegg" data-placement="pinned"/);
   V.openProvider(provider.id);
+  assert.match(h.get('[data-prov-modal-kind]').innerHTML,/jarvis-status-badge[\s\S]*Site live/);
+  assert.match(h.get('[data-prov-modal-kind]').innerHTML,/jarvis-model-badge[\s\S]*gpt-6\.1-sol/);
+  assert.match(source('css/directory.css'),/data-provider-id=\"jarvisai\"[^\n]*#b91c1c/);
+  assert.ok(source('css/directory.css').includes('.prov-card[data-provider-id="jarvisai"] .prov-hero-logo{left:50%;bottom:-38px;transform:translateX(-50%)'));
+  assert.ok(source('css/directory.css').includes('.prov-card[data-provider-id="jarvisai"] .prov-hero-logo{left:50%;transform:translateX(-50%);width:68px'));
   const markup=card+h.get('.prov-act').innerHTML+h.get('[data-prov-evidence]').innerHTML;
   assert.deepEqual([...markup.matchAll(/href="([^"]+)"/g)].map(match=>match[1]),[url,url,url]);
   assert.equal(h.get('[data-new-label]').textContent,'Recently Added (15)');
@@ -644,9 +627,9 @@ test('search reaches hidden category tails and archives, filters auto-expand, pi
   assert.deepEqual([...installed.matchAll(/data-provider-id="([^"]+)"/g)].map(m=>m[1]),['utim','qoder','zcode','freepi','omnirush','marsai','qronos']);
   h.emit('click',h.target('[data-quick-filter]',{quickFilter:'install'}));
   const sort=h.target('[data-sort-select]');sort.value='name';h.emit('change',sort);
-  assert.deepEqual(h.ids().slice(0,7),['routixai','jarvisai','pixrouter','xingchiapi','omniai','agentrouter','a6api']);
+  assert.deepEqual(h.ids().slice(0,7),['pixrouter','jarvisai','routixai','xingchiapi','omniai','agentrouter','kekeai']);
   h.change('status','off');h.change('status','review');
-  assert.equal(Number(h.get('[data-results-count]').textContent),23);
+  assert.equal(Number(h.get('[data-results-count]').textContent),25);
 });
 
 test('all card and modal actions retain exact destinations; archived actions are disabled', () => {
@@ -666,8 +649,7 @@ test('all card and modal actions retain exact destinations; archived actions are
       assert.doesNotMatch(actions,/class="prov-signin"/);
     } else {
       assert.equal((card.match(/href=/g)||[]).length,1);
-      if(p.id==='larperrouter') assert.match(card,/>Join Discord/);
-      else assert.match(card,/>Get Started</);
+      assert.match(card,/>Get Started</);
       assert.ok(card.includes('href="'+A.esc(p.url)+'"'),p.id+' card');
       assert.ok(actions.includes('href="'+A.esc(p.url)+'"'),p.id+' modal');
       assert.match(actions,/data-track-provider=/);
@@ -812,7 +794,6 @@ test('Recently Added keeps its dated picks and no bookmark controls', () => {
   const weekLater=harness(null,{now:DEC15_RELEASE_TIME+7*864e5});
   assert.match(weekLater.get('[data-provider-grid]').innerHTML,/This week <span>4/);
   assert.match(weekLater.get('[data-provider-grid]').innerHTML,/data-arrival="anytoken"/);
-  assert.match(weekLater.get('[data-provider-grid]').innerHTML,/data-arrival="larperrouter"/);
   assert.match(weekLater.get('[data-provider-grid]').innerHTML,/Earlier <span>15/);
 });
 
@@ -823,14 +804,14 @@ test('initial rendering finishes loading with providers and genuine no-results c
   assert.equal(h.get('[data-directory-error]').hidden,true);
   assert.equal(h.get('[data-provider-grid]').attributes['aria-busy'],'false');
   assert.equal(h.get('[data-search-empty]').hidden,true);
-  assert.equal(h.get('[data-results-count]').textContent,90);
+  assert.equal(h.get('[data-results-count]').textContent,95);
   assert.ok(h.ids().length>0);
   h.emit('click',h.target('[data-community-close]'));
   h.search('no-provider-with-this-name-xyz');
   assert.equal(h.get('[data-search-empty]').hidden,false);
   h.emit('click',h.target('[data-reset-all]'));
   assert.equal(h.get('[data-search-empty]').hidden,true);
-  assert.equal(h.get('[data-results-count]').textContent,90);
+  assert.equal(h.get('[data-results-count]').textContent,95);
   assert.equal(h.context.window.Views.state.arrival.selectedId,'venice');
 });
 
@@ -846,7 +827,7 @@ test('missing provider data reports a load failure and optional icon failures do
   assert.deepEqual(h.ids(),['venice']);
   h.get('[data-search-input]').value='';h.windowEvents.pageshow();
   assert.equal(h.context.window.Views.state.query,'');
-  assert.equal(h.get('[data-results-count]').textContent,90);
+  assert.equal(h.get('[data-results-count]').textContent,95);
 });
 
 test('ArtBloom and HCNsec remain searchable only in Disabled with no signup links', () => {
@@ -940,21 +921,26 @@ test('anonymous analytics allowlists properties and respects privacy preferences
   track('provider_click',{providerId:'aetherai',action:'signup',placement:'new',url:'secret',query:'secret',referral:'secret'});
   assert.equal(sent.length,1);
   assert.equal(sent[0].credentials,'omit');assert.equal(sent[0].referrerPolicy,'no-referrer');
-  assert.equal(JSON.parse(sent[0].body).properties.orderVersion,'2026-12-18-v15');
+  assert.equal(JSON.parse(sent[0].body).properties.orderVersion,'2026-12-26-v18');
   assert.deepEqual(Object.keys(JSON.parse(sent[0].body).properties).sort(),['action','category','orderVersion','placement','providerId']);
   assert.doesNotMatch(sent[0].body,/secret|XfVv/);
   h.context.navigator.doNotTrack='1';track('filter_toggle',{key:'install',active:true});assert.equal(sent.length,1);
 });
 
-test('fresh visit opens notice after rendering directory and locks background including skip link', () => {
+test('fresh visit leaves the directory interactive until the community notice is requested', () => {
   const h = harness(null, { fresh: true });
+  assert.doesNotMatch(source('index.html'), /data-larper-modal|data-launch-card|where land meets chance/i);
+  assert.equal(h.get('[data-community-modal]').hidden, true);
+  assert.equal(h.document.body.classList.contains('modal-open'), false);
+  assert.equal(h.get('[data-directory-shell]').inert, false);
+  h.emit('click', h.get('[data-community-open]'));
   assert.equal(h.get('[data-community-modal]').hidden, false);
   assert.equal(h.get('[data-community-open]').hidden, false);
   assert.equal(h.document.activeElement, h.get('[data-community-title]'));
   assert.equal(h.get('[data-directory-shell]').inert, true);
   assert.equal(h.get('.skip-link').inert, true);
   assert.equal(h.document.body.classList.contains('modal-open'), true);
-  assert.equal(h.context.window.Adapters.canonical.length,90); assert.ok(h.ids().includes('pixrouter'));
+  assert.equal(h.context.window.Adapters.canonical.length,95); assert.ok(h.ids().includes('pixrouter'));
   assert.equal(h.storage.has(NOTICE_KEY), false);
   h.emit('click', h.target('[data-prov-open]', { provOpen: 'museai' }));
   assert.equal(h.get('[data-prov-modal]').hidden, true);
@@ -970,10 +956,12 @@ test('each intentional exit persists its own disposition and suppresses reload p
     ['[data-community-title]', 'dismissed', 'Escape']
   ]) {
     const h = harness(null, { fresh: true });
+    const opener = h.get('[data-community-open]');
+    h.emit('click', opener);
     h.emit(key ? 'keydown' : 'click', h.get(selector), key ? { key } : {});
     assert.equal(h.storage.get(NOTICE_KEY), noticeRecord(disposition), selector);
     assert.equal(h.get('[data-community-modal]').hidden, true);
-    assert.equal(h.document.activeElement, h.get('#main-content'));
+    assert.equal(h.document.activeElement, opener);
     assert.equal(h.get('[data-directory-shell]').inert, false);
     assert.equal(h.get('.skip-link').inert, false);
     assert.equal(h.document.body.classList.contains('modal-open'), false);
@@ -982,13 +970,15 @@ test('each intentional exit persists its own disposition and suppresses reload p
   }
 });
 
-test('current preferences suppress auto-open; older, malformed or unknown records recover', () => {
+test('invalid preferences leave the directory open and recover on manual dismissal', () => {
   for (const raw of [noticeRecord('acknowledged'), noticeRecord('dismissed')]) {
     assert.equal(harness(null, { storage: new Map([[NOTICE_KEY, raw]]) }).get('[data-community-modal]').hidden, true);
   }
   for (const raw of ['broken-json', 'null', '{}', JSON.stringify({ version: 'old', disposition: 'acknowledged' }),
     JSON.stringify({ version: '2026-11-v1', disposition: 'unexpected' })]) {
     const h = harness(null, { storage: new Map([[NOTICE_KEY, raw]]) });
+    assert.equal(h.get('[data-community-modal]').hidden, true, raw);
+    h.context.window.Views.openNotice();
     assert.equal(h.get('[data-community-modal]').hidden, false, raw);
     h.emit('click', h.get('[data-community-close]'));
     assert.equal(h.storage.get(NOTICE_KEY), noticeRecord('dismissed'));
@@ -1021,6 +1011,7 @@ test('manual reopen from either trigger restores focus, resets reading position 
 test('storage getter/read/write failures fall back to session and page memory without blocking exit', () => {
   for (const failure of ['localGetterFails', 'localReadFails', 'localWriteFails']) {
     const h = harness(null, { fresh: true, [failure]: true });
+    h.context.window.Views.openNotice();
     h.emit('click', h.get('[data-community-acknowledge]'));
     assert.equal(h.session.get(NOTICE_KEY), noticeRecord('acknowledged'));
     const reload = harness(null, { fresh: true, session: h.session, [failure]: true });
@@ -1031,6 +1022,7 @@ test('storage getter/read/write failures fall back to session and page memory wi
     { localReadFails: true, sessionReadFails: true, localWriteFails: true, sessionWriteFails: true }
   ]) {
     const h = harness(null, { fresh: true, ...options });
+    h.context.window.Views.openNotice();
     h.emit('click', h.get('[data-community-acknowledge]'));
     assert.equal(h.get('[data-community-modal]').hidden, true);
     h.context.window.Views.openNotice(true);
@@ -1044,6 +1036,7 @@ test('storage getter/read/write failures fall back to session and page memory wi
 
 test('notice traps title/edge focus and guards search shortcuts/outside focus', () => {
   const h = harness(null, { fresh: true }), title = h.get('[data-community-title]');
+  h.context.window.Views.openNotice();
   const close = h.get('[data-community-close]'), acknowledge = h.get('[data-community-acknowledge]');
   assert.equal(h.emit('keydown', title, { key: 'Tab' }).prevented, true);
   assert.equal(h.document.activeElement, close);
@@ -1112,7 +1105,7 @@ test('notice initialization error leaves directory interactive', () => {
   assert.equal(h.get('[data-community-modal]').hidden, true);
   assert.equal(h.get('[data-directory-shell]').inert, false);
   assert.equal(h.document.body.classList.contains('modal-open'), false);
-  assert.equal(h.context.window.Adapters.canonical.length,90); assert.ok(h.ids().includes('pixrouter'));
+  assert.equal(h.context.window.Adapters.canonical.length,95); assert.ok(h.ids().includes('pixrouter'));
 });
 
 test('RoutixAI is a single canonical gateway in pins and Recently Added with exact URLs and supplied assets', () => {
@@ -1121,8 +1114,9 @@ test('RoutixAI is a single canonical gateway in pins and Recently Added with exa
   assert.equal(A.providers.filter(p=>p.id==='routixai').length,1);
   assert.equal(A.canonical.filter(p=>p.id==='routixai').length,1);
   assert.equal(A.pins.includes(provider),true);
-  assert.equal(A.pins[0].id,'routixai');
+  assert.equal(A.pins[0].id,'pixrouter');
   assert.equal(A.pins[1].id,'jarvisai');
+  assert.equal(A.pins[2].id,'routixai');
   assert.ok(A.newItems(DEC15_RELEASE_TIME).includes(provider));
   assert.notEqual(A.newItems(DEC15_RELEASE_TIME)[0],provider);
   assert.equal(A.newItems(DEC17_RELEASE_TIME)[0].id,'12zx');

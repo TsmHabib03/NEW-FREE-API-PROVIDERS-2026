@@ -19,9 +19,9 @@
   <link rel="apple-touch-icon" href="assets/api-hub/apple-touch-icon.png">
   <script>try { document.documentElement.dataset.theme = localStorage.getItem('aip2026.theme') === 'dark' ? 'dark' : 'light'; } catch {}</script>
   <link rel="preload" href="assets/fonts/dm-sans-latin-v17.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/directory.css?v=20261222-larper-glass">
+  <link rel="stylesheet" href="css/directory.css?v=bcc496d9f4e9">
   <link rel="stylesheet" href="css/gateway-promotion.css?v=ac4b0ab7d678">
-  <script defer src="js/vercel-analytics.js?v=20261218-v1"></script>
+  <script defer src="js/vercel-analytics.js?v=e96de402ceda"></script>
 </head>
 <body class="page-list" id="top">
   <a href="#main-content" class="skip-link">Skip to providers</a>
@@ -148,28 +148,6 @@
         <div class="prov-guide" data-prov-guide hidden><button type="button" class="prov-guide-btn" data-guide-open><i data-lucide="list-checks"></i>Open the 7-step claim guide <i data-lucide="arrow-right"></i></button></div>
       </div>
     </div>
-  </div>
-  <div class="larper-veil" data-larper-modal hidden role="dialog" aria-modal="true" aria-labelledby="larper-title" aria-describedby="larper-description">
-    <section class="larper-panel" data-larper-panel>
-      <div class="larper-glow" aria-hidden="true"></div>
-      <header class="larper-header">
-        <div class="larper-icon-row" aria-hidden="true">
-          <span class="larper-icon-tile"><img data-larper-logo src="assets/larper-router.webp" alt="" width="38" height="38"></span>
-          <span class="larper-icon-tile"><i data-lucide="gauge"></i></span>
-        </div>
-        <button type="button" class="larper-close icon-button" data-larper-close aria-label="Close LarperRouter announcement"><i data-lucide="x"></i></button>
-      </header>
-      <div class="larper-content">
-        <div class="larper-meta"><span class="larper-status" data-larper-status></span><div class="larper-badges" data-larper-badges></div></div>
-        <h2 id="larper-title" data-larper-title tabindex="-1">LarperRouter</h2>
-        <p id="larper-description" class="larper-description" data-larper-description></p>
-        <div class="larper-models" data-larper-models aria-label="Supported models"></div>
-        <div class="larper-footer">
-          <button type="button" class="larper-secondary" data-larper-details>View full details</button>
-          <a class="larper-cta" data-larper-cta data-track-action="resource" data-track-provider="larperrouter" target="_blank" rel="noopener noreferrer"><span data-larper-cta-label>Join Discord</span><i data-lucide="arrow-up-right"></i></a>
-        </div>
-      </div>
-    </section>
   </div>
   <template id="provider-overview-routixai">
     <h3>One integration, multiple providers</h3>
@@ -380,7 +358,7 @@ resp = client.chat.completions.create(
     }
     document.querySelector('[data-directory-retry]').addEventListener('click', function () { location.reload(); });
   </script>
-  <script defer src="js/icons.js?v=c9d8c57c96a1"></script><script defer src="js/providers.js?v=20261218-v15" onerror="directoryLoadFailed()"></script><script defer src="js/adapters.js?v=20261222-larper-glass" onerror="directoryLoadFailed()"></script><script defer src="js/analytics.js?v=2a835addc22c"></script><script defer src="js/views.js?v=20261222-larper-glass" onerror="directoryLoadFailed()"></script><script defer src="js/theme.js?v=f0832cc3f0cf"></script>
+  <script defer src="js/icons.js?v=5dbf3416c931"></script><script defer src="js/providers.js?v=6a6fbd1d190f" onerror="directoryLoadFailed()"></script><script defer src="js/adapters.js?v=c8cee60df1ce" onerror="directoryLoadFailed()"></script><script defer src="js/analytics.js?v=2a835addc22c"></script><script defer src="js/views.js?v=63e36a65d1d7" onerror="directoryLoadFailed()"></script><script defer src="js/theme.js?v=f0832cc3f0cf"></script>
   <script>document.addEventListener('DOMContentLoaded', function () { if (!window.Views?.ready) directoryLoadFailed(); });</script>
 </body>
 </html>

@@ -1,8 +1,8 @@
 ﻿/* Evidence-derived directory ordering. Similar software never affects rank. */
 (() => {
   const providers = Array.isArray(window.PROVIDERS) ? window.PROVIDERS : [];
-  const PINNED = ['routixai', 'jarvisai', 'pixrouter', 'xingchiapi', 'omniai', 'agentrouter'];
-  const NEW_LISTINGS = ['tokenfuture', 'a6api', 'anytoken', 'larperrouter', 'jarvisai', 'sub2api', 'routixai', '12zx', 'adaptionlabs', 'venice', 'patchbay', 'openminds', 'windflow', 'nous', 'fujcloud', 'turborouter', 'omniai', 'freegg', 'aetherai'];
+  const PINNED = ['pixrouter', 'jarvisai', 'routixai', 'xingchiapi', 'omniai', 'agentrouter'];
+  const NEW_LISTINGS = ['kekeai', 'slexer', 'threerouter', 'chatflowsai', 'eazydata', 'tokenfuture', 'a6api', 'linuxcache', 'anytoken', 'jarvisai', 'sub2api', 'routixai', '12zx', 'adaptionlabs', 'venice', 'patchbay', 'openminds', 'windflow', 'nous', 'fujcloud', 'turborouter', 'omniai', 'freegg', 'aetherai'];
   const NEW_RESEARCH = ['patchbay', 'openminds', 'windflow', 'turborouter', 'omniai', 'freegg'];
   const definitions = [
     ['installed', 'Installed coding tools', 'Install needed', 'Coding apps and terminal agents that need installation.'],
@@ -21,22 +21,21 @@
   const esc = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
   const isOff = p => p.status === 'off';
   const isLive = p => p.status === 'live';
-  const isCaveat = p => ['review', 'auth', 'restricted', 'upcoming'].includes(p.status);
-  const statusLabel = p => ({off:'Disabled', review:'Needs review', auth:'Login issue', restricted:'Restricted', upcoming:'Launching soon', live:'Site live'}[p.status] || 'Unverified');
+  const isCaveat = p => ['review', 'auth', 'restricted'].includes(p.status);
+  const statusLabel = p => ({off:'Disabled', review:'Needs review', auth:'Login issue', restricted:'Restricted', live:'Site live'}[p.status] || 'Unverified');
   const pins = PINNED.map(id => providers.find(p => p.id === id)).filter(Boolean);
   const sections = definitions.map(([key, sourceTitle, title, description]) => ({key, sourceTitle, title, description, archived:['review','disabled'].includes(key), items:providers.filter(p => !PINNED.includes(p.id) && p.directorySection === sourceTitle).sort((a,b) => a.rank-b.rank || a.name.localeCompare(b.name))}));
   const canonical = [...pins, ...sections.flatMap(s => s.items)];
-  const addedTime = p => Date.parse(p.addedAt && `${p.addedAt}T00:00:00+08:00`);
+  const listingDate = p => p.recentListing && p.returnedAt ? p.returnedAt : p.addedAt;
+  const addedTime = p => Date.parse(listingDate(p) && `${listingDate(p)}T00:00:00+08:00`);
   const checked = p => p.check?.level === 'checked' && p.check.siteLive === true && p.check.signupExists === true && p.check.termsDocumented === true && !!p.check.terms && !!p.check.sources?.length && Number.isFinite(Date.parse(p.check.checkedAt));
   // Selected research listings disclose uncertain signup/terms without a Checked badge.
   const researchedNew = p => (NEW_RESEARCH.includes(p.id) || p.recentListing === true) && p.newListing?.siteLive === true && !!p.newListing.accountPath && !!p.newListing.sources?.length && Number.isFinite(Date.parse(p.newListing.checkedAt));
   const ownerSubmittedNew = p => p.status === 'review' && p.recentListing === true && p.newListing?.ownerSubmitted === true && !!p.newListing.accountPath && !!p.newListing.sources?.length && Number.isFinite(Date.parse(p.newListing.submittedAt));
-  const launchPreviewNew = p => p.status === 'upcoming' && p.earlyLaunch === true && p.launchPreview === true;
-  const isNew = (p, now=Date.now()) => (isLive(p) || ownerSubmittedNew(p) || launchPreviewNew(p)) && (!PINNED.includes(p.id) || p.recentListing === true) && addedTime(p) <= now &&
+  const isNew = (p, now=Date.now()) => (isLive(p) || ownerSubmittedNew(p)) && (!PINNED.includes(p.id) || p.recentListing === true) && addedTime(p) <= now &&
     ((checked(p) && Date.parse(p.check.checkedAt) <= now) ||
      (researchedNew(p) && Date.parse(p.newListing.checkedAt) <= now) ||
-     (ownerSubmittedNew(p) && Date.parse(p.newListing.submittedAt) <= now) ||
-     launchPreviewNew(p));
+     (ownerSubmittedNew(p) && Date.parse(p.newListing.submittedAt) <= now));
   const listingTime = p => Date.parse(p.newListing?.checkedAt || p.check?.checkedAt || p.newListing?.submittedAt);
   function newItems(now = Date.now()) {
     const eligible = providers.filter(p => isNew(p, now)).sort((a, b) =>
@@ -56,7 +55,7 @@
   const filterValues = (p,key) => key==='category' ? categories(p) : key==='status' ? [p.status] : key==='auth' ? authTypes(p) : p.protocol || [];
   const filters = [
     {key:'category',title:'Service type',options:[...new Set(providers.flatMap(categories))].sort().map(value=>({value,label:value}))},
-    {key:'status',title:'Status',options:['live','upcoming','auth','review','off'].map(value=>({value,label:statusLabel({status:value})}))},
+    {key:'status',title:'Status',options:['live','auth','review','off'].map(value=>({value,label:statusLabel({status:value})}))},
     {key:'protocol',title:'Client routes',options:[{value:'anthropic',label:'Anthropic / Claude Code'},{value:'openai',label:'OpenAI / Codex'}]}
   ];
   const searchIndex = new WeakMap();
@@ -66,5 +65,5 @@
   };
   const matches = (p,query='',quick=new Set(),filters={}) => query.toLowerCase().trim().split(/\s+/).filter(Boolean).every(t=>haystack(p).includes(t)) && [...quick].every(key=>quickMatch(p,key)) && Object.entries(filters).every(([key,values])=>!values.size || filterValues(p,key).some(v=>values.has(v)));
   const metrics = p => [['requestsPerMinute','Req/Min','',Infinity],['latencyMs','Latency',' ms',Infinity],['uptimePercent','Uptime %','%',100]].map(([key,label,unit,max])=>{const n=p.metrics?.[key]; const value=typeof n==='number' && Number.isFinite(n) && n>=0 && n<=max ? n : null; return {key,label,value,display:value===null?'Not listed':value.toLocaleString('en-US')+unit};});
-  window.Adapters = {providers,PINNED,pins,sections,canonical,orderVersion:'2026-12-18-v15',esc,isOff,isLive,isCaveat,isRestricted:p=>p.status==='restricted',isAuth:p=>p.status==='auth',statusLabel,isReturned:p=>isLive(p)&&!!p.returnedAt,checked,verified,isNew,newItems,spotlight,weekStart,addedTime,quickMatch,matches,filters,filterValues,categories,authTypes,authLabel,docsUrl:p=>p.docsUrl||p.guide||null,kindLabel:p=>p.serviceType||'',logo:p=>p.logo||'assets/gorouterlogo.png',metrics,features:p=>[['Data format',p.dataFormat||'Not documented'],['Rate limit',p.rateLimit||'Not documented']],stats:{live:providers.filter(isLive).length,total:providers.length},hasProto:(p,k)=>(p.protocol||[]).includes(k),hasFlag:(p,k)=>(p.flags||[]).includes(k)};
+  window.Adapters = {providers,PINNED,pins,sections,canonical,orderVersion:'2026-12-26-v18',esc,isOff,isLive,isCaveat,isRestricted:p=>p.status==='restricted',isAuth:p=>p.status==='auth',statusLabel,isReturned:p=>isLive(p)&&!!p.returnedAt,checked,verified,isNew,newItems,spotlight,weekStart,listingDate,addedTime,quickMatch,matches,filters,filterValues,categories,authTypes,authLabel,docsUrl:p=>p.docsUrl||p.guide||null,kindLabel:p=>p.serviceType||'',logo:p=>p.logo||'assets/gorouterlogo.png',metrics,features:p=>[['Data format',p.dataFormat||'Not documented'],['Rate limit',p.rateLimit||'Not documented']],stats:{live:providers.filter(isLive).length,total:providers.length},hasProto:(p,k)=>(p.protocol||[]).includes(k),hasFlag:(p,k)=>(p.flags||[]).includes(k)};
 })();

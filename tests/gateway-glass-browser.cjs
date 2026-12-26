@@ -27,16 +27,10 @@ const server = http.createServer((req,res)=>{
       page.on('pageerror',error=>errors.push(error.message));
       await page.goto(url,{waitUntil:'domcontentloaded'});
       await page.waitForFunction(()=>window.Views?.ready);
-      const launch=page.locator('[data-larper-modal]');
-      assert.equal(await launch.isVisible(),true);
-      assert.equal(await page.locator('[data-larper-title]').textContent(),'LarperRouter');
-      await page.keyboard.press('Escape');
-      await page.waitForFunction(()=>document.querySelector('[data-larper-modal]').hidden);
+      assert.equal(await page.locator('[role=dialog]:visible').count(),0);
       await page.reload({waitUntil:'domcontentloaded'});
       await page.waitForFunction(()=>window.Views?.ready);
-      assert.equal(await launch.isVisible(),true);
-      await page.locator('[data-larper-close]').click();
-      await page.waitForFunction(()=>document.querySelector('[data-larper-modal]').hidden);
+      assert.equal(await page.locator('[role=dialog]:visible').count(),0);
       const slug=(process.argv[3]?'live-':'')+width+'-'+theme;
       const cards=page.locator('.pinned-grid>.gateway-card');
       assert.equal(await cards.count(),2);
