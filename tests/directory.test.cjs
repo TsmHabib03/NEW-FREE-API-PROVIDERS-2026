@@ -22,8 +22,8 @@ const JARVIS_RELEASE_TIME = Date.parse('2026-12-20T11:16:52Z');
 const NEW_PROVIDERS = ['venice', 'routixai', 'openminds', 'patchbay', 'windflow', 'nous', 'fujcloud', 'omniai', 'turborouter', 'aetherai', 'byesu'];
 const ROUTIX_NEW_PROVIDERS = NEW_PROVIDERS;
 const CURRENT_NEW_PROVIDERS = ['kekeai', 'slexer', 'chatflowsai', 'threerouter', 'eazydata', 'a6api', 'linuxcache', 'tokenfuture', 'anytoken', 'jarvisai', 'sub2api', '12zx', 'adaptionlabs', ...NEW_PROVIDERS];
-const ROUTIX_KEY = 'aip2026.routix-promotion';
-const routixRecord = disposition => JSON.stringify({ version: '2026-12-v1', disposition });
+const EXO_KEY = 'aip2026.exo-switch';
+const exoRecord = disposition => JSON.stringify({ version: '2026-12-v1', disposition });
 const NOTICE_KEY = 'aip2026.community-notice';
 const noticeRecord = disposition => JSON.stringify({ version: '2026-11-v1', disposition });
 function harness(fixtures, options = {}) {
@@ -78,8 +78,8 @@ function harness(fixtures, options = {}) {
     if (selector === '.topbar,.directory-intro,.directory-main,.footer')
       return selector.split(',').map(get);
     if (selector.includes('a[href]') || selector.includes('button,input')) {
-      const controls = scope?.selector === '[data-routix-modal]'
-        ? ['[data-routix-brand]', '[data-routix-close]', '[data-routix-image-one]', '[data-routix-image-two]', '[data-routix-cta]', '[data-routix-models]', '[data-routix-dismiss]']
+      const controls = scope?.selector === '[data-exo-modal]'
+        ? ['[data-exo-close]', '[data-exo-tab]', '[data-exo-larger]', '[data-exo-cta]', '[data-exo-discover]']
         : scope?.selector === '[data-community-modal]'
         ? ['[data-community-close]', '[data-community-acknowledge]']
         : scope?.selector === '[data-guide-modal]'
@@ -123,8 +123,8 @@ function harness(fixtures, options = {}) {
   for (const selector of ['[data-community-title]', '[data-community-panel]', '[data-community-reading]', '[data-community-close]', '[data-community-acknowledge]']) get(selector).scope = '[data-community-modal]';
   if (options.missingReading) nodes.set('[data-community-reading]', null);
   // Community regressions exercise their campaign independently; promotion cases opt in.
-  if (!options.promo) nodes.set('[data-routix-modal]', null);
-  for (const selector of ['[data-routix-title]', '[data-routix-panel]']) get(selector).scope = '[data-routix-modal]';
+  if (!options.promo) nodes.set('[data-exo-modal]', null);
+  for (const selector of ['[data-exo-title]', '[data-exo-panel]']) get(selector).scope = '[data-exo-modal]';
   const context = vm.createContext({
     document, window,
     location: { href: 'http://localhost:8080/index.html#main-content', hash: '#main-content' }, URL, HTMLElement: Element,
@@ -186,11 +186,11 @@ test('Vercel Web Analytics loads only on its production hostname', () => {
   assert.equal(load('localhost').scripts.length, 0);
 });
 
-test('RoutixAI promotion remains opt-in after removing the automatic campaign popup', () => {
+test('Exo Switch promotion remains opt-in after removing the automatic campaign popup', () => {
   const h=harness(null,{promo:true,fresh:true});
-  assert.equal(h.get('[data-routix-modal]').hidden,true);
-  assert.equal(h.context.window.Views.openRoutix(),true);
-  assert.equal(h.get('[data-routix-modal]').hidden,false);
+  assert.equal(h.get('[data-exo-modal]').hidden,true);
+  assert.equal(h.context.window.Views.openExo(),true);
+  assert.equal(h.get('[data-exo-modal]').hidden,false);
 });
 
 test('canonical order covers all records once and preserves approved pins and installed order', () => {
@@ -1135,78 +1135,93 @@ test('RoutixAI is a single canonical gateway in pins and Recently Added with exa
     assert.match(card,/gateway-card/);assert.match(card,/gateway-glass-tiles/);assert.doesNotMatch(card,/gateway-fire|gateway-embers/);
     assert.doesNotMatch(V.cardMarkup(A.providers.find(p=>p.id===id),'new'),/gateway-glass-tiles/);
   }
-  const html=source('index.html'),promo=html.slice(html.indexOf('<div class="routix-veil"'),html.indexOf('<script',html.indexOf('<div class="routix-veil"')));
-  assert.equal((promo.match(/<img /g)||[]).length,2);
-  assert.match(promo,/href="https:\/\/routixai.online\/login\?ref=vlTlJevJHVqZWJZB"/);
-  assert.match(promo,/href="https:\/\/routixai.online\/models"/);
-  for (const name of ['routixai-gpt-6-3-astra.png','routixai-deepseek-v4-1-flash-1214.png']) {
-    assert.ok(promo.includes(name));assert.ok(fs.statSync(path.join(root,'assets',name)).size>0);
-  }
 });
 
-test('RoutixAI arrival owns focus, traps keyboard and does not alter community preferences', () => {
+test('Exo Switch replaces only the campaign and points to the project and directory', () => {
+  const html = source('index.html');
+  assert.equal((html.match(/data-exo-open/g) || []).length, 2);
+  assert.doesNotMatch(html,/data-routix-|Meet RoutixAI/);
+  const promo = html.slice(html.indexOf('<div id="exo-spotlight"'),html.lastIndexOf('<script>'));
+  assert.equal((promo.match(/role="tab"/g) || []).length,2);
+  assert.match(promo,/href="https:\/\/github\.com\/Exortal\/exo-switch"/);
+  assert.match(promo,/data-exo-discover href="#main-content"/);
+  assert.doesNotMatch(promo,/data-track-provider|routixai/i);
+  for (const name of ['icon','routing','usage']) {
+    assert.ok(promo.includes('assets/exo-switch/'+name+'.webp'));
+    assert.ok(fs.statSync(path.join(root,'assets/exo-switch',name+'.webp')).size>0);
+  }
+  const h = harness(null,{promo:true});
+  const opener = h.get('[data-exo-open]');
+  h.emit('click',opener);
+  h.emit('click',h.get('[data-exo-discover]'));
+  assert.equal(h.get('[data-exo-modal]').hidden,true);
+  assert.equal(h.document.activeElement,h.get('#main-content'));
+  assert.equal(h.get('#main-content').scrolled.block,'start');
+});
+
+test('Exo Switch spotlight owns focus, traps keyboard and does not alter community preferences', () => {
   const communityPreference=noticeRecord('dismissed');
   const h=harness(null,{promo:true,storage:new Map([[NOTICE_KEY,communityPreference]]),now:DEC15_RELEASE_TIME}),V=h.context.window.Views;
-  assert.equal(h.get('[data-routix-modal]').hidden,true);
-  V.openRoutix(false,h.get('#main-content'));
-  assert.equal(h.get('[data-routix-modal]').hidden,false);
+  assert.equal(h.get('[data-exo-modal]').hidden,true);
+  V.openExo(false,h.get('#main-content'));
+  assert.equal(h.get('[data-exo-modal]').hidden,false);
   assert.equal(h.get('[data-community-modal]').hidden,true);
-  assert.equal(h.document.activeElement,h.get('[data-routix-title]'));
+  assert.equal(h.document.activeElement,h.get('[data-exo-title]'));
   assert.equal(h.get('[data-directory-shell]').inert,true);
   assert.equal(h.get('.skip-link').inert,true);
   V.openNotice(true);assert.equal(h.get('[data-community-modal]').hidden,true);
-  h.emit('keydown',h.get('[data-routix-title]'),{key:'Tab'});
-  assert.equal(h.document.activeElement,h.get('[data-routix-brand]'));
-  h.emit('keydown',h.get('[data-routix-brand]'),{key:'Tab',shiftKey:true});
-  assert.equal(h.document.activeElement,h.get('[data-routix-dismiss]'));
-  h.emit('keydown',h.get('[data-routix-dismiss]'),{key:'Tab'});
-  assert.equal(h.document.activeElement,h.get('[data-routix-brand]'));
-  assert.equal(h.emit('keydown',h.get('[data-routix-close]'),{key:'k',ctrlKey:true}).prevented,true);
+  h.emit('keydown',h.get('[data-exo-title]'),{key:'Tab'});
+  assert.equal(h.document.activeElement,h.get('[data-exo-close]'));
+  h.emit('keydown',h.get('[data-exo-close]'),{key:'Tab',shiftKey:true});
+  assert.equal(h.document.activeElement,h.get('[data-exo-discover]'));
+  h.emit('keydown',h.get('[data-exo-discover]'),{key:'Tab'});
+  assert.equal(h.document.activeElement,h.get('[data-exo-close]'));
+  assert.equal(h.emit('keydown',h.get('[data-exo-close]'),{key:'k',ctrlKey:true}).prevented,true);
   h.get('.skip-link').focus();h.emit('focusin',h.get('.skip-link'));
-  assert.equal(h.document.activeElement,h.get('[data-routix-title]'));
-  h.emit('keydown',h.get('[data-routix-close]'),{key:'Escape'});
-  assert.equal(h.get('[data-routix-modal]').hidden,true);
+  assert.equal(h.document.activeElement,h.get('[data-exo-title]'));
+  h.emit('keydown',h.get('[data-exo-close]'),{key:'Escape'});
+  assert.equal(h.get('[data-exo-modal]').hidden,true);
   assert.equal(h.document.activeElement,h.get('#main-content'));
   assert.equal(h.get('[data-directory-shell]').inert,false);
   assert.equal(h.get('[data-community-modal]').hidden,true);
-  assert.equal(h.storage.get(ROUTIX_KEY),routixRecord('dismissed'));
+  assert.equal(h.storage.get(EXO_KEY),exoRecord('dismissed'));
   assert.equal(h.storage.get(NOTICE_KEY),communityPreference);
-  V.openRoutix(true);assert.equal(h.get('[data-routix-modal]').hidden,true);
-  const opener=h.target('[data-routix-open]');opener.focus();h.emit('click',opener);
-  assert.equal(h.get('[data-routix-modal]').hidden,false);
-  h.emit('click',h.target('[data-routix-cta]'));
-  assert.equal(h.storage.get(ROUTIX_KEY),routixRecord('started'));
+  V.openExo(true);assert.equal(h.get('[data-exo-modal]').hidden,true);
+  const opener=h.target('[data-exo-open]');opener.focus();h.emit('click',opener);
+  assert.equal(h.get('[data-exo-modal]').hidden,false);
+  h.emit('click',h.target('[data-exo-cta]'));
+  assert.equal(h.storage.get(EXO_KEY),exoRecord('started'));
   assert.equal(h.document.activeElement,opener);
 });
 
-test('RoutixAI exits persist independently and storage failures retain session or memory suppression', () => {
-  for (const selector of ['[data-routix-close]','[data-routix-modal]']) {
+test('Exo Switch exits persist independently and storage failures retain session or memory suppression', () => {
+  for (const selector of ['[data-exo-close]','[data-exo-modal]']) {
     const session=new Map([[NOTICE_KEY,noticeRecord('dismissed')]]);
-    const h=harness(null,{promo:true,session});h.context.window.Views.openRoutix();h.emit('click',h.get(selector));
-    assert.equal(h.get('[data-routix-modal]').hidden,true);
+    const h=harness(null,{promo:true,session});h.context.window.Views.openExo();h.emit('click',h.get(selector));
+    assert.equal(h.get('[data-exo-modal]').hidden,true);
     const reload=harness(null,{promo:true,storage:h.storage,session:h.session});
-    assert.equal(reload.get('[data-routix-modal]').hidden,true);
+    assert.equal(reload.get('[data-exo-modal]').hidden,true);
     assert.equal(reload.get('[data-community-modal]').hidden,true);
   }
   for (const failure of ['localGetterFails','localReadFails','localWriteFails']) {
     const session=new Map([[NOTICE_KEY,noticeRecord('dismissed')]]);
-    const h=harness(null,{promo:true,session,[failure]:true});h.context.window.Views.openRoutix();h.emit('click',h.get('[data-routix-close]'));
-    assert.equal(h.session.get(ROUTIX_KEY),routixRecord('dismissed'));
+    const h=harness(null,{promo:true,session,[failure]:true});h.context.window.Views.openExo();h.emit('click',h.get('[data-exo-close]'));
+    assert.equal(h.session.get(EXO_KEY),exoRecord('dismissed'));
     const reload=harness(null,{promo:true,session:h.session,[failure]:true});
-    assert.equal(reload.get('[data-routix-modal]').hidden,true);
+    assert.equal(reload.get('[data-exo-modal]').hidden,true);
   }
   const h=harness(null,{promo:true,fresh:true,localGetterFails:true,sessionGetterFails:true});
-  h.context.window.Views.openRoutix();h.emit('click',h.get('[data-routix-close]'));h.context.window.Views.openRoutix(true);
-  assert.equal(h.get('[data-routix-modal]').hidden,true);
-  h.context.window.Views.openRoutix();assert.equal(h.get('[data-routix-modal]').hidden,false);
+  h.context.window.Views.openExo();h.emit('click',h.get('[data-exo-close]'));h.context.window.Views.openExo(true);
+  assert.equal(h.get('[data-exo-modal]').hidden,true);
+  h.context.window.Views.openExo();assert.equal(h.get('[data-exo-modal]').hidden,false);
   h.context.window.Views.openProvider('pixrouter');
-  assert.equal(h.get('[data-routix-modal]').hidden,true);
+  assert.equal(h.get('[data-exo-modal]').hidden,true);
   assert.equal(h.get('[data-prov-modal]').hidden,false);
 });
 
 test('notice markup has exact approved copy, API Hub logo, decorative mosaic and one CTA', () => {
   const html = source('index.html');
-  const notice = html.slice(html.indexOf('<div class="community-veil"'), html.indexOf('<div class="routix-veil"'));
+  const notice = html.slice(html.indexOf('<div class="community-veil"'), html.indexOf('<div id="exo-spotlight"'));
   const paragraphs = [...notice.matchAll(/<p class="community-[^"]+">([^<]+)<\/p>/g)].map(match => match[1]);
   assert.deepEqual(paragraphs, [
     'API HUB is an independent directory for discovering free and free-tier AI APIs. We do not own, operate, or guarantee the services listed.',

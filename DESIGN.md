@@ -25,6 +25,17 @@ colors:
   dark-ink: "#f0eff7"
   dark-muted: "#b0adbf"
   dark-primary: "#8ba4ff"
+  launch-scrim: "rgba(18,18,20,.88)"
+  launch-glass: "rgba(255,255,255,.065)"
+  launch-border: "rgba(255,255,255,.3)"
+  launch-ink: "#ffffff"
+  launch-body: "#dedee1"
+  launch-muted: "#bcbcc3"
+  launch-discord: "#5865F2"
+  launch-discord-hover: "#4752c4"
+  launch-amber: "#F59E0B"
+  launch-emerald: "#10B981"
+  launch-wlmc: "#141416"
 typography:
   display:
     fontFamily: "DM Sans, system-ui, sans-serif"
@@ -58,6 +69,12 @@ typography:
     fontSize: "11px"
     fontWeight: 400
     lineHeight: 1.6
+  launch-title:
+    fontFamily: "DM Sans, system-ui, sans-serif"
+    fontSize: "32px"
+    fontWeight: 700
+    lineHeight: 1.12
+    letterSpacing: "-0.035em"
 rounded:
   tag: "5px"
   control: "8px"
@@ -72,6 +89,8 @@ spacing:
   large: "24px"
   shell-inline: "42px"
   modal-inline: "44px"
+  launch-gap: "18px"
+  launch-inline: "26px"
 components:
   button-primary:
     backgroundColor: "{colors.primary}"
@@ -102,6 +121,19 @@ components:
     rounded: "{rounded.action}"
     padding: "13px 24px"
     height: "54px"
+  launch-card:
+    backgroundColor: "{colors.launch-glass}"
+    textColor: "{colors.launch-ink}"
+    rounded: "{rounded.card}"
+    padding: "26px"
+  launch-discord:
+    backgroundColor: "{colors.launch-discord}"
+    textColor: "{colors.launch-ink}"
+    rounded: "{rounded.control}"
+    padding: "11px 14px"
+    height: "46px"
+  launch-discord-hover:
+    backgroundColor: "{colors.launch-discord-hover}"
 ---
 
 ## Overview
@@ -110,7 +142,9 @@ components:
 
 The directory is a quiet white workspace held by a lavender canvas. Provider content owns the hierarchy. Warm radial light marks the card a visitor is exploring; a violet fade and floating logo give the selected provider a focused details view.
 
-This documents the implemented directory in index.html. The existing setup documentation has its own styling. Values are derived from code; browser rendering and reference fidelity remain unverified because the browser access host is unavailable.
+This documents the implemented directory in index.html. The existing setup documentation has its own styling. Values are derived from code; historical verification notes below retain their original scope and do not establish current rendered verification.
+
+The community launch announcement is a scoped neutral-glass exception within that directory. Two equal community cards share one floating close control, with readable policies revealed by a desktop flip or mobile disclosure. Its graphite material, white border light and Discord actions are local to the announcement; they do not replace the directory's lavender identity.
 
 **Key Characteristics:**
 
@@ -118,6 +152,7 @@ This documents the implemented directory in index.html. The existing setup docum
 - Compact metadata and readable provider descriptions.
 - Warm card hover and focus with a violet details modal.
 - Honest unknown, offline and missing-link states.
+- Neutral twin-glass community announcements with independent details.
 
 ## Colors
 
@@ -127,6 +162,8 @@ Dark theme changes the canvas to #302951, surfaces to #191923, ink to #f0eff7 an
 
 **The Truth Rule.** Color may distinguish a recorded state; it must not imply measured reliability or an undocumented capability.
 
+The launch announcement uses the scoped launch palette: a graphite scrim desaturates the underlying page, translucent white glass defines the cards, and white foregrounds retain contrast. Discord blue identifies the outbound actions. Amber and emerald dots accompany explicit pre-launch labels; emerald does not assert verified availability. The monochrome wlmc badge remains dark. Purple, violet and brown/red fills are excluded from this component only.
+
 ## Typography
 
 DM Sans is the display and body face, with system-ui as the loading fallback. JetBrains Mono is reserved for model IDs and invitation codes. The directory self-hosts licensed Latin subsets with font-display swap; setup documentation retains its existing font loading.
@@ -134,6 +171,8 @@ DM Sans is the display and body face, with system-ui as the loading fallback. Je
 The directory heading is 34px/1.25 at weight 600, card titles 18px/1.35 at weight 700, descriptions 13px/1.7, body text 14px/1.6, and metadata generally 11–12px. Modal headings are 32px/1.25; modal body copy is 14px/1.75. Small screens reduce the page heading and retain card titles at 18px. Descriptions clamp to two lines; full copy is available in details.
 
 **The Code Rule.** Monospace identifies literal model IDs or copyable codes.
+
+Launch titles use the launch-title role, reducing to 30px below 768px. Details titles use 23px/1.25 desktop and 21px/1.12 mobile. Launch prose is 14px/1.6, lineup text 13px/1.8, and secondary reading notes 12px/1.6. These compact title proportions are component-specific rather than a replacement body scale.
 
 ## Layout
 
@@ -143,15 +182,21 @@ At 1190px and below the grid becomes two columns and the sidebar narrows to 165p
 
 The provider modal is at most 600px wide, with a viewport-bounded scroll container and a hidden scrollbar. Wheel, touch and keyboard scrolling remain available. Its 170px hero ends behind an 88px logo that overlaps by 44px. Content starts with 68px top padding. Small and short viewports reduce hero/logo dimensions while preserving scroll access.
 
+The community launch panel has a maximum width of 860px. Its pair uses two equal flexible columns and an 18px gap at 768px and above; below 768px it stacks in one column with a 16px gap. Card insets are 26px on desktop and 24px on mobile. A sticky close row sits above the pair. The entire panel scrolls within safe-area-aware viewport bounds, keeping one shared close reachable without nested card scrolling. JavaScript equalizes the desktop content region to the tallest currently visible face; mobile content returns to natural height.
+
 ## Elevation & Depth
 
 The shell casts 0 20px 70px rgba(67,53,133,.13). Cards use 0 5px 20px rgba(46,43,82,.085), becoming 0 12px 32px rgba(46,43,82,.13) during hover or focus. A translucent warm radial layer fades in within the card; it carries no information independently of focus.
 
 The modal uses 0 24px 90px rgba(27,15,56,.25), with 0 12px 28px rgba(82,39,150,.17) beneath the floating logo. Its dimmed backdrop uses a 5px blur to preserve focused context.
 
+The launch cards use a 22px backdrop blur over neutral translucent glass, a fine white edge and an inset white reflection. Their neutral depth shadow is `0 16px 42px rgba(0,0,0,.16)`. Fine-pointer hover raises the explored card by 4px, lights a cursor-tracking masked border and dims its sibling to 0.85 unless that sibling contains keyboard focus. The independent rotating inner layer keeps hover lift separate from the details flip.
+
 ## Shapes
 
 Cards use 16px corners, the desktop shell 24px, and the modal 26px. Compact tags use 5px; ordinary actions use 8px; search uses 10px. Modal actions are 54px high rounded pills. Provider logos sit in colored rounded squares. The reference-driven modal includes a subtle geometric grid at the edges of its purple field.
+
+Launch cards retain 16px corners and use 8px Discord actions. The shared 44px close is circular and sits outside the card silhouettes. The wlmc badge is a 52px square with 12px corners; LarperRouter retains its supplied artwork at the same footprint.
 
 ## Components
 
@@ -166,6 +211,14 @@ The shared modal injects the selected provider record. Documentation and Get API
 **The Unknown Rule.** Unpublished metrics render "Not listed"; other missing technical details render "Not documented". Offline providers stay visible and cannot launch sign-up.
 
 Motion is bounded: a 280ms modal arrival, 300ms warm overlay fade, and 220ms filter drawer transition. Reduced-motion preferences remove these transitions and entrance animation.
+
+### Twin-glass community announcement
+
+Each card has a front, details face and persistent Discord footer. The outbound link remains an ordinary anchor independent of the details interaction. At desktop widths the inner content rotates around the Y axis over 380ms with `cubic-bezier(.22,1,.36,1)`; below 768px details expand inline. The two details states remain independent through viewport changes. The active face is exposed to assistive technology and keyboard focus while its inactive counterpart is inert. Mobile keeps the front available while its details are open. Visible details/back buttons provide the keyboard equivalent of card-body activation.
+
+Arrival uses 300ms `cubic-bezier(.16,1,.3,1)`; hover transitions use 200ms ease. Reduced motion removes entrance, flip, disclosure and lift movement. Focus uses a white 3px outline with a 4px offset. Forced colors replace decoration with system surfaces; missing backdrop-filter support uses opaque neutral fallbacks. Selection uses a pale neutral highlight with dark ink.
+
+**The Independent Action Rule.** A community's Discord link opens its own exact destination without changing either card's details state.
 
 ## Do's and Don'ts
 

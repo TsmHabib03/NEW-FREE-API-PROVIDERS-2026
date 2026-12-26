@@ -33,61 +33,103 @@
   const NOTICE_VERSION = '2026-11-v1';
   let noticeMemory = null, noticeFocus = null;
   const noticeIsOpen = () => !!community.veil && !community.veil.hidden;
-  const routix = { veil: $('[data-routix-modal]'), panel: $('[data-routix-panel]'), title: $('[data-routix-title]') };
-  const ROUTIX_KEY = 'aip2026.routix-promotion';
-  const ROUTIX_VERSION = '2026-12-v1';
-  let routixMemory = null, routixFocus = null, routixExitTimer = null;
-  const routixIsOpen = () => !!routix.veil && !routix.veil.hidden;
-  function readRoutix() {
-    if (routixMemory) return routixMemory;
+  const exo = { veil: $('[data-exo-modal]'), panel: $('[data-exo-panel]'), title: $('[data-exo-title]') };
+  const EXO_KEY = 'aip2026.exo-switch';
+  const EXO_VERSION = '2026-12-v1';
+  let exoMemory = null, exoFocus = null, exoExitTimer = null;
+  const exoIsOpen = () => !!exo.veil && !exo.veil.hidden;
+  const exoTabs = $$('[data-exo-tab]');
+  function selectExoTab(selected) {
+    exoTabs.forEach(tab => {
+      const active = tab === selected;
+      const panel = $('#' + tab.getAttribute('aria-controls'));
+      tab.setAttribute('aria-selected', String(active));
+      tab.tabIndex = active ? 0 : -1;
+      panel.inert = !active;
+      panel.setAttribute('aria-hidden', String(!active));
+      if (!active) return;
+
+      const image = $('img', panel);
+      const larger = $('[data-exo-larger]');
+      larger.href = image.dataset.src;
+      larger.setAttribute('aria-label', 'View larger ' + tab.textContent + ' screenshot (opens in a new tab)');
+      // Each image owns its state, so a slow response cannot change the selected view.
+      if (!image.hasAttribute('src')) image.src = image.dataset.src;
+    });
+  }
+  for (const tab of exoTabs) {
+    const panel = $('#' + tab.getAttribute('aria-controls'));
+    const image = $('img', panel);
+    image.addEventListener('load', () => image.classList.add('is-ready'));
+    image.addEventListener('error', () => {
+      image.hidden = true;
+      $('[role="status"]', panel).hidden = false;
+    });
+    tab.addEventListener('click', () => selectExoTab(tab));
+    tab.addEventListener('keydown', event => {
+      const offsets = {ArrowLeft: -1, ArrowRight: 1};
+      let index = exoTabs.indexOf(tab);
+      if (event.key === 'Home') index = 0;
+      else if (event.key === 'End') index = exoTabs.length - 1;
+      else if (offsets[event.key]) index = (index + offsets[event.key] + exoTabs.length) % exoTabs.length;
+      else return;
+      event.preventDefault();
+      // Manual activation keeps Usage unloaded until Enter, Space or click.
+      tab.tabIndex = -1;
+      exoTabs[index].tabIndex = 0;
+      exoTabs[index].focus();
+    });
+  }
+  function readExo() {
+    if (exoMemory) return exoMemory;
     for (const name of ['localStorage', 'sessionStorage']) {
       try {
-        const record = JSON.parse(window[name].getItem(ROUTIX_KEY));
-        if (record?.version === ROUTIX_VERSION && ['dismissed', 'started'].includes(record.disposition)) {
-          routixMemory = record;
+        const record = JSON.parse(window[name].getItem(EXO_KEY));
+        if (record?.version === EXO_VERSION && ['dismissed', 'started'].includes(record.disposition)) {
+          exoMemory = record;
           return record;
         }
       } catch { /* Storage may be blocked or contain an invalid record. */ }
     }
     return null;
   }
-  function saveRoutix(disposition) {
-    routixMemory = { version: ROUTIX_VERSION, disposition };
+  function saveExo(disposition) {
+    exoMemory = { version: EXO_VERSION, disposition };
     for (const name of ['localStorage', 'sessionStorage']) {
-      try { window[name].setItem(ROUTIX_KEY, JSON.stringify(routixMemory)); } catch { /* Memory still suppresses a repeat. */ }
+      try { window[name].setItem(EXO_KEY, JSON.stringify(exoMemory)); } catch { /* Memory still suppresses a repeat. */ }
     }
   }
-  function finishRoutixClose() {
-    if (routixExitTimer !== null) clearTimeout(routixExitTimer);
-    routixExitTimer = null;
-    routix.veil.hidden = true;
-    routix.veil.classList.remove('is-closing');
+  function finishExoClose() {
+    if (exoExitTimer !== null) clearTimeout(exoExitTimer);
+    exoExitTimer = null;
+    exo.veil.hidden = true;
+    exo.veil.classList.remove('is-closing');
     syncDialogBackground();
-    const target = routixFocus;
-    routixFocus = null;
+    const target = exoFocus;
+    exoFocus = null;
     restoreFocus(target);
   }
-  function closeRoutix(disposition = 'dismissed', immediate = false) {
-    if (!routixIsOpen()) return;
-    saveRoutix(disposition);
-    if (immediate || reduceMotion() || !window.setTimeout) { finishRoutixClose(); return; }
-    if (routixExitTimer !== null) return;
-    routix.veil.classList.add('is-closing');
-    routixExitTimer = setTimeout(finishRoutixClose, 180);
+  function closeExo(disposition = 'dismissed', immediate = false) {
+    if (!exoIsOpen()) return;
+    saveExo(disposition);
+    if (immediate || reduceMotion() || !window.setTimeout) { finishExoClose(); return; }
+    if (exoExitTimer !== null) return;
+    exo.veil.classList.add('is-closing');
+    exoExitTimer = setTimeout(finishExoClose, 140);
   }
-  function openRoutix(automatic = false, opener = document.activeElement) {
-    if (!routix.veil || !routix.panel || !routix.title || !A.providers.some(p => p.id === 'routixai')) return false;
-    if (routixIsOpen() && routixExitTimer === null) return false;
-    if (automatic && (readRoutix() || noticeIsOpen() || !modal.veil.hidden || !guide.veil.hidden || document.body.classList.contains('filters-open'))) return false;
-    if (routixExitTimer !== null) { clearTimeout(routixExitTimer); routixExitTimer = null; }
+  function openExo(automatic = false, opener = document.activeElement) {
+    if (!exo.veil || !exo.panel || !exo.title) return false;
+    if (exoIsOpen() && exoExitTimer === null) return false;
+    if (automatic && (readExo() || noticeIsOpen() || !modal.veil.hidden || !guide.veil.hidden || document.body.classList.contains('filters-open'))) return false;
+    if (exoExitTimer !== null) { clearTimeout(exoExitTimer); exoExitTimer = null; }
     closeNotice(); closeModal(); closeFilters();
-    routixFocus = automatic ? $('#main-content') : opener;
-    routix.panel.scrollTop = 0;
-    routix.veil.classList.remove('is-closing');
-    routix.veil.hidden = false;
-    $$('[data-promo-image][data-src]', routix.veil).forEach(img => { img.src = img.dataset.src; img.removeAttribute('data-src'); });
+    exoFocus = automatic ? $('#main-content') : opener;
+    exo.veil.classList.remove('is-closing');
+    exo.veil.hidden = false;
+    exo.panel.scrollTop = 0;
+    selectExoTab(exoTabs[0]);
     syncDialogBackground();
-    routix.title.focus({ preventScroll: true });
+    exo.title.focus({ preventScroll: true });
     return true;
   }
   function validNotice(raw) {
@@ -116,7 +158,7 @@
     }
   }
   function syncDialogBackground() {
-    const open = routixIsOpen() || noticeIsOpen() || !modal.veil.hidden || !guide.veil.hidden;
+    const open = exoIsOpen() || noticeIsOpen() || !modal.veil.hidden || !guide.veil.hidden;
     shell.inert = open;
     const skip = $('.skip-link');
     if (skip) skip.inert = open || document.body.classList.contains('filters-open');
@@ -129,10 +171,10 @@
   }
   function openNotice(automatic = false, opener = document.activeElement) {
     if (!community.veil || !community.panel || !community.title || !community.reading || noticeIsOpen()) return;
-    if (automatic && (readNotice() || routixIsOpen() || !modal.veil.hidden || !guide.veil.hidden || document.body.classList.contains('filters-open'))) return;
+    if (automatic && (readNotice() || exoIsOpen() || !modal.veil.hidden || !guide.veil.hidden || document.body.classList.contains('filters-open'))) return;
     const returnTarget = automatic ? $('#main-content') : opener;
     // The notice is a top-level dialog. Only provider details can nest a guide.
-    closeRoutix('dismissed', true); closeModal(); closeFilters();
+    closeExo('dismissed', true); closeModal(); closeFilters();
     noticeFocus = returnTarget;
     community.panel.scrollTop = 0;
     community.reading.scrollTop = 0;
@@ -244,7 +286,7 @@
   function openProvider(id) {
     const p = A.providers.find(x => x.id === id);
     if (!p) return;
-    closeRoutix('dismissed', true); closeNotice();
+    closeExo('dismissed', true); closeNotice();
     closeFilters();
     fillProvider(p);
     if (modal.veil.hidden) lastFocus = document.activeElement;
@@ -339,11 +381,11 @@
 
   function trapFocus(event) {
     if (event.key !== 'Tab') return;
-    const veil = routixIsOpen() ? routix.veil : noticeIsOpen() ? community.veil : guide.veil && !guide.veil.hidden ? guide.veil
+    const veil = exoIsOpen() ? exo.veil : noticeIsOpen() ? community.veil : guide.veil && !guide.veil.hidden ? guide.veil
       : modal.veil && !modal.veil.hidden ? modal.veil : null;
     if (!veil) return;
     const focusables = $$('a[href],button:not([disabled]),summary,[tabindex]:not([tabindex="-1"])', veil)
-      .filter(el => el.offsetParent !== null && !el.closest('[inert]'));
+      .filter(el => el.offsetParent !== null && el.tabIndex !== -1 && !el.closest('[inert]'));
     if (!focusables.length) return;
     const first = focusables[0];
     const last = focusables[focusables.length - 1];
@@ -545,7 +587,7 @@
     restoreFocus(filterFocus); filterFocus = null;
   }
   function openFilters() {
-    closeRoutix('dismissed', true); closeNotice(); closeModal();
+    closeExo('dismissed', true); closeNotice(); closeModal();
     filterFocus = document.activeElement;
     document.body.classList.add('filters-open');
     $('[data-filter-backdrop]').hidden = false;
@@ -571,15 +613,19 @@
   });
   document.addEventListener('click',event => {
     const target = event.target;
-    const promoOpener = target.closest('[data-routix-open]');
-    if (promoOpener) { openRoutix(false, promoOpener); return; }
+    const promoOpener = target.closest('[data-exo-open]');
+    if (promoOpener) { openExo(false, promoOpener); return; }
     const noticeOpener = target.closest('[data-community-open]');
     if (noticeOpener) {openNotice(false, noticeOpener);return;}
-    if (routixIsOpen()) {
-      const action = target.closest('[data-track-action]');
-      if (action) track('provider_click', { providerId: 'routixai', action: action.dataset.trackAction, placement: 'modal' });
-      if (target.closest('[data-routix-cta]')) closeRoutix('started');
-      else if (target.closest('[data-routix-close]') || target === routix.veil) closeRoutix();
+    if (exoIsOpen()) {
+      if (target.closest('[data-exo-discover]')) {
+        event.preventDefault();
+        const main = $('#main-content');
+        exoFocus = main;
+        closeExo('dismissed', true);
+        main.scrollIntoView({block: 'start', behavior: reduceMotion() ? 'instant' : 'smooth'});
+      } else if (target.closest('[data-exo-cta]')) closeExo('started');
+      else if (target.closest('[data-exo-close]') || target === exo.veil) closeExo();
       return;
     }
     if (noticeIsOpen()) {
@@ -624,8 +670,8 @@
     if (card && !target.closest('a,button,input,[aria-disabled="true"]')) {track('provider_click',{providerId:card.dataset.providerId,action:'details',placement:card.dataset.placement||'category'});openProvider(card.dataset.providerId);}
   });
   document.addEventListener('keydown',event => {
-    if (routixIsOpen()) {
-      if (event.key === 'Escape') { event.preventDefault(); closeRoutix(); }
+    if (exoIsOpen()) {
+      if (event.key === 'Escape') { event.preventDefault(); closeExo(); }
       else if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') event.preventDefault();
       else trapFocus(event);
       return;
@@ -661,7 +707,7 @@
     trapFocus(event);
   });
   document.addEventListener('focusin', () => {
-    if (routixIsOpen() && !routix.veil.contains(document.activeElement)) routix.title.focus({ preventScroll: true });
+    if (exoIsOpen() && !exo.veil.contains(document.activeElement)) exo.title.focus({ preventScroll: true });
     if (noticeIsOpen() && !community.veil.contains(document.activeElement)) community.title.focus({ preventScroll: true });
   });
   document.addEventListener('error',event => {
@@ -686,9 +732,9 @@
     const query=searchInput.value.trim();
     if (state.query!==query) {state.query=query;renderGrid();}
   });
-  window.Views={openProvider,closeModal,openNotice,closeNotice,closeFilters,openRoutix,closeRoutix,state,renderGrid,cardMarkup,ready:false};
+  window.Views={openProvider,closeModal,openNotice,closeNotice,closeFilters,openExo,closeExo,state,renderGrid,cardMarkup,ready:false};
   renderFilters();renderGrid();
   window.Views.ready=true;
   $$('[data-community-open]').forEach(opener => { opener.hidden = false; });
-  $$('[data-routix-open]').forEach(opener => { opener.hidden = false; });
+  $$('[data-exo-open]').forEach(opener => { opener.hidden = false; });
 })();

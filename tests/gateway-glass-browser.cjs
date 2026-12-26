@@ -5,8 +5,8 @@ const path = require('node:path');
 const http = require('node:http');
 const { chromium } = require(process.argv[2] || 'playwright');
 const root = path.resolve(__dirname,'..');
-const captures = path.join(root,'.impeccable/review/gateway-glass');
-const types = {'.html':'text/html','.css':'text/css','.js':'text/javascript','.png':'image/png','.svg':'image/svg+xml','.ico':'image/x-icon'};
+const captures = path.join(root,'.impeccable/review/exo-switch');
+const types = {'.html':'text/html','.css':'text/css','.js':'text/javascript','.webp':'image/webp','.woff2':'font/woff2','.png':'image/png','.svg':'image/svg+xml','.ico':'image/x-icon'};
 const server = http.createServer((req,res)=>{
   const url = new URL(req.url,'http://localhost').pathname;
   if(!/^\/(?:index\.html|css\/[\w./-]+|js\/[\w./-]+|assets\/[\w./-]+)?$/.test(url)||url.includes('..')) {res.writeHead(404).end();return;}
@@ -20,8 +20,9 @@ const server = http.createServer((req,res)=>{
   const browser=await chromium.launch({headless:true});
   const results=[];
   try{
-    for(const width of process.argv[3]?[1380,390]:[1380,768,390,320]) for(const theme of ['light','dark']) {
-      const context=await browser.newContext({viewport:{width,height:1000},reducedMotion:width===320?'reduce':'no-preference'});
+    for(const width of process.argv[3]?[1366,390]:[1366,768,390,320]) for(const theme of ['light','dark']) {
+      const height=({1366:768,768:1024,390:844,320:568})[width];
+      const context=await browser.newContext({viewport:{width,height},reducedMotion:width===320?'reduce':'no-preference'});
       await context.addInitScript(theme=>localStorage.setItem('aip2026.theme',theme),theme);
       const page=await context.newPage(),errors=[];
       page.on('pageerror',error=>errors.push(error.message));
@@ -72,21 +73,68 @@ const server = http.createServer((req,res)=>{
         await page.keyboard.press('Escape');
         assert.equal(await page.locator('[data-prov-modal]').isVisible(),false);
       }
-      assert.ok(Math.abs(dimensions[0]-dimensions[1])<=1,'Shared card geometry '+slug+' '+dimensions);
+      // PixRouter and RoutixAI now sit in different rows, each aligned to its own neighbor.
+      const positions = await page.locator('.pinned-grid>.api-card').evaluateAll(cards=>cards.map(card=>{
+        const {top,height} = card.getBoundingClientRect();
+        return {top,height};
+      }));
+      for (const [i,card] of positions.entries()) {
+        if(i && Math.abs(card.top-positions[i-1].top)<1) assert.ok(Math.abs(card.height-positions[i-1].height)<=1);
+      }
       await page.evaluate(()=>window.Views.openProvider('venice'));
       assert.ok(!(await page.locator('[data-prov-card]').getAttribute('class')).includes('gateway-detail'));
       await page.keyboard.press('Escape');
-      await page.evaluate(()=>window.Views.openRoutix(false));
-      await page.waitForTimeout(350);
-      const promo=page.locator('[data-routix-panel]');
-      assert.equal(await promo.locator('.routix-images img').count(),2);
-      for(const img of await promo.locator('.routix-images img').all()){
-        await img.evaluate(el=>el.decode());
-        assert.equal(await img.evaluate(el=>getComputedStyle(el).objectFit),'contain');
-      }
-      await page.screenshot({path:path.join(captures,slug+'-routix-promotion.png')});
+      const openers = page.locator('[data-exo-open]');
+      const dialog = page.locator('[data-exo-modal]');
+      const promo = page.locator('[data-exo-panel]');
+      const larger = promo.locator('[data-exo-larger]');
+      const routing = promo.getByRole('tab', {name:'Routing'});
+      const usage = promo.getByRole('tab', {name:'Usage'});
+      const visibleImage = promo.getByRole('tabpanel').locator('img');
+      const loaded = () => page.evaluate(() => performance.getEntriesByType('resource')
+        .filter(e=>/exo-switch\/(routing|usage)/.test(e.name)).length);
+      assert.equal(await loaded(),0);
+      await openers.last().click();
+      await visibleImage.evaluate(img=>img.decode());
+      assert.equal(await loaded(),1);
+      assert.equal(await routing.getAttribute('aria-selected'),'true');
+      assert.equal(await promo.locator('[data-exo-cta]').getAttribute('href'),'https://github.com/Exortal/exo-switch');
+      assert.equal(await promo.locator('[data-exo-discover]').getAttribute('href'),'#main-content');
+      assert.equal(await larger.getAttribute('href'),await visibleImage.getAttribute('src'));
+      assert.equal(await promo.evaluate(el=>el.scrollWidth<=el.clientWidth+1 && el.scrollTop===0),true);
+      if(width===320) assert.equal(await promo.evaluate(el=>getComputedStyle(el).animationName),'none');
+      await page.waitForTimeout(300);
+      await page.screenshot({path:path.join(captures,slug+'-routing.png')});
+      const before = await promo.locator('.exo-screens').boundingBox();
+      await routing.focus();
+      await page.keyboard.press('ArrowRight');
+      assert.ok(await usage.evaluate(el=>el===document.activeElement));
+      assert.equal(await loaded(),1);
+      await page.keyboard.press('Enter');
+      await visibleImage.evaluate(img=>img.decode());
+      assert.equal(await usage.getAttribute('aria-selected'),'true');
+      assert.equal(await larger.getAttribute('href'),await visibleImage.getAttribute('src'));
+      assert.match(await larger.getAttribute('aria-label'),/Usage/);
+      assert.equal((await promo.locator('.exo-screens').boundingBox()).height,before.height);
+      await page.waitForTimeout(200);
+      await page.screenshot({path:path.join(captures,slug+'-usage.png')});
       await page.keyboard.press('Escape');
-      await page.waitForFunction(()=>document.querySelector('[data-routix-modal]').hidden);
+      await dialog.waitFor({state:'hidden'});
+      assert.ok(await openers.last().evaluate(el=>el===document.activeElement));
+      if(width===1366&&theme==='dark') await page.evaluate(()=>document.documentElement.style.zoom='200%');
+      await openers.first().click();
+      assert.equal(await routing.getAttribute('aria-selected'),'true');
+      assert.equal(await promo.evaluate(el=>el.scrollTop),0);
+      await promo.locator('[data-exo-discover]').click();
+      assert.ok(await page.locator('#main-content').evaluate(el=>!el.closest('[inert]') && el===document.activeElement));
+      if(width===1366){
+        await openers.first().click();
+        await promo.evaluate(el=>el.scrollTop=el.scrollHeight);
+        const closeBounds=await page.locator('[data-exo-close]').boundingBox();
+        assert.ok(closeBounds.y>=0&&closeBounds.y<height,'Sticky close stays in the scroll viewport');
+        await page.keyboard.press('Escape');
+        await dialog.waitFor({state:'hidden'});
+      }
       const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);
       assert.ok(overflow<=1,'No page overflow');
       assert.deepEqual(errors,[]);

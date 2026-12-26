@@ -20,7 +20,7 @@
   <script>try { document.documentElement.dataset.theme = localStorage.getItem('aip2026.theme') === 'dark' ? 'dark' : 'light'; } catch {}</script>
   <link rel="preload" href="assets/fonts/dm-sans-latin-v17.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/directory.css?v=bcc496d9f4e9">
-  <link rel="stylesheet" href="css/gateway-promotion.css?v=ac4b0ab7d678">
+  <link rel="stylesheet" href="css/gateway-promotion.css?v=24bb4dd77d0d">
   <script defer src="js/vercel-analytics.js?v=e96de402ceda"></script>
 </head>
 <body class="page-list" id="top">
@@ -38,7 +38,7 @@
       <button type="button" class="theme-toggle icon-button" data-theme-toggle aria-pressed="false" aria-label="Switch to dark mode"><i data-lucide="moon"></i></button>
     </header>
     <section class="directory-intro" aria-labelledby="directory-title">
-      <div><h1 id="directory-title">Find your next <span>API.</span></h1><p>Compare documented offers, coding tools, and API gateways.</p><div class="intro-links"><a href="#new-providers" class="new-jump" data-new-jump hidden><i data-lucide="sparkles"></i><span data-new-label></span></a><button type="button" class="community-reopen" data-routix-open aria-haspopup="dialog" aria-controls="routix-title" hidden>Meet RoutixAI <i data-lucide="arrow-up-right"></i></button><button type="button" class="community-reopen" data-community-open aria-haspopup="dialog" aria-controls="community-notice" hidden>Community notice <i data-lucide="arrow-up-right"></i></button></div></div>
+      <div><h1 id="directory-title">Find your next <span>API.</span></h1><p>Compare documented offers, coding tools, and API gateways.</p><div class="intro-links"><a href="#new-providers" class="new-jump" data-new-jump hidden><i data-lucide="sparkles"></i><span data-new-label></span></a><button type="button" class="community-reopen" data-exo-open aria-haspopup="dialog" aria-controls="exo-spotlight" hidden>Meet Exo Switch <i data-lucide="arrow-up-right"></i></button><button type="button" class="community-reopen" data-community-open aria-haspopup="dialog" aria-controls="community-notice" hidden>Community notice <i data-lucide="arrow-up-right"></i></button></div></div>
       <div class="directory-health"><span class="status-dot"></span><span><strong data-live-count></strong> providers live<span class="health-caption">Public pages checked; inference not tested</span></span></div>
     </section>
     <div class="directory-layout">
@@ -107,7 +107,7 @@
               <ul>
                 <li><a class="footer-link" href="https://github.com/TsmHabib03/NEW-FREE-API-PROVIDERS-2026" target="_blank" rel="noopener noreferrer" aria-label="Source code (opens in a new tab)">Source code<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a></li>
                 <li><button class="footer-link" type="button" data-community-open aria-haspopup="dialog" aria-controls="community-notice" hidden>Community notice</button></li>
-                <li><button class="footer-link" type="button" data-routix-open aria-haspopup="dialog" aria-controls="routix-title" hidden>Meet RoutixAI</button></li>
+                <li><button class="footer-link" type="button" data-exo-open aria-haspopup="dialog" aria-controls="exo-spotlight" hidden>Meet Exo Switch</button></li>
               </ul>
             </div>
           </nav>
@@ -315,35 +315,62 @@ resp = client.chat.completions.create(
     </section>
   </div>
 
-  <div class="routix-veil" data-routix-modal hidden role="dialog" aria-modal="true" aria-labelledby="routix-title" aria-describedby="routix-description">
-    <section class="routix-panel" data-routix-panel>
-      <span class="gateway-glass-tiles" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
-      <header class="routix-header">
-        <a class="routix-brand" href="https://routixai.online" target="_blank" rel="noopener noreferrer" aria-label="RoutixAI official website (opens in a new tab)"><span class="routix-brand-mark" role="img" aria-label="RoutixAI logo"></span><span>RoutixAI<span class="routix-brand-caption">AI API Gateway</span></span></a>
-        <button type="button" class="icon-button routix-close" data-routix-close aria-label="Close RoutixAI promotion"><i data-lucide="x"></i></button>
-      </header>
-      <div class="routix-story">
-        <p class="routix-eyebrow">NEW AI GATEWAY</p>
-        <h2 id="routix-title" tabindex="-1" data-routix-title>One API. Multiple AI Providers. Flexible Pricing.</h2>
-        <p class="routix-description" id="routix-description">Meet RoutixAI — a unified AI API gateway with OpenAI and Anthropic compatibility. Access multiple AI models, explore transparent pricing, and pay for what you use.</p>
-        <dl class="routix-benefits">
-          <div><dt><i data-lucide="layers"></i>Unified API</dt><dd>Access multiple AI providers through one integration.</dd></div>
-          <div><dt><i data-lucide="wallet"></i>Flexible Billing</dt><dd>Choose a plan or top up and pay per request.</dd></div>
-          <div><dt><i data-lucide="code"></i>Developer Friendly</dt><dd>Compatible with popular AI coding tools and SDKs.</dd></div>
-        </dl>
-      </div>
-      <section class="routix-showcase" aria-labelledby="routix-showcase-title">
-        <div class="routix-showcase-heading"><h3 id="routix-showcase-title">A closer look</h3><span>Open an image to inspect</span></div>
-        <div class="routix-images">
-          <figure><a href="assets/routixai-gpt-6-3-astra.png" target="_blank" rel="noopener noreferrer" aria-label="Inspect the supplied GPT 6.3 Astra result screenshot (opens in a new tab)"><img data-promo-image data-src="assets/routixai-gpt-6-3-astra.png" alt="Supplied model-result screenshot naming gpt-6.3-astra as the top library candidate." width="1752" height="876" decoding="async"></a><figcaption><strong>GPT 6.3 Astra</strong><span>Supplied model-result example</span></figcaption></figure>
-          <figure><a href="assets/routixai-deepseek-v4-1-flash-1214.png" target="_blank" rel="noopener noreferrer" aria-label="Inspect the supplied DeepSeek V4.1 Flash 1214 result screenshot (opens in a new tab)"><img data-promo-image data-src="assets/routixai-deepseek-v4-1-flash-1214.png" alt="Supplied model-result screenshot naming deepseek-v4.1-flash-1214 as the top library candidate." width="1755" height="867" decoding="async"></a><figcaption><strong>DeepSeek V4.1 Flash 1214</strong><span>Supplied model-result example</span></figcaption></figure>
+  <div id="exo-spotlight" class="exo-veil" data-exo-modal hidden role="dialog" aria-modal="true" aria-labelledby="exo-brand exo-title" aria-describedby="exo-description">
+    <section class="exo-panel" data-exo-panel>
+      <header class="exo-header">
+        <img src="assets/exo-switch/icon.webp" data-promo-image alt="" width="48" height="48">
+        <div>
+          <p>Featured developer tool</p>
+          <strong id="exo-brand">Exo Switch</strong> <span>by Exortal</span>
         </div>
-        <p class="routix-catalog-note">Check the catalog for current model availability, pricing and plan limits.</p>
-      </section>
-      <footer class="routix-footer">
-        <div class="routix-cta"><a class="button-primary" data-routix-cta data-track-action="signup" data-track-provider="routixai" href="https://routixai.online/login?ref=vlTlJevJHVqZWJZB" target="_blank" rel="noopener noreferrer">Get Started<i data-lucide="arrow-up-right"></i></a><a class="routix-models" data-track-action="docs" data-track-provider="routixai" href="https://routixai.online/models" target="_blank" rel="noopener noreferrer">Explore Models<i data-lucide="arrow-right"></i></a></div>
-        <p>Free daily allowances · Plans from $4/month · Balance top-ups</p>
-        <button type="button" class="routix-dismiss" data-routix-close>Continue browsing API Hub</button>
+        <button type="button" class="icon-button" data-exo-close aria-label="Close Exo Switch spotlight"><i data-lucide="x"></i></button>
+      </header>
+
+      <div class="exo-hero">
+        <div class="exo-intro">
+          <h2 id="exo-title" tabindex="-1" data-exo-title>Your providers, one local proxy.</h2>
+          <p id="exo-description">Connect Codex, Claude Code or OpenCode to Exo Switch. See which provider handled each request and how many tokens it used.</p>
+        </div>
+        <div class="exo-preview">
+          <div class="exo-toolbar">
+            <div role="tablist" aria-label="Exo Switch screenshots" class="exo-tabs">
+              <button type="button" id="exo-routing" role="tab" aria-selected="true" aria-controls="exo-routing-panel" data-exo-tab>Routing</button>
+              <button type="button" id="exo-usage" role="tab" aria-selected="false" aria-controls="exo-usage-panel" data-exo-tab tabindex="-1">Usage</button>
+            </div>
+            <a data-exo-larger target="_blank" rel="noopener noreferrer">View larger <i data-lucide="arrow-up-right"></i></a>
+          </div>
+          <div class="exo-screens">
+            <figure id="exo-routing-panel" role="tabpanel" aria-labelledby="exo-routing" tabindex="0">
+              <div class="exo-frame">
+                <img data-promo-image data-src="assets/exo-switch/routing.webp" width="1171" height="551" alt="Routing diagram with the active path highlighted in violet.">
+                <span role="status" hidden>Routing preview unavailable. Try View larger.</span>
+              </div>
+              <figcaption>In this example, Exo routes Codex requests to Xingchi.</figcaption>
+            </figure>
+            <figure id="exo-usage-panel" role="tabpanel" aria-labelledby="exo-usage" aria-hidden="true" inert tabindex="0">
+              <div class="exo-frame">
+                <img data-promo-image data-src="assets/exo-switch/usage.webp" width="1725" height="698" alt="Usage dashboard with an hourly token chart, request results and a cost estimate.">
+                <span role="status" hidden>Usage preview unavailable. Try View larger.</span>
+              </div>
+              <figcaption>Example usage by model and provider, with estimated costs.</figcaption>
+            </figure>
+          </div>
+        </div>
+        <div class="exo-actions">
+          <a class="button-primary" data-exo-cta href="https://github.com/Exortal/exo-switch" target="_blank" rel="noopener noreferrer" aria-label="Explore Exo Switch on GitHub (opens in a new tab)">Explore Exo Switch on GitHub <i data-lucide="arrow-up-right"></i></a>
+          <a data-exo-discover href="#main-content"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18m-7-7 7 7 7-7"/></svg>Discover AI Providers</a>
+        </div>
+      </div>
+
+      <dl class="exo-features">
+        <div><dt><i data-lucide="sliders-horizontal"></i>Providers</dt><dd>Keep provider settings in one place.</dd></div>
+        <div><dt><i data-lucide="code"></i>Coding tools</dt><dd>Route requests from your editor or terminal.</dd></div>
+        <div><dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20v-7m8 7V3m8 17V9"/></svg>Usage</dt><dd>Check requests, tokens and estimated costs.</dd></div>
+        <div><dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7h17l-4-4m4 4-4 4m7 6H5l4 4m-4-4 4-4"/></svg>Failover</dt><dd>Use tested backups when the route allows it.</dd></div>
+      </dl>
+      <footer class="exo-footer">
+        <p>Find providers on API-HUB, then configure your choices in Exo Switch.</p>
+        <p>Exo Switch is an independent open-source project by Exortal. API-HUB is an independent provider directory.</p>
       </footer>
     </section>
   </div>
@@ -358,7 +385,7 @@ resp = client.chat.completions.create(
     }
     document.querySelector('[data-directory-retry]').addEventListener('click', function () { location.reload(); });
   </script>
-  <script defer src="js/icons.js?v=5dbf3416c931"></script><script defer src="js/providers.js?v=6a6fbd1d190f" onerror="directoryLoadFailed()"></script><script defer src="js/adapters.js?v=c8cee60df1ce" onerror="directoryLoadFailed()"></script><script defer src="js/analytics.js?v=2a835addc22c"></script><script defer src="js/views.js?v=63e36a65d1d7" onerror="directoryLoadFailed()"></script><script defer src="js/theme.js?v=f0832cc3f0cf"></script>
+  <script defer src="js/icons.js?v=5dbf3416c931"></script><script defer src="js/providers.js?v=6a6fbd1d190f" onerror="directoryLoadFailed()"></script><script defer src="js/adapters.js?v=c8cee60df1ce" onerror="directoryLoadFailed()"></script><script defer src="js/analytics.js?v=2a835addc22c"></script><script defer src="js/views.js?v=eda2aedd3719" onerror="directoryLoadFailed()"></script><script defer src="js/theme.js?v=f0832cc3f0cf"></script>
   <script>document.addEventListener('DOMContentLoaded', function () { if (!window.Views?.ready) directoryLoadFailed(); });</script>
 </body>
 </html>
