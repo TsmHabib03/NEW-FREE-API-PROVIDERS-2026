@@ -17,6 +17,8 @@ const server=http.createServer((req,res)=>{const pathname=new URL(req.url,'http:
    const page=await context.newPage(),errors=[],bad=[];page.on('pageerror',e=>errors.push(e.message));page.on('response',r=>{if(r.status()>=400&&new URL(r.url()).origin===new URL(url).origin)bad.push(r.url());});
    await page.route('**/api/events',route=>route.fulfill({status:204}));
    await page.goto(url,{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>window.Views?.ready);
+   await page.locator('[data-exo-close]').click();
+   await page.locator('[data-exo-modal]').waitFor({state:'hidden'});
    assert.deepEqual(await page.locator('.pinned-grid>[data-provider-id]').evaluateAll(es=>es.map(e=>e.dataset.providerId)),['pixrouter','jarvisai','routixai','xingchiapi','omniai','agentrouter']);
    if(width>850){
     const positions=await page.locator('.pinned-grid>[data-provider-id]').evaluateAll(es=>es.map(el=>({id:el.dataset.providerId,x:el.getBoundingClientRect().x,y:el.getBoundingClientRect().y})));

@@ -34,9 +34,7 @@
   let noticeMemory = null, noticeFocus = null;
   const noticeIsOpen = () => !!community.veil && !community.veil.hidden;
   const exo = { veil: $('[data-exo-modal]'), panel: $('[data-exo-panel]'), title: $('[data-exo-title]') };
-  const EXO_KEY = 'aip2026.exo-switch';
-  const EXO_VERSION = '2026-12-v1';
-  let exoMemory = null, exoFocus = null, exoExitTimer = null;
+  let exoShown = false, exoFocus = null, exoExitTimer = null;
   const exoIsOpen = () => !!exo.veil && !exo.veil.hidden;
   const exoTabs = $$('[data-exo-tab]');
   function selectExoTab(selected) {
@@ -80,25 +78,6 @@
       exoTabs[index].focus();
     });
   }
-  function readExo() {
-    if (exoMemory) return exoMemory;
-    for (const name of ['localStorage', 'sessionStorage']) {
-      try {
-        const record = JSON.parse(window[name].getItem(EXO_KEY));
-        if (record?.version === EXO_VERSION && ['dismissed', 'started'].includes(record.disposition)) {
-          exoMemory = record;
-          return record;
-        }
-      } catch { /* Storage may be blocked or contain an invalid record. */ }
-    }
-    return null;
-  }
-  function saveExo(disposition) {
-    exoMemory = { version: EXO_VERSION, disposition };
-    for (const name of ['localStorage', 'sessionStorage']) {
-      try { window[name].setItem(EXO_KEY, JSON.stringify(exoMemory)); } catch { /* Memory still suppresses a repeat. */ }
-    }
-  }
   function finishExoClose() {
     if (exoExitTimer !== null) clearTimeout(exoExitTimer);
     exoExitTimer = null;
@@ -109,9 +88,9 @@
     exoFocus = null;
     restoreFocus(target);
   }
-  function closeExo(disposition = 'dismissed', immediate = false) {
+  function closeExo(immediate = false) {
     if (!exoIsOpen()) return;
-    saveExo(disposition);
+
     if (immediate || reduceMotion() || !window.setTimeout) { finishExoClose(); return; }
     if (exoExitTimer !== null) return;
     exo.veil.classList.add('is-closing');
@@ -120,9 +99,10 @@
   function openExo(automatic = false, opener = document.activeElement) {
     if (!exo.veil || !exo.panel || !exo.title) return false;
     if (exoIsOpen() && exoExitTimer === null) return false;
-    if (automatic && (readExo() || noticeIsOpen() || !modal.veil.hidden || !guide.veil.hidden || document.body.classList.contains('filters-open'))) return false;
+    if (automatic && (exoShown || noticeIsOpen() || !modal.veil.hidden || !guide.veil.hidden || document.body.classList.contains('filters-open'))) return false;
     if (exoExitTimer !== null) { clearTimeout(exoExitTimer); exoExitTimer = null; }
     closeNotice(); closeModal(); closeFilters();
+    exoShown = true;
     exoFocus = automatic ? $('#main-content') : opener;
     exo.veil.classList.remove('is-closing');
     exo.veil.hidden = false;
@@ -174,7 +154,7 @@
     if (automatic && (readNotice() || exoIsOpen() || !modal.veil.hidden || !guide.veil.hidden || document.body.classList.contains('filters-open'))) return;
     const returnTarget = automatic ? $('#main-content') : opener;
     // The notice is a top-level dialog. Only provider details can nest a guide.
-    closeExo('dismissed', true); closeModal(); closeFilters();
+    closeExo(true); closeModal(); closeFilters();
     noticeFocus = returnTarget;
     community.panel.scrollTop = 0;
     community.reading.scrollTop = 0;
@@ -286,7 +266,7 @@
   function openProvider(id) {
     const p = A.providers.find(x => x.id === id);
     if (!p) return;
-    closeExo('dismissed', true); closeNotice();
+    closeExo(true); closeNotice();
     closeFilters();
     fillProvider(p);
     if (modal.veil.hidden) lastFocus = document.activeElement;
@@ -587,7 +567,7 @@
     restoreFocus(filterFocus); filterFocus = null;
   }
   function openFilters() {
-    closeExo('dismissed', true); closeNotice(); closeModal();
+    closeExo(true); closeNotice(); closeModal();
     filterFocus = document.activeElement;
     document.body.classList.add('filters-open');
     $('[data-filter-backdrop]').hidden = false;
@@ -622,9 +602,9 @@
         event.preventDefault();
         const main = $('#main-content');
         exoFocus = main;
-        closeExo('dismissed', true);
+        closeExo(true);
         main.scrollIntoView({block: 'start', behavior: reduceMotion() ? 'instant' : 'smooth'});
-      } else if (target.closest('[data-exo-cta]')) closeExo('started');
+      } else if (target.closest('[data-exo-cta]')) closeExo();
       else if (target.closest('[data-exo-close]') || target === exo.veil) closeExo();
       return;
     }
@@ -728,7 +708,8 @@
     if(document.visibilityState==='visible'){if(Date.now()>=nextRefreshAt)renderGrid();scheduleRefresh();}
   });
   scheduleRefresh();
-  window.addEventListener('pageshow',()=>{
+  window.addEventListener('pageshow',event=>{
+    if (event?.persisted) { exoShown = false; openExo(true); }
     const query=searchInput.value.trim();
     if (state.query!==query) {state.query=query;renderGrid();}
   });
@@ -737,4 +718,5 @@
   window.Views.ready=true;
   $$('[data-community-open]').forEach(opener => { opener.hidden = false; });
   $$('[data-exo-open]').forEach(opener => { opener.hidden = false; });
+  openExo(true);
 })();

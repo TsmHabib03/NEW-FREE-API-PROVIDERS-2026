@@ -30,10 +30,14 @@ const server = http.createServer((req,res)=>{
       page.on('pageerror',error=>errors.push(error.message));
       await page.goto(url,{waitUntil:'domcontentloaded'});
       await page.waitForFunction(()=>window.Views?.ready);
-      assert.equal(await page.locator('[role=dialog]:visible').count(),0);
+      await page.locator('[data-exo-modal]').waitFor({state:'visible'});
+      await page.locator('[data-exo-close]').click();
+      await page.locator('[data-exo-modal]').waitFor({state:'hidden'});
       await page.reload({waitUntil:'domcontentloaded'});
       await page.waitForFunction(()=>window.Views?.ready);
-      assert.equal(await page.locator('[role=dialog]:visible').count(),0);
+      await page.locator('[data-exo-modal]').waitFor({state:'visible'});
+      await page.locator('[data-exo-close]').click();
+      await page.locator('[data-exo-modal]').waitFor({state:'hidden'});
       const slug=(process.argv[3]?'live-':'')+width+'-'+theme;
       const cards=page.locator('.pinned-grid>.gateway-card');
       assert.equal(await cards.count(),2);

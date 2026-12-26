@@ -186,10 +186,8 @@ test('Vercel Web Analytics loads only on its production hostname', () => {
   assert.equal(load('localhost').scripts.length, 0);
 });
 
-test('Exo Switch promotion remains opt-in after removing the automatic campaign popup', () => {
+test('Exo Switch opens automatically on a fresh directory visit', () => {
   const h=harness(null,{promo:true,fresh:true});
-  assert.equal(h.get('[data-exo-modal]').hidden,true);
-  assert.equal(h.context.window.Views.openExo(),true);
   assert.equal(h.get('[data-exo-modal]').hidden,false);
 });
 
@@ -1180,8 +1178,6 @@ test('Exo Switch sends no provider events while the RoutixAI listing still track
 test('Exo Switch spotlight owns focus, traps keyboard and does not alter community preferences', () => {
   const communityPreference=noticeRecord('dismissed');
   const h=harness(null,{promo:true,storage:new Map([[NOTICE_KEY,communityPreference]]),now:DEC15_RELEASE_TIME}),V=h.context.window.Views;
-  assert.equal(h.get('[data-exo-modal]').hidden,true);
-  V.openExo(false,h.get('#main-content'));
   assert.equal(h.get('[data-exo-modal]').hidden,false);
   assert.equal(h.get('[data-community-modal]').hidden,true);
   assert.equal(h.document.activeElement,h.get('[data-exo-title]'));
@@ -1202,39 +1198,29 @@ test('Exo Switch spotlight owns focus, traps keyboard and does not alter communi
   assert.equal(h.document.activeElement,h.get('#main-content'));
   assert.equal(h.get('[data-directory-shell]').inert,false);
   assert.equal(h.get('[data-community-modal]').hidden,true);
-  assert.equal(h.storage.get(EXO_KEY),exoRecord('dismissed'));
+  assert.equal(h.storage.has(EXO_KEY),false);
   assert.equal(h.storage.get(NOTICE_KEY),communityPreference);
   V.openExo(true);assert.equal(h.get('[data-exo-modal]').hidden,true);
   const opener=h.target('[data-exo-open]');opener.focus();h.emit('click',opener);
   assert.equal(h.get('[data-exo-modal]').hidden,false);
   h.emit('click',h.target('[data-exo-cta]'));
-  assert.equal(h.storage.get(EXO_KEY),exoRecord('started'));
+  assert.equal(h.storage.has(EXO_KEY),false);
   assert.equal(h.document.activeElement,opener);
 });
 
-test('Exo Switch exits persist independently and storage failures retain session or memory suppression', () => {
-  for (const selector of ['[data-exo-close]','[data-exo-modal]']) {
-    const session=new Map([[NOTICE_KEY,noticeRecord('dismissed')]]);
-    const h=harness(null,{promo:true,session});h.context.window.Views.openExo();h.emit('click',h.get(selector));
+test('Exo Switch returns on reload and back navigation even with legacy or blocked storage', () => {
+  for (const blocked of [true,false]) {
+    const storage=new Map([[EXO_KEY,exoRecord('dismissed')]]);
+    const options={promo:true,storage,localGetterFails:blocked,sessionGetterFails:blocked};
+    const h=harness(null,options);
+    h.emit('click',h.get('[data-exo-close]'));
     assert.equal(h.get('[data-exo-modal]').hidden,true);
-    const reload=harness(null,{promo:true,storage:h.storage,session:h.session});
-    assert.equal(reload.get('[data-exo-modal]').hidden,true);
-    assert.equal(reload.get('[data-community-modal]').hidden,true);
+    h.windowEvents.pageshow({persisted:false});
+    assert.equal(h.get('[data-exo-modal]').hidden,true);
+    h.windowEvents.pageshow({persisted:true});
+    assert.equal(h.get('[data-exo-modal]').hidden,false);
+    assert.equal(harness(null,options).get('[data-exo-modal]').hidden,false);
   }
-  for (const failure of ['localGetterFails','localReadFails','localWriteFails']) {
-    const session=new Map([[NOTICE_KEY,noticeRecord('dismissed')]]);
-    const h=harness(null,{promo:true,session,[failure]:true});h.context.window.Views.openExo();h.emit('click',h.get('[data-exo-close]'));
-    assert.equal(h.session.get(EXO_KEY),exoRecord('dismissed'));
-    const reload=harness(null,{promo:true,session:h.session,[failure]:true});
-    assert.equal(reload.get('[data-exo-modal]').hidden,true);
-  }
-  const h=harness(null,{promo:true,fresh:true,localGetterFails:true,sessionGetterFails:true});
-  h.context.window.Views.openExo();h.emit('click',h.get('[data-exo-close]'));h.context.window.Views.openExo(true);
-  assert.equal(h.get('[data-exo-modal]').hidden,true);
-  h.context.window.Views.openExo();assert.equal(h.get('[data-exo-modal]').hidden,false);
-  h.context.window.Views.openProvider('pixrouter');
-  assert.equal(h.get('[data-exo-modal]').hidden,true);
-  assert.equal(h.get('[data-prov-modal]').hidden,false);
 });
 
 test('notice markup has exact approved copy, API Hub logo, decorative mosaic and one CTA', () => {
