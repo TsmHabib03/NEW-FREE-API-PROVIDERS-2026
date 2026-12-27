@@ -49,6 +49,7 @@ test('Worker routes assets and sanitizes same-origin events without private prop
   const invoke=(data=body,origin=base,method='POST')=>worker.fetch(new Request(base+'/api/events',{method,headers:{Origin:origin},...(method==='POST'?{body:JSON.stringify(data)}:{})}),{});
   try {
     assert.equal((await invoke()).status,204);
+    assert.equal((await invoke({...body,properties:{...body.properties,orderVersion:'2026-12-27-v19',providerId:'salgrouter',placement:'new'}})).status,204);
     assert.deepEqual(Object.keys(logs[0].properties).sort(),['action','category','orderVersion','placement','providerId']);
     assert.notEqual(logs[0].properties.category,'fake');
     assert.ok(!JSON.stringify(logs).includes('secret'));

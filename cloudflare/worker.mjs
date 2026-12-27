@@ -3,7 +3,7 @@ import providers from '../.cloudflare/providers.mjs';
 const categories = new Set(['recurring','signup','conditional','installed','roleplay','paid','bundles','gateways','marketplace','resources','review','disabled']);
 const actions = new Set(['details','docs','signup','install','resource']);
 const placements = new Set(['pinned','new','category','spotlight','modal']);
-const versions = new Set(['2026-11-16-v2','2026-11-23-v3','2026-12-09-v4','2026-12-10-v5','2026-12-14-v6','2026-12-14-v7','2026-12-15-v8','2026-12-15-v9','2026-12-15-v10','2026-12-16-v11','2026-12-16-v12']);
+const versions = new Set(['2026-11-16-v2','2026-11-23-v3','2026-12-09-v4','2026-12-10-v5','2026-12-14-v6','2026-12-14-v7','2026-12-15-v8','2026-12-15-v9','2026-12-15-v10','2026-12-16-v11','2026-12-16-v12','2026-12-27-v19']);
 const reply = status => new Response(null, {status, headers: {'Cache-Control':'no-store'}});
 
 export default {

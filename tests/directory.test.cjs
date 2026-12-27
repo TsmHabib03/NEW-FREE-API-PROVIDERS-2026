@@ -21,7 +21,7 @@ const SUB2API_RELEASE_TIME = Date.parse('2026-12-18T13:33:43Z');
 const JARVIS_RELEASE_TIME = Date.parse('2026-12-20T11:16:52Z');
 const NEW_PROVIDERS = ['venice', 'routixai', 'openminds', 'patchbay', 'windflow', 'nous', 'fujcloud', 'omniai', 'turborouter', 'aetherai', 'byesu'];
 const ROUTIX_NEW_PROVIDERS = NEW_PROVIDERS;
-const CURRENT_NEW_PROVIDERS = ['kekeai', 'slexer', 'chatflowsai', 'threerouter', 'eazydata', 'a6api', 'linuxcache', 'tokenfuture', 'anytoken', 'jarvisai', 'sub2api', '12zx', 'adaptionlabs', ...NEW_PROVIDERS];
+const CURRENT_NEW_PROVIDERS = ['salgrouter', 'kekeai', 'slexer', 'chatflowsai', 'threerouter', 'eazydata', 'a6api', 'linuxcache', 'tokenfuture', 'anytoken', 'jarvisai', 'sub2api', '12zx', 'adaptionlabs', ...NEW_PROVIDERS];
 const EXO_KEY = 'aip2026.exo-switch';
 const exoRecord = disposition => JSON.stringify({ version: '2026-12-v1', disposition });
 const NOTICE_KEY = 'aip2026.community-notice';
@@ -193,9 +193,9 @@ test('Exo Switch opens automatically on a fresh directory visit', () => {
 
 test('canonical order covers all records once and preserves approved pins and installed order', () => {
   const h=harness(), A=h.context.window.Adapters;
-  assert.equal(A.providers.length,95);
-  assert.equal(A.canonical.length,95);
-  assert.equal(new Set(A.canonical.map(p=>p.id)).size,95);
+  assert.equal(A.providers.length,96);
+  assert.equal(A.canonical.length,96);
+  assert.equal(new Set(A.canonical.map(p=>p.id)).size,96);
   assert.deepEqual(Array.from(A.pins,p=>p.id),['pixrouter','jarvisai','routixai','xingchiapi','omniai','agentrouter']);
   assert.ok(A.sections.find(s=>s.key==='paid').items.some(p=>p.id==='freegg'));
   assert.ok(A.sections.find(s=>s.key==='gateways').items.some(p=>p.id==='tokenforge'));
@@ -209,7 +209,7 @@ test('canonical order covers all records once and preserves approved pins and in
   const markup=h.get('[data-provider-grid]').innerHTML;
   assert.match(markup,/id="panel-review" hidden/);
   assert.match(markup,/id="panel-disabled" hidden/);
-  assert.match(markup,/Show all \(7\)/);
+  assert.match(markup,/data-section-expand="conditional"[^>]*>Show all \(8\)/);
 });
 
 test('approved badges, exact referral URLs, current models and logo reuse remain intact', () => {
@@ -324,6 +324,25 @@ test('new and returning gateways appear in Recently Added with their exact desti
   }
 });
 
+test('Salgrouter leads Recently Added with its referral, icon and SmartRouter details', () => {
+  const now=Date.parse('2026-12-27T14:16:00Z'), h=harness(null,{now});
+  const {Adapters:A, Views:V}=h.context.window;
+  const url='https://api.ai.salgr.top/router/?ref=cs7eEE4t';
+  const [p]=A.newItems(now);
+  assert.equal(p.id,'salgrouter');
+  assert.equal(p.newListing.accountPath,url);
+  assert.equal(A.isNew(p,now-864e5),false);
+  assert.ok(A.matches(p,'smartrouter-50'));
+  assert.ok(A.sections.find(s=>s.key==='conditional').items.includes(p));
+  const card=V.cardMarkup(p,'new');
+  assert.ok(card.includes('src="assets/salgrouter.svg"'));
+  assert.ok(card.includes('href="'+url+'"'));
+  V.openProvider(p.id);
+  assert.ok(h.get('.prov-act').innerHTML.includes('href="'+url+'"'));
+  assert.match(h.get('.prov-facts').innerHTML,/X-Salgrouter-Model/);
+  assert.match(h.get('[data-prov-modal-credit]').textContent,/paid model/);
+});
+
 test('ordinary New entries require dated Checked evidence and have no automatic expiry', () => {
   const A=harness().context.window.Adapters;
   const now=Date.parse('2026-11-16T08:00:00Z');
@@ -354,7 +373,7 @@ test('New keeps the approved order past day 15 and identifies research listings'
   }
   for (const days of [15,60]) {
     assert.deepEqual(Array.from(A.newItems(now+days*864e5),p=>p.id),CURRENT_NEW_PROVIDERS);
-    assert.equal(A.newItems(now+days*864e5).length,24);
+    assert.equal(A.newItems(now+days*864e5).length,25);
   }
   const beforeTurbo=Date.parse('2026-12-09T07:03:27Z');
   assert.equal(A.newItems(beforeTurbo).some(p=>['turborouter','omniai'].includes(p.id)),false);
@@ -615,7 +634,7 @@ test('Spotlight requires recent successful account and inference evidence and ro
 });
 
 test('search reaches hidden category tails and archives, filters auto-expand, pins never reorder', () => {
-  const h=harness();
+  const h=harness(null,{now:Date.parse('2026-12-27T14:16:00Z')});
   h.search('XingchiAPI'); assert.ok(h.ids().includes('xingchiapi'));
   h.search('Helyx'); assert.ok(h.ids().includes('helyx'));
   assert.doesNotMatch(h.get('[data-provider-grid]').innerHTML,/id="panel-disabled" hidden/);
@@ -625,7 +644,7 @@ test('search reaches hidden category tails and archives, filters auto-expand, pi
   assert.deepEqual([...installed.matchAll(/data-provider-id="([^"]+)"/g)].map(m=>m[1]),['utim','qoder','zcode','freepi','omnirush','marsai','qronos']);
   h.emit('click',h.target('[data-quick-filter]',{quickFilter:'install'}));
   const sort=h.target('[data-sort-select]');sort.value='name';h.emit('change',sort);
-  assert.deepEqual(h.ids().slice(0,7),['pixrouter','jarvisai','routixai','xingchiapi','omniai','agentrouter','kekeai']);
+  assert.deepEqual(h.ids().slice(0,7),['pixrouter','jarvisai','routixai','xingchiapi','omniai','agentrouter','salgrouter']);
   h.change('status','off');h.change('status','review');
   assert.equal(Number(h.get('[data-results-count]').textContent),25);
 });
@@ -802,14 +821,14 @@ test('initial rendering finishes loading with providers and genuine no-results c
   assert.equal(h.get('[data-directory-error]').hidden,true);
   assert.equal(h.get('[data-provider-grid]').attributes['aria-busy'],'false');
   assert.equal(h.get('[data-search-empty]').hidden,true);
-  assert.equal(h.get('[data-results-count]').textContent,95);
+  assert.equal(h.get('[data-results-count]').textContent,96);
   assert.ok(h.ids().length>0);
   h.emit('click',h.target('[data-community-close]'));
   h.search('no-provider-with-this-name-xyz');
   assert.equal(h.get('[data-search-empty]').hidden,false);
   h.emit('click',h.target('[data-reset-all]'));
   assert.equal(h.get('[data-search-empty]').hidden,true);
-  assert.equal(h.get('[data-results-count]').textContent,95);
+  assert.equal(h.get('[data-results-count]').textContent,96);
   assert.equal(h.context.window.Views.state.arrival.selectedId,'venice');
 });
 
@@ -825,7 +844,7 @@ test('missing provider data reports a load failure and optional icon failures do
   assert.deepEqual(h.ids(),['venice']);
   h.get('[data-search-input]').value='';h.windowEvents.pageshow();
   assert.equal(h.context.window.Views.state.query,'');
-  assert.equal(h.get('[data-results-count]').textContent,95);
+  assert.equal(h.get('[data-results-count]').textContent,96);
 });
 
 test('ArtBloom and HCNsec remain searchable only in Disabled with no signup links', () => {
@@ -919,7 +938,7 @@ test('anonymous analytics allowlists properties and respects privacy preferences
   track('provider_click',{providerId:'aetherai',action:'signup',placement:'new',url:'secret',query:'secret',referral:'secret'});
   assert.equal(sent.length,1);
   assert.equal(sent[0].credentials,'omit');assert.equal(sent[0].referrerPolicy,'no-referrer');
-  assert.equal(JSON.parse(sent[0].body).properties.orderVersion,'2026-12-26-v18');
+  assert.equal(JSON.parse(sent[0].body).properties.orderVersion,'2026-12-27-v19');
   assert.deepEqual(Object.keys(JSON.parse(sent[0].body).properties).sort(),['action','category','orderVersion','placement','providerId']);
   assert.doesNotMatch(sent[0].body,/secret|XfVv/);
   h.context.navigator.doNotTrack='1';track('filter_toggle',{key:'install',active:true});assert.equal(sent.length,1);
@@ -938,7 +957,7 @@ test('fresh visit leaves the directory interactive until the community notice is
   assert.equal(h.get('[data-directory-shell]').inert, true);
   assert.equal(h.get('.skip-link').inert, true);
   assert.equal(h.document.body.classList.contains('modal-open'), true);
-  assert.equal(h.context.window.Adapters.canonical.length,95); assert.ok(h.ids().includes('pixrouter'));
+  assert.equal(h.context.window.Adapters.canonical.length,96); assert.ok(h.ids().includes('pixrouter'));
   assert.equal(h.storage.has(NOTICE_KEY), false);
   h.emit('click', h.target('[data-prov-open]', { provOpen: 'museai' }));
   assert.equal(h.get('[data-prov-modal]').hidden, true);
@@ -1103,7 +1122,7 @@ test('notice initialization error leaves directory interactive', () => {
   assert.equal(h.get('[data-community-modal]').hidden, true);
   assert.equal(h.get('[data-directory-shell]').inert, false);
   assert.equal(h.document.body.classList.contains('modal-open'), false);
-  assert.equal(h.context.window.Adapters.canonical.length,95); assert.ok(h.ids().includes('pixrouter'));
+  assert.equal(h.context.window.Adapters.canonical.length,96); assert.ok(h.ids().includes('pixrouter'));
 });
 
 test('RoutixAI is a single canonical gateway in pins and Recently Added with exact URLs and supplied assets', () => {

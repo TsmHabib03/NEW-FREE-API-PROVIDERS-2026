@@ -4998,5 +4998,70 @@ window.PROVIDERS = [
         "https://ai.chatflowsai.com/affiliate"
       ]
     }
+  },
+  {
+    "id": "salgrouter",
+    "name": "Salgrouter",
+    "url": "https://api.ai.salgr.top/router/?ref=cs7eEE4t",
+    "logo": "assets/salgrouter.svg",
+    "status": "live",
+    "flags": [],
+    "addedAt": "2026-12-27",
+    "rank": 11,
+    "recentListing": true,
+    "kind": "gateway",
+    "protocol": [
+      "openai"
+    ],
+    "authType": "api-key",
+    "freeShape": "free-tier",
+    "noCard": false,
+    "signupCredit": false,
+    "inviteOnly": false,
+    "models": [
+      "Gemini",
+      "DeepSeek",
+      "Qwen",
+      "GPT-OSS",
+      "Claude",
+      "Kimi",
+      "Gemma",
+      "Particle-1",
+      "Nemotron 3.5 Lightning",
+      "Nemotron 3 Nano Omni"
+    ],
+    "modelsNote": "The catalog lists Particle-1, Nemotron 3.5 Lightning and Nemotron 3 Nano Omni as free. Check current prices and uptime before choosing a model.",
+    "blurb": "SmartRouter picks a low-latency model near your target intelligence score. For example, smartrouter-50 matches scores from 46 to 54.",
+    "offer": "You pay the rate of the model that answers. SmartRouter can select a paid model even when free options are available.",
+    "featured": false,
+    "directorySection": "Conditional / community free",
+    "badges": [
+      "Referral"
+    ],
+    "serviceType": "AI API Gateway",
+    "installNeeded": false,
+    "actionLabel": "Get Started",
+    "gatewayFeatures": [
+      "Set the model to smartrouter-N, where N is a score from 0 to 100 on the Artificial Analysis Intelligence Index.",
+      "SmartRouter looks within ±4 points of your target and favors the lowest latency at a suitable reasoning level. If a model fails to respond, it tries the next candidate.",
+      "Check the request logs or the X-Salgrouter-Model response header to see which model answered.",
+      "For community rewards, link Telegram through the bot, subscribe to Synapse and join “Chat нищеты но Клод сбежал”."
+    ],
+    "evidence": {
+      "checkedAt": "2026-12-27T14:15:00Z",
+      "summary": "The public page describes an OpenAI-compatible gateway and SmartRouter. Free model examples come from the supplied catalog. Availability and pricing are unverified.",
+      "sources": [
+        "https://api.ai.salgr.top/router/?ref=cs7eEE4t"
+      ],
+      "inference": "Not tested for inference"
+    },
+    "newListing": {
+      "siteLive": true,
+      "accountPath": "https://api.ai.salgr.top/router/?ref=cs7eEE4t",
+      "checkedAt": "2026-12-27T14:15:00Z",
+      "sources": [
+        "https://api.ai.salgr.top/router/?ref=cs7eEE4t"
+      ]
+    }
   }
 ];
