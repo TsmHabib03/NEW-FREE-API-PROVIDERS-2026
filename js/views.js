@@ -194,7 +194,7 @@
     currentId = p.id;
     modal.card.dataset.providerId = p.id;
     modal.veil.classList.toggle('is-jarvis-modal', p.id === 'jarvisai');
-    modal.card.classList.toggle('gateway-detail', ['pixrouter','routixai'].includes(p.id));
+    modal.card.classList.toggle('gateway-detail', ['pixrouter','routixai','chatflowsai'].includes(p.id));
     modal.logo.src = A.logo(p); modal.logo.alt = p.name + ' logo';
     modal.name.textContent = p.name;
     modal.returned.textContent = A.isReturned(p) ? p.name + ' is back' : '';
@@ -202,7 +202,7 @@
     modal.card.classList.toggle('is-off', A.isOff(p));
     modal.card.classList.toggle('is-flagged', A.isCaveat(p));
     modal.kind.innerHTML = p.id === 'jarvisai'
-      ? '<span class="jarvis-modal-badge jarvis-status-badge"><i data-lucide="circle-check" aria-hidden="true"></i><span>Site live</span></span><span class="jarvis-modal-badge jarvis-model-badge"><span class="jarvis-gpt-mark" aria-hidden="true">GPT</span><code>' + esc(p.modelSpotlight || p.models?.[0] || 'Model unlisted') + '</code></span>'
+      ? '<span class="jarvis-modal-badge '+(p.modelStatus==='maintenance'?'jarvis-maintenance-badge':'jarvis-status-badge')+'"><i data-lucide="'+(p.modelStatus==='maintenance'?'alert-circle':'circle-check')+'" aria-hidden="true"></i><span>'+(p.modelStatus==='maintenance'?'In maintenance':'Currently working')+'</span></span><span class="jarvis-modal-badge jarvis-model-badge"><span class="jarvis-gpt-mark" aria-hidden="true">GPT</span><code>' + esc(p.modelSpotlight || p.models?.[0] || 'Model unlisted') + '</code></span>'
       : esc([A.statusLabel(p), A.kindLabel(p)].filter(Boolean).join(' · '));
     modal.kind.classList.toggle('is-off', A.isOff(p));
     modal.kind.classList.toggle('is-flagged', A.isCaveat(p));
@@ -406,20 +406,20 @@
     const bonus=p.subscriberBonus;
     const highlight=bonus && !off ? '<p class="subscriber-bonus"><strong>'+esc(bonus.amount)+' <span>in API credits</span></strong>'+esc(bonus.note)+(p.dailyBonus?'<span class="daily-credit"><b>'+esc(p.dailyBonus.amount)+'</b> '+esc(p.dailyBonus.label)+'</span>':'')+'</p>' : '';
     const listingMeta=p.newListing?.ownerSubmitted?'Owner-submitted':'Research '+(p.evidence?.checkedAt?.slice(0,10)||'date unknown');
-    const content=p.id==='jarvisai' ? '<p class="api-desc jarvis-editorial-copy"><strong>Developer credits</strong> for Codex CLI and desktop, with a <strong>300 Sign-Up Bonus</strong> for fast claim and instant access.</p>'+highlight+
+    const content=p.id==='jarvisai' ? '<p class="api-desc jarvis-editorial-copy"><strong>In maintenance.</strong> Next model update TBA January 2027. Stay tuned.</p>'+highlight+
       '<div class="api-card-meta"><span class="status-dot"></span>'+esc(A.statusLabel(p))+'<span> · </span><span>Research '+esc(p.evidence?.checkedAt?.slice(0,10)||'date unknown')+'</span></div>' : '<p class="api-desc">'+esc(p.blurb||'Details not documented.')+'</p>'+highlight+creditPromotion(p)+
       (placement==='new'?'<p class="check-label">Not tested for inference</p>':'')+
       '<div class="api-card-meta"><span class="status-dot"></span>'+esc(A.statusLabel(p))+'<span>·</span><span>'+esc(listingMeta)+'</span></div>';
-    const modelSpotlight=placement==='pinned'&&p.modelSpotlight?'<div class="jarvis-live-highlight" aria-label="Model status reported by the directory owner"><span class="jarvis-card-badge jarvis-working-badge"><i data-lucide="circle-check" aria-hidden="true"></i><span>Currently working</span></span><span class="jarvis-card-badge jarvis-gpt-badge"><span class="jarvis-gpt-mark" aria-hidden="true">GPT</span><code>'+esc(p.modelSpotlight)+'</code></span></div>':'';
+    const modelSpotlight=placement==='pinned'&&p.modelSpotlight?'<div class="jarvis-live-highlight" aria-label="Model status reported by the directory owner"><span class="jarvis-card-badge '+(p.modelStatus==='maintenance'?'jarvis-maintenance-badge':'jarvis-working-badge')+'"><i data-lucide="'+(p.modelStatus==='maintenance'?'alert-circle':'circle-check')+'" aria-hidden="true"></i><span>'+(p.modelStatus==='maintenance'?'In maintenance':'Currently working')+'</span></span><span class="jarvis-card-badge jarvis-gpt-badge"><span class="jarvis-gpt-mark" aria-hidden="true">GPT</span><code>'+esc(p.modelSpotlight)+'</code></span></div>':'';
     const actionType = p.installNeeded ? 'install' : p.actionLabel === 'View resource' ? 'resource' : 'signup';
     const actions='<div class="api-actions">'+
       (off||!signup?'<span class="button-secondary is-disabled" aria-disabled="true">Disabled</span>':'<a class="button-primary" data-track-action="'+actionType+'" href="'+esc(signup)+'" target="_blank" rel="noopener noreferrer" aria-label="Get Started with '+esc(p.name)+'">Get Started<i data-lucide="arrow-up-right"></i></a>')+'</div>';
-    const gateway = placement === 'pinned' && ['pixrouter', 'routixai'].includes(p.id);
+    const gateway = placement === 'pinned' && ['pixrouter', 'chatflowsai'].includes(p.id);
     const glass = gateway ? '<span class="gateway-glass-tiles" aria-hidden="true">'+ '<i></i>'.repeat(8) +'</span>' : '';
     const jarvisPixelGrid=p.id==='jarvisai'&&placement==='pinned' ? '<span class="jarvis-pixel-grid" aria-hidden="true">'+ '<i></i>'.repeat(12) +'</span>' : '';
     const identity=p.id==='jarvisai'?'<div class="jarvis-card-identity">'+logo+title+'</div>':null;
     const body=glass+jarvisPixelGrid+(identity||'<div class="api-card-top">'+logo+kind+'</div>'+title)+(tags?'<div class="api-tags">'+tags+'</div>':'')+modelSpotlight+content+actions;
-    return '<li class="api-card'+(gateway?' gateway-card '+(p.id==='routixai'?'gateway-blue':'gateway-red'):'')+(placement==='pinned'&&p.modelSpotlight?' jarvis-highlight-card':'')+(off?' is-off':A.isCaveat(p)?' is-flagged':'')+'" data-provider-id="'+esc(p.id)+'" data-placement="'+placement+'">'+body+'</li>';
+    return '<li class="api-card'+(gateway?' gateway-card '+(p.id==='chatflowsai'?'gateway-blue':'gateway-red'):'')+(placement==='pinned'&&p.id==='jarvisai'&&p.modelSpotlight?' jarvis-highlight-card':'')+(off?' is-off':A.isCaveat(p)?' is-flagged':'')+'" data-provider-id="'+esc(p.id)+'" data-placement="'+placement+'">'+body+'</li>';
   }
   function sorted(items) {
     return state.sort==='name'?[...items].sort((a,b)=>a.name.localeCompare(b.name)):state.sort==='newest'?[...items].sort((a,b)=>A.addedTime(b)-A.addedTime(a)||a.name.localeCompare(b.name)):items;

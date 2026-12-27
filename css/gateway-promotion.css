@@ -1,6 +1,6 @@
-/* User-pinned glass-tile treatment: crimson PixRouter, electric-blue RoutixAI. */
+/* User-pinned glass-tile treatment: crimson PixRouter, electric-blue ChatflowsAI. */
 .gateway-red, .prov-card[data-provider-id=pixrouter] { --glass: 222, 49, 79; --glass-bright: 255, 151, 163; --glass-action: #b51d41; --glass-action-hover: #951634; --glass-ink: #9d2140; --glass-dark: #291b2b; }
-.gateway-blue, .prov-card[data-provider-id=routixai] { --glass: 43, 111, 241; --glass-bright: 132, 211, 255; --glass-action: #215aca; --glass-action-hover: #1746a7; --glass-ink: #2459b0; --glass-dark: #19233d; }
+.gateway-blue, .prov-card[data-provider-id=routixai], .prov-card[data-provider-id=chatflowsai] { --glass: 43, 111, 241; --glass-bright: 132, 211, 255; --glass-action: #215aca; --glass-action-hover: #1746a7; --glass-ink: #2459b0; --glass-dark: #19233d; }
 .pinned-grid > .gateway-card { min-height: 360px; border-radius: 16px; border: 1px solid rgba(var(--glass), .35); background: linear-gradient(160deg, rgba(255,255,255,.95) 0%, rgba(255,255,255,.86) 46%, rgba(var(--glass-bright),.28) 100%), rgb(var(--glass-bright)); box-shadow: inset 0 1px 0 rgba(255,255,255,.85); backdrop-filter: blur(10px); transition: transform .22s cubic-bezier(.16,1,.3,1), border-color .22s ease, box-shadow .22s ease; }
 .gateway-card .api-tags { min-height: 62px; align-content: flex-start; }
 .gateway-card .api-card-top { min-height: 54px; }

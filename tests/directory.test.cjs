@@ -196,7 +196,7 @@ test('canonical order covers all records once and preserves approved pins and in
   assert.equal(A.providers.length,96);
   assert.equal(A.canonical.length,96);
   assert.equal(new Set(A.canonical.map(p=>p.id)).size,96);
-  assert.deepEqual(Array.from(A.pins,p=>p.id),['pixrouter','jarvisai','routixai','xingchiapi','omniai','agentrouter']);
+  assert.deepEqual(Array.from(A.pins,p=>p.id),['pixrouter','jarvisai','chatflowsai','xingchiapi','omniai','agentrouter']);
   assert.ok(A.sections.find(s=>s.key==='paid').items.some(p=>p.id==='freegg'));
   assert.ok(A.sections.find(s=>s.key==='gateways').items.some(p=>p.id==='tokenforge'));
   assert.equal(A.sections[0].key,'installed');
@@ -491,7 +491,7 @@ test('LinuxCache is listed as an unverified gateway with only its supplied signu
   assert.doesNotMatch(content,/\b(?:\d{2,}|99\.?9)%\b|uptime|\$\d/);
 });
 
-test('Jarvis AI appears first in Recently Added with only its supplied referral link', () => {
+test('Jarvis AI shows its maintenance window on the pinned card and retains its supplied referral link', () => {
   const now=JARVIS_RELEASE_TIME,h=harness(null,{now}),{Adapters:A,Views:V}=h.context.window;
   const provider=A.providers.find(p=>p.id==='jarvisai'),url='https://jarvisai.to/register?aff=NLL9L43WK4EY';
   assert.ok(provider);
@@ -499,14 +499,17 @@ test('Jarvis AI appears first in Recently Added with only its supplied referral 
   assert.equal(provider.url,url);
   assert.equal(provider.logo,'assets/jarvisai.png');
   assert.equal(provider.addedAt,'2026-12-20');
-  assert.deepEqual(Array.from(provider.models),['gpt-6.1-sol']);
-  assert.equal(provider.modelSpotlight,'gpt-6.1-sol');
+  assert.deepEqual(Array.from(provider.models),[]);
+  assert.equal(provider.modelStatus,'maintenance');
+  assert.equal(provider.modelSpotlight,'Jan 2027 · TBA');
   assert.ok(A.pins.includes(provider));
   assert.ok(A.newItems(now).includes(provider));
   assert.equal(A.checked(provider),false);
   assert.equal(provider.newListing.accountPath,url);
   assert.deepEqual(Array.from(provider.newListing.sources),[url]);
-  assert.match(provider.blurb,/Codex CLI and desktop app/);
+  assert.match(provider.blurb,/currently in maintenance/);
+  assert.match(provider.blurb,/TBA for January 2027/);
+  assert.match(provider.blurb,/Stay tuned/);
   assert.match(provider.offer,/\$2,000/);
   assert.match(provider.offer,/\$200 per invited friend/);
   assert.match(provider.offer,/not independently verified/);
@@ -516,17 +519,17 @@ test('Jarvis AI appears first in Recently Added with only its supplied referral 
   assert.doesNotMatch(card,/jarvis-live-highlight/);
   const pinnedCard=V.cardMarkup(provider,'pinned');
   assert.match(pinnedCard,/jarvis-highlight-card/);
-  assert.match(pinnedCard,/jarvis-working-badge[\s\S]*Currently working/);
-  assert.match(pinnedCard,/jarvis-gpt-badge[\s\S]*<code>gpt-6\.1-sol<\/code>/);
+  assert.match(pinnedCard,/jarvis-maintenance-badge[\s\S]*In maintenance/);
+  assert.match(pinnedCard,/jarvis-gpt-badge[\s\S]*<code>Jan 2027 · TBA<\/code>/);
   assert.match(pinnedCard,/jarvis-card-identity[\s\S]*jarvis-display-title/);
-  assert.match(pinnedCard,/300 Sign-Up Bonus[\s\S]*fast claim and instant access/);
+  assert.match(pinnedCard,/Next model update TBA January 2027[\s\S]*Stay tuned/);
   assert.match(pinnedCard,/jarvis-pixel-grid/);
   assert.doesNotMatch(pinnedCard,/Referral|Daily rewards|Codex integration|Developer AI service/);
   assert.match(h.get('[data-provider-grid]').innerHTML,/data-provider-id="jarvisai" data-placement="pinned"/);
   assert.doesNotMatch(h.get('[data-provider-grid]').innerHTML,/data-provider-id="freegg" data-placement="pinned"/);
   V.openProvider(provider.id);
-  assert.match(h.get('[data-prov-modal-kind]').innerHTML,/jarvis-status-badge[\s\S]*Site live/);
-  assert.match(h.get('[data-prov-modal-kind]').innerHTML,/jarvis-model-badge[\s\S]*gpt-6\.1-sol/);
+  assert.match(h.get('[data-prov-modal-kind]').innerHTML,/jarvis-maintenance-badge[\s\S]*In maintenance/);
+  assert.match(h.get('[data-prov-modal-kind]').innerHTML,/jarvis-model-badge[\s\S]*Jan 2027 · TBA/);
   assert.match(source('css/directory.css'),/data-provider-id=\"jarvisai\"[^\n]*#b91c1c/);
   assert.ok(source('css/directory.css').includes('.prov-card[data-provider-id="jarvisai"] .prov-hero-logo{left:50%;bottom:-38px;transform:translateX(-50%)'));
   assert.ok(source('css/directory.css').includes('.prov-card[data-provider-id="jarvisai"] .prov-hero-logo{left:50%;transform:translateX(-50%);width:68px'));
@@ -644,7 +647,7 @@ test('search reaches hidden category tails and archives, filters auto-expand, pi
   assert.deepEqual([...installed.matchAll(/data-provider-id="([^"]+)"/g)].map(m=>m[1]),['utim','qoder','zcode','freepi','omnirush','marsai','qronos']);
   h.emit('click',h.target('[data-quick-filter]',{quickFilter:'install'}));
   const sort=h.target('[data-sort-select]');sort.value='name';h.emit('change',sort);
-  assert.deepEqual(h.ids().slice(0,7),['pixrouter','jarvisai','routixai','xingchiapi','omniai','agentrouter','salgrouter']);
+  assert.deepEqual(h.ids().slice(0,7),['pixrouter','jarvisai','chatflowsai','xingchiapi','omniai','agentrouter','salgrouter']);
   h.change('status','off');h.change('status','review');
   assert.equal(Number(h.get('[data-results-count]').textContent),25);
 });
@@ -1125,15 +1128,16 @@ test('notice initialization error leaves directory interactive', () => {
   assert.equal(h.context.window.Adapters.canonical.length,96); assert.ok(h.ids().includes('pixrouter'));
 });
 
-test('RoutixAI is a single canonical gateway in pins and Recently Added with exact URLs and supplied assets', () => {
+test('RoutixAI remains a single searchable gateway outside pins with its existing links and details', () => {
   const h=harness(null,{now:DEC15_RELEASE_TIME}),{Adapters:A,Views:V}=h.context.window;
   const provider=A.providers.find(p=>p.id==='routixai');
   assert.equal(A.providers.filter(p=>p.id==='routixai').length,1);
   assert.equal(A.canonical.filter(p=>p.id==='routixai').length,1);
-  assert.equal(A.pins.includes(provider),true);
+  assert.equal(A.pins.includes(provider),false);
   assert.equal(A.pins[0].id,'pixrouter');
   assert.equal(A.pins[1].id,'jarvisai');
-  assert.equal(A.pins[2].id,'routixai');
+  assert.equal(A.pins[2].id,'chatflowsai');
+  assert.ok(A.sections.find(s=>s.key==='gateways').items.includes(provider));
   assert.ok(A.newItems(DEC15_RELEASE_TIME).includes(provider));
   assert.notEqual(A.newItems(DEC15_RELEASE_TIME)[0],provider);
   assert.equal(A.newItems(DEC17_RELEASE_TIME)[0].id,'12zx');
@@ -1147,7 +1151,25 @@ test('RoutixAI is a single canonical gateway in pins and Recently Added with exa
   assert.match(h.get('[data-prov-overview]').innerHTML,/Free, Go \(\$4\/month\), Plus \(\$10\/month\), Pro \(\$20\/month\) and Enterprise \(\$50\/month\)/);
   assert.match(h.get('[data-prov-overview]').innerHTML,/top up and pay per request/);
   assert.match(h.get('[data-prov-overview]').innerHTML,/vary by plan/);
-  for (const id of ['pixrouter','routixai']) {
+  const chatflows=A.providers.find(p=>p.id==='chatflowsai');
+  assert.ok(A.pins.includes(chatflows));
+  assert.deepEqual(Array.from(A.pins,p=>p.id),['pixrouter','jarvisai','chatflowsai','xingchiapi','omniai','agentrouter']);
+  assert.equal(chatflows.url,'https://ai.chatflowsai.com/affiliate');
+  assert.equal(chatflows.modelStatus,'working');
+  assert.equal(chatflows.modelSpotlight,'GPT 6.3 Astra');
+  assert.deepEqual(Array.from(chatflows.models),['GPT-6.3 Astra','Gemini','Antigravity']);
+  assert.ok(A.newItems(Date.parse('2026-12-27T14:31:00Z')).includes(chatflows));
+  const chatflowsCard=V.cardMarkup(chatflows,'pinned');
+  assert.match(chatflowsCard,/gateway-card/);
+  assert.match(chatflowsCard,/gateway-blue/);
+  assert.match(chatflowsCard,/gateway-glass-tiles/);
+  assert.match(chatflowsCard,/Currently working/);
+  assert.match(chatflowsCard,/<code>GPT 6\.3 Astra<\/code>/);
+  assert.match(chatflowsCard,/<span class="api-tag[^"]*">Back<\/span>/);
+  assert.ok(source('css/gateway-promotion.css').includes('.prov-card[data-provider-id=chatflowsai]'));
+  V.openProvider('chatflowsai');
+  assert.match(h.get('.prov-facts').innerHTML,/not been independently tested/);
+  for (const id of ['pixrouter','chatflowsai']) {
     const card=V.cardMarkup(A.providers.find(p=>p.id===id),'pinned');
     assert.match(card,/gateway-card/);assert.match(card,/gateway-glass-tiles/);assert.doesNotMatch(card,/gateway-fire|gateway-embers/);
     assert.doesNotMatch(V.cardMarkup(A.providers.find(p=>p.id===id),'new'),/gateway-glass-tiles/);

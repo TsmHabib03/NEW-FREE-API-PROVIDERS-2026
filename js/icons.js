@@ -26,7 +26,8 @@
     'rotate-ccw': '<path d="M3 10a9 9 0 1 1 2.5 8M3 4v6h6"/>',
     code: '<path d="m8 6-6 6 6 6m8-12 6 6-6 6m-3-15-2 18"/>',
     check: '<path d="m5 12 4 4L19 6"/>',
-    'circle-check': '<circle cx="12" cy="12" r="9"/><path d="m8 12 2.5 2.5L16.5 9"/>'
+    'circle-check': '<circle cx="12" cy="12" r="9"/><path d="m8 12 2.5 2.5L16.5 9"/>',
+    'alert-circle': '<circle cx="12" cy="12" r="9"/><path d="M12 7v5m0 4h.01"/>'
   };
   const templates = new Map();
   window.lucide = { createIcons() {
